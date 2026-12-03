@@ -6,11 +6,13 @@ import {
 import { useStore, type RenameKind } from '../lib/store'
 import { Card, CardTitle, PageHeader, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
-import { fromCSV, toCSV } from '../lib/csv'
+import { toCSV, type ImportResult } from '../lib/csv'
+import { parseImport, visitKey } from '../lib/importer'
+import { ratingLabel } from '../lib/rating'
 import { byPerson, byShow, byVenue } from '../lib/stats'
 import { categoryColour } from '../lib/categories'
-import type { ThemePref, Visit, VisitInput } from '../lib/types'
-import { plural, todayISO } from '../lib/format'
+import type { ThemePref } from '../lib/types'
+import { formatDate, plural, todayISO } from '../lib/format'
 
 function download(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }))
@@ -150,36 +152,8 @@ function SyncCard() {
 }
 
 function DataCard() {
-  const { visits, importVisits } = useStore()
-  const toast = useToast()
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [report, setReport] = useState<string[] | null>(null)
-
-  const onFile = async (file: File) => {
-    const text = await file.text()
-    let inputs: VisitInput[] = []
-    let errors: string[] = []
-    if (file.name.endsWith('.json') || text.trimStart().startsWith('{') || text.trimStart().startsWith('[')) {
-      try {
-        const parsed = JSON.parse(text)
-        const arr: Partial<Visit>[] = Array.isArray(parsed) ? parsed : parsed.visits
-        inputs = arr
-          .filter((v) => !v.deleted && v.title && v.venue && v.date && v.rating)
-          .map(({ id: _id, createdAt: _c, updatedAt: _u, deleted: _d, ...rest }): VisitInput => ({
-            ...{ time: null, pricePaid: null, priceRetail: null, seat: '', people: [], notes: '', favourite: false, tenPlus: false, category: 'Theatre' },
-            ...(rest as VisitInput),
-          }))
-      } catch {
-        errors = ['That file isn’t valid JSON.']
-      }
-    } else {
-      ;({ visits: inputs, errors } = fromCSV(text))
-    }
-    const added = inputs.length ? importVisits(inputs) : 0
-    const skipped = inputs.length - added
-    toast({ message: `Imported ${plural(added, 'show')}${skipped ? ` (${skipped} already in your diary)` : ''}` })
-    setReport(errors.length ? errors : null)
-  }
+  const { visits } = useStore()
+  const [importing, setImporting] = useState(false)
 
   return (
     <Card>
@@ -195,40 +169,160 @@ function DataCard() {
         <button className="btn-ghost" disabled={!visits.length} onClick={() => download(`scores-at-the-doors-backup-${todayISO()}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), visits }, null, 2), 'application/json')}>
           <Download className="h-4 w-4" /> Backup (JSON)
         </button>
-        <button className="btn-primary" onClick={() => fileRef.current?.click()}>
-          <Upload className="h-4 w-4" /> Import CSV / JSON
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".csv,.json,text/csv,application/json"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) onFile(f)
-            e.target.value = ''
-          }}
-        />
+        {!importing && (
+          <button className="btn-primary" onClick={() => setImporting(true)}>
+            <Upload className="h-4 w-4" /> Import past shows
+          </button>
+        )}
       </div>
-      <details className="mt-3 text-sm text-muted">
-        <summary className="cursor-pointer font-semibold">Importing from a spreadsheet</summary>
-        <p className="mt-2">
-          Save your sheet as CSV with a header row. Needed columns: <b>date</b>, <b>title</b> (or show), <b>venue</b> (or theatre) and <b>rating</b> (1–10 or 10+). Optional: category, time,
-          price paid, retail price, seat, with (names separated by ; ), notes, favourite. Dates can be 2026-03-14 or 14/03/2026. Shows already in your diary (same date, title and venue) are skipped.
-        </p>
-      </details>
-      {report && (
-        <div className="mt-3 rounded-2xl bg-pink-50 p-3 text-sm dark:bg-pink-900/30">
-          <p className="font-semibold">Some rows were skipped:</p>
-          <ul className="mt-1 list-disc pl-5">
-            {report.slice(0, 10).map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-            {report.length > 10 && <li>…and {report.length - 10} more</li>}
-          </ul>
-        </div>
-      )}
+      {importing && <ImportPanel onDone={() => setImporting(false)} />}
     </Card>
+  )
+}
+
+function ImportPanel({ onDone }: { onDone: () => void }) {
+  const { visits, importVisits } = useStore()
+  const toast = useToast()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [pasted, setPasted] = useState('')
+  const [result, setResult] = useState<(ImportResult & { source: string }) | null>(null)
+
+  const existing = useMemo(() => new Set(visits.map(visitKey)), [visits])
+  const fresh = result ? result.visits.filter((v) => !existing.has(visitKey(v))) : []
+  const dupes = result ? result.visits.length - fresh.length : 0
+  const cats = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const v of fresh) m.set(v.category, (m.get(v.category) ?? 0) + 1)
+    return [...m.entries()].sort((a, b) => b[1] - a[1])
+  }, [fresh])
+  const years = fresh.length ? [fresh.reduce((a, v) => (v.date < a ? v.date : a), '9999'), fresh.reduce((a, v) => (v.date > a ? v.date : a), '')] : null
+
+  return (
+    <div className="sheet-in mt-4 space-y-4 rounded-2xl bg-pink-50/60 p-4 ring-1 ring-pink-200 dark:bg-pink-900/20 dark:ring-pink-900">
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-lg font-bold">Import past shows</h3>
+        <button className="rounded-full p-2 hover:bg-pink-100 dark:hover:bg-pink-900/50" aria-label="Close import" onClick={onDone}>
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      {!result ? (
+        <>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
+            <li>In Excel, Numbers or Google Sheets, make sure the first row has headings.</li>
+            <li>Select everything (including the headings), copy, and paste below. Or save as CSV and choose the file.</li>
+          </ol>
+          <textarea
+            className="input min-h-32 font-mono text-xs!"
+            placeholder={'Date\tShow\tTheatre\tRating\tPaid\tWith\n14/03/2026\tHamlet\tThe Old Vic\t9.5\t£45\tSophie'}
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
+            aria-label="Paste spreadsheet cells"
+          />
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-primary" disabled={!pasted.trim()} onClick={() => setResult({ ...parseImport(pasted), source: 'pasted cells' })}>
+              Preview
+            </button>
+            <button className="btn-ghost" onClick={() => fileRef.current?.click()}>
+              <Upload className="h-4 w-4" /> Choose a file
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (f) setResult({ ...parseImport(await f.text(), f.name.toLowerCase()), source: f.name })
+              }}
+            />
+          </div>
+          <details className="text-sm text-muted">
+            <summary className="cursor-pointer font-semibold">Which columns are understood?</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li><b>Needed:</b> date, show (or title), venue (or theatre), rating.</li>
+              <li><b>Ratings:</b> 1–10 with halves (7.5, 7½, 7,5 or 8/10), and 10+ (or 11).</li>
+              <li><b>Dates:</b> 14/03/2026, 14.3.26, 2026-03-14, 14 Mar 2026, Sat 14th March 2026.</li>
+              <li><b>Optional:</b> category (musical, play, stand-up, gig, ballet… are matched up), time (matinee/evening), paid, retail / face value, seat, with (names split by ; or ,), notes, favourite (yes).</li>
+            </ul>
+          </details>
+        </>
+      ) : (
+        <>
+          {result.visits.length === 0 ? (
+            <p className="font-semibold">No shows could be read from {result.source}.</p>
+          ) : (
+            <div>
+              <p className="font-semibold">
+                {fresh.length ? `Ready to add ${plural(fresh.length, 'show')}` : 'Everything here is already in your diary'}
+                {years && <span className="font-normal text-muted"> · {formatDate(years[0], { month: 'short', year: 'numeric' })} to {formatDate(years[1], { month: 'short', year: 'numeric' })}</span>}
+              </p>
+              {dupes > 0 && <p className="text-sm text-muted">{plural(dupes, 'show')} already in your diary will be skipped.</p>}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {cats.map(([c, n]) => (
+                  <span key={c} className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold ring-1 ring-line">
+                    <span className="h-2 w-2 rounded-full" style={{ background: categoryColour(c) }} /> {c} {n}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-3 overflow-x-auto rounded-xl ring-1 ring-line">
+                <table className="w-full bg-surface-2 text-sm">
+                  <thead className="text-left text-xs text-muted">
+                    <tr>
+                      <th className="px-3 py-2">Date</th>
+                      <th className="px-3 py-2">Show</th>
+                      <th className="px-3 py-2 text-right">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fresh.slice(0, 6).map((v, i) => (
+                      <tr key={i} className="border-t border-line">
+                        <td className="px-3 py-2 whitespace-nowrap">{formatDate(v.date, { day: 'numeric', month: 'short', year: '2-digit' })}</td>
+                        <td className="px-3 py-2">
+                          {v.title}
+                          <span className="block text-xs text-muted">{v.venue}</span>
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold">{ratingLabel(v)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {fresh.length > 6 && <p className="mt-1 text-xs text-muted">…and {fresh.length - 6} more</p>}
+            </div>
+          )}
+          {result.errors.length > 0 && (
+            <div className="rounded-xl bg-surface-2 p-3 text-sm ring-1 ring-line">
+              <p className="font-semibold">{plural(result.errors.length, 'row')} couldn’t be read:</p>
+              <ul className="mt-1 list-disc pl-5 text-muted">
+                {result.errors.slice(0, 8).map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+                {result.errors.length > 8 && <li>…and {result.errors.length - 8} more</li>}
+              </ul>
+              <p className="mt-1 text-xs text-muted">Fix them in the spreadsheet and import again; rows already added are skipped.</p>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="btn-primary"
+              disabled={!fresh.length}
+              onClick={() => {
+                const n = importVisits(result.visits)
+                toast({ message: `Added ${plural(n, 'show')} to your diary 🎭` })
+                onDone()
+              }}
+            >
+              Add {plural(fresh.length, 'show')}
+            </button>
+            <button className="btn-ghost" onClick={() => setResult(null)}>
+              Back
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 import type { Visit, VisitInput } from './types'
 import { ratingLabel, parseRating } from './rating'
 import { toISO } from './format'
+import { normaliseCategory } from './categories'
 
 const COLUMNS = ['date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite'] as const
 
@@ -18,8 +19,16 @@ export function toCSV(visits: Visit[]): string {
   return [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n'
 }
 
+/** Pick the delimiter from the header line: tab (pasted from a spreadsheet), semicolon (European Excel) or comma. */
+export function detectDelimiter(text: string): string {
+  const head = text.replace(/^\uFEFF/, '').split(/\r?\n/, 1)[0] ?? ''
+  const count = (c: string) => head.split(c).length - 1
+  if (count('\t') > 0) return '\t'
+  return count(';') > count(',') ? ';' : ','
+}
+
 /** RFC 4180-ish parser: quoted fields, escaped quotes, CRLF/LF, newlines inside quotes. */
-export function parseCSV(text: string): string[][] {
+export function parseCSV(text: string, delimiter = detectDelimiter(text)): string[][] {
   const rows: string[][] = []
   let row: string[] = []
   let field = ''
@@ -32,7 +41,7 @@ export function parseCSV(text: string): string[][] {
         if (src[i + 1] === '"') { field += '"'; i++ } else quoted = false
       } else field += c
     } else if (c === '"') quoted = true
-    else if (c === ',') { row.push(field); field = '' }
+    else if (c === delimiter) { row.push(field); field = '' }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && src[i + 1] === '\n') i++
       row.push(field); rows.push(row); row = []; field = ''
@@ -57,21 +66,30 @@ const ALIASES: Record<string, string[]> = {
   favourite: ['favourite', 'favorite', 'fav', 'star'],
 }
 
-function parseDateCell(s: string): string | null {
-  const t = s.trim()
-  if (/^\d{4}-\d{1,2}-\d{1,2}/.test(t)) {
-    const [y, m, d] = t.slice(0, 10).split('-').map(Number)
-    return toISO(new Date(y, m - 1, d))
-  }
-  // UK style dd/mm/yyyy or dd-mm-yy
-  const uk = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/)
-  if (uk) {
-    let y = Number(uk[3])
-    if (y < 100) y += 2000
-    return toISO(new Date(y, Number(uk[2]) - 1, Number(uk[1])))
-  }
-  const d = new Date(t)
-  return Number.isNaN(d.getTime()) ? null : toISO(d)
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+function valid(y: number, m: number, d: number): string | null {
+  const dt = new Date(y, m - 1, d)
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d ? toISO(dt) : null
+}
+
+/** Dates as people actually type them: 2026-03-14, 14/03/2026, 14.3.26, 14 Mar 2026, Saturday 14th March 2026, March 14, 2026. */
+export function parseDateCell(s: string): string | null {
+  const t = s.trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/,/g, ' ').replace(/\s+/g, ' ')
+  if (!t) return null
+  let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
+  if (m) return valid(+m[1], +m[2], +m[3])
+  // UK order: day first
+  m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/)
+  if (m) return valid(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2], +m[1])
+  const mon = (w: string) => MONTHS.indexOf(w.slice(0, 3)) + 1
+  m = t.match(/^(?:[a-z]+ )?(\d{1,2}) ([a-z]+) (\d{2,4})$/)
+  if (m && mon(m[2])) return valid(+m[3] < 100 ? 2000 + +m[3] : +m[3], mon(m[2]), +m[1])
+  m = t.match(/^(?:[a-z]+ )?([a-z]+) (\d{1,2}) (\d{4})$/)
+  if (m && mon(m[1])) return valid(+m[3], mon(m[1]), +m[2])
+  // Excel serial day number (e.g. 46095), if a raw value slipped through
+  if (/^\d{5}$/.test(t) && +t > 30000 && +t < 70000) return toISO(new Date(Date.UTC(1899, 11, 30) + +t * 86400000 + 43200000))
+  return null
 }
 
 function parseMoney(s: string): number | null {
@@ -110,14 +128,14 @@ export function fromCSV(text: string, defaultCategory = 'Theatre'): ImportResult
     if (!title) return void errors.push(`Row ${line}: missing title.`)
     if (!venue) return void errors.push(`Row ${line}: missing venue.`)
     if (!date) return void errors.push(`Row ${line}: couldn’t read date “${get('date')}”.`)
-    if (!rating) return void errors.push(`Row ${line}: rating “${get('rating')}” should be 1–10 or 10+.`)
+    if (!rating) return void errors.push(`Row ${line}: rating “${get('rating')}” should be 1–10 (halves like 7.5 are fine) or 10+.`)
     const time = get('time').toLowerCase()
     visits.push({
       title,
       venue,
       date,
       ...rating,
-      category: get('category') || defaultCategory,
+      category: normaliseCategory(get('category'), defaultCategory),
       time: time.startsWith('mat') ? 'matinee' : time.startsWith('eve') ? 'evening' : null,
       pricePaid: parseMoney(get('price_paid')),
       priceRetail: parseMoney(get('price_retail')),

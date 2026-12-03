@@ -10,6 +10,8 @@ describe('rating', () => {
     expect(score({ rating: 10, tenPlus: true })).toBe(11)
     expect(score({ rating: 10, tenPlus: false })).toBe(10)
     expect(ratingLabel({ rating: 10, tenPlus: true })).toBe('10+')
+    expect(ratingLabel({ rating: 7.5, tenPlus: false })).toBe('7.5')
+    expect(score({ rating: 9.5, tenPlus: false })).toBe(9.5)
   })
   it('formats averages, capping display at 10+', () => {
     expect(formatAverage(11)).toBe('10+')
@@ -22,6 +24,12 @@ describe('rating', () => {
     expect(parseRating('10+')).toEqual({ rating: 10, tenPlus: true })
     expect(parseRating('11')).toEqual({ rating: 10, tenPlus: true })
     expect(parseRating('7')).toEqual({ rating: 7, tenPlus: false })
+    expect(parseRating('7.5')).toEqual({ rating: 7.5, tenPlus: false })
+    expect(parseRating('7,5')).toEqual({ rating: 7.5, tenPlus: false })
+    expect(parseRating('7½')).toEqual({ rating: 7.5, tenPlus: false })
+    expect(parseRating('8/10')).toEqual({ rating: 8, tenPlus: false })
+    expect(parseRating('7.3')).toEqual({ rating: 7.5, tenPlus: false })
+    expect(parseRating('10.5')).toBeNull()
     expect(parseRating('0')).toBeNull()
     expect(parseRating('great')).toBeNull()
   })
@@ -59,6 +67,9 @@ describe('stats', () => {
     expect(d[10]).toMatchObject({ label: '10+', count: 1 })
     expect(d[7].count).toBe(1)
     expect(d[5].count).toBe(1)
+    const halves = ratingDistribution([visit({ rating: 7.5 }), visit({ rating: 7 }), visit({ rating: 9.5 })])
+    expect(halves[6]).toMatchObject({ label: '7', count: 2, halves: 1 })
+    expect(halves[8]).toMatchObject({ count: 1, halves: 1 })
   })
 
   it('groups by year, month, venue, show, person, category', () => {

@@ -5,6 +5,7 @@ import { DEFAULT_CATEGORIES } from './categories'
 import { normKey, uid } from './format'
 import { cloudConfig, getClient, mergeVisits, syncVisits } from './sync'
 import { sortByDateDesc } from './stats'
+import { visitKey } from './importer'
 
 const VISITS_KEY = 'satd:visits'
 const SETTINGS_KEY = 'satd:settings'
@@ -21,7 +22,31 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-const DEFAULT_SETTINGS: Settings = { theme: 'system', categories: DEFAULT_CATEGORIES }
+const SETTINGS_VERSION = 2
+const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, theme: 'system', categories: DEFAULT_CATEGORIES, displayName: 'Emma' }
+
+/** v2: musicals are now logged under Theatre. */
+function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
+  if ((settings.version ?? 1) >= SETTINGS_VERSION) return [visits, settings]
+  const stamp = new Date().toISOString()
+  const vs = visits.map((v) => (v.category === 'Musical' ? { ...v, category: 'Theatre', updatedAt: stamp } : v))
+  return [vs, { ...settings, version: SETTINGS_VERSION, categories: settings.categories.filter((c) => c !== 'Musical') }]
+}
+
+// Read + migrate once per provider mount (StrictMode may call initialisers twice; the result is the same).
+let boot: [Visit[], Settings] | null = null
+function bootState(): [Visit[], Settings] {
+  if (!boot) {
+    const stored = load<Partial<Settings>>(SETTINGS_KEY, {})
+    // Brand-new installs start on the current version; existing ones without a version are v1.
+    const base: Settings = { ...DEFAULT_SETTINGS, version: localStorage.getItem(SETTINGS_KEY) ? 1 : SETTINGS_VERSION, ...stored }
+    boot = migrate(load<Visit[]>(VISITS_KEY, []), base)
+    queueMicrotask(() => (boot = null))
+  }
+  return boot
+}
+const initialVisits = () => bootState()[0]
+const initialSettings = () => bootState()[1]
 
 export type RenameKind = 'venue' | 'person' | 'category' | 'title'
 
@@ -54,8 +79,8 @@ const Ctx = createContext<Store | null>(null)
 const now = () => new Date().toISOString()
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [all, setAll] = useState<Visit[]>(() => load(VISITS_KEY, []))
-  const [settings, setSettings] = useState<Settings>(() => ({ ...DEFAULT_SETTINGS, ...load(SETTINGS_KEY, {}) }))
+  const [all, setAll] = useState<Visit[]>(() => initialVisits())
+  const [settings, setSettings] = useState<Settings>(() => initialSettings())
 
   useEffect(() => {
     localStorage.setItem(VISITS_KEY, JSON.stringify(all))
@@ -110,7 +135,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const importVisits = useCallback((inputs: VisitInput[]) => {
     const stamp = now()
     // Skip exact duplicates (same date, show and venue) so re-importing a file is harmless.
-    const key = (v: { date: string; title: string; venue: string }) => `${v.date}|${normKey(v.title)}|${normKey(v.venue)}`
+    const key = visitKey
     const seen = new Set(allRef.current.filter((v) => !v.deleted).map(key))
     const fresh = inputs.filter((i) => {
       if (seen.has(key(i))) return false

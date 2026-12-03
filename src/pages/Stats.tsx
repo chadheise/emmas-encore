@@ -75,6 +75,22 @@ export function Stats() {
         </select>
       </div>
 
+      {allYears.length > 0 && (
+        <Link
+          to={`/review/${filter.year === 'all' ? allYears[0] : filter.year}`}
+          className="group mb-5 flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-plum-800 via-[#5a1a3f] to-pink-600 p-4 text-white shadow-[0_14px_34px_-16px_rgba(184,35,90,0.9)] sm:p-5"
+        >
+          <span className="foil flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+            <Sparkles className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="flex-1">
+            <span className="block font-display text-xl font-bold">Your {filter.year === 'all' ? allYears[0] : filter.year} in review</span>
+            <span className="block text-sm text-pink-100">Your year on stage, ready to share</span>
+          </span>
+          <span className="text-2xl transition-transform group-hover:translate-x-1" aria-hidden>→</span>
+        </Link>
+      )}
+
       {vs.length === 0 ? (
         <p className="py-16 text-center text-muted">Nothing logged for that combination.</p>
       ) : (
@@ -112,8 +128,9 @@ export function Stats() {
               <SimpleBars
                 ariaLabel="Number of shows at each rating"
                 unit="shows"
-                data={dist.map((d) => ({ label: d.label, value: d.count, color: d.score === 11 ? 'var(--color-gold-500)' : undefined }))}
+                data={dist.map((d) => ({ label: d.label, value: d.count, color: d.score === 11 ? 'var(--color-gold-500)' : undefined, detail: d.halves ? `incl. ${d.halves} at ${d.label}.5` : undefined }))}
               />
+              {dist.some((d) => d.halves) && <p className="mt-1 text-xs text-muted">Half points sit with the number below: 7.5 is counted under 7.</p>}
             </Card>
 
             {/* 6. Categories */}

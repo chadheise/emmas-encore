@@ -216,3 +216,12 @@ Every milestone in §8 has been built. Where the build differs from the plan:
 - **Diary interactions:** tapping a ticket opens it for editing, and Delete there has an Undo toast. Swipe gestures were dropped as less discoverable.
 - **UI library:** custom accessible components built on Tailwind; Radix wasn't needed.
 - **Tests:** Vitest covers the stats, CSV, sync merge, rating picker, and a full add-a-show flow. Screens were also checked in a real browser at iPhone and desktop sizes in light and dark mode. There's no committed Playwright suite yet.
+
+## 13. Answers from Emma → v1.1
+
+| Question | Answer | What changed |
+|---|---|---|
+| Past history to import? | Yes | Paste straight from a spreadsheet (tab, semicolon or comma separated) or pick a file. A preview shows what will be added, the duplicates skipped and the rows that couldn't be read. Many more date and rating formats are understood. |
+| Musical: own category or under Theatre? | Theatre | "Musical" is gone from the defaults. A one-off migration moves any existing Musical entries to Theatre. On import, "musical", "play", "panto" and similar are filed under Theatre. |
+| Half-point ratings? | Yes | Ratings go from 1 to 10 in 0.5 steps, using a "+½" button next to 10+. The badges, stats and import all handle halves. The rating chart groups 7.5 with 7 and notes it. |
+| Shareable year in review? | Yes | `/#/review/<year>` gives a Wrapped-style recap with Share link and Save image. Links are `/#/recap/<data>`: a compressed summary in the URL, readable without an account. |

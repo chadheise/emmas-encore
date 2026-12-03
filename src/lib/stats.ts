@@ -48,9 +48,14 @@ export function savings(visits: Visit[]): number {
   return sum(visits.filter((v) => v.pricePaid != null && v.priceRetail != null).map((v) => v.priceRetail! - v.pricePaid!))
 }
 
+/** 11 buckets: 1–10 and 10+. Half points fall into the bucket below (7.5 → 7) and are counted separately. */
 export function ratingDistribution(visits: Visit[]) {
-  const rows = Array.from({ length: 11 }, (_, i) => ({ label: i === 10 ? '10+' : String(i + 1), score: i + 1, count: 0 }))
-  for (const v of visits) rows[score(v) - 1].count++
+  const rows = Array.from({ length: 11 }, (_, i) => ({ label: i === 10 ? '10+' : String(i + 1), score: i + 1, count: 0, halves: 0 }))
+  for (const v of visits) {
+    const row = rows[Math.floor(score(v)) - 1]
+    row.count++
+    if (!v.tenPlus && v.rating % 1 !== 0) row.halves++
+  }
   return rows
 }
 

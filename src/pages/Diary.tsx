@@ -91,12 +91,13 @@ export function Diary() {
 
       {/* Year-to-date ribbon */}
       <Link
-        to="/stats"
-        className="mb-5 flex items-center justify-between gap-3 overflow-hidden rounded-3xl bg-gradient-to-br from-pink-500 via-pink-600 to-pink-800 p-4 text-white shadow-[0_14px_34px_-16px_rgba(184,35,90,0.9)] sm:p-5"
+        to={ytd.count ? `/review/${thisYear}` : '/stats'}
+        className="group mb-5 flex items-center justify-between gap-3 overflow-hidden rounded-3xl bg-gradient-to-br from-pink-500 via-pink-600 to-pink-800 p-4 text-white shadow-[0_14px_34px_-16px_rgba(184,35,90,0.9)] sm:p-5"
       >
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-pink-100 uppercase">{thisYear} so far</p>
           <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">{plural(ytd.count, 'show')}</p>
+          {ytd.count > 0 && <p className="mt-1 text-xs font-semibold text-pink-100 underline-offset-2 group-hover:underline">Year in review →</p>}
         </div>
         <div className="flex gap-4 text-right sm:gap-6">
           <div>
@@ -167,7 +168,7 @@ export function Diary() {
             <option value="">Any rating</option>
             {[5, 6, 7, 8, 9, 10].map((n) => (
               <option key={n} value={n}>
-                {n}+ and up
+                {n} or higher
               </option>
             ))}
             <option value="11">Only 10+</option>

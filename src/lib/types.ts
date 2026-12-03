@@ -9,7 +9,7 @@ export interface Visit {
   /** ISO date, YYYY-MM-DD */
   date: string
   time: TimeOfDay | null
-  /** Whole number 1–10. When tenPlus is true, rating is 10. */
+  /** 1–10 in half-point steps (e.g. 7.5). When tenPlus is true, rating is 10. */
   rating: number
   tenPlus: boolean
   pricePaid: number | null
@@ -29,7 +29,11 @@ export type VisitInput = Omit<Visit, 'id' | 'createdAt' | 'updatedAt' | 'deleted
 export type ThemePref = 'light' | 'dark' | 'system'
 
 export interface Settings {
+  /** Schema version for one-off migrations. */
+  version?: number
   theme: ThemePref
+  /** Name shown on the shareable year in review. */
+  displayName?: string
   categories: string[]
   supabaseUrl?: string
   supabaseAnonKey?: string

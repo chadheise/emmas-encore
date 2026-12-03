@@ -1,12 +1,16 @@
 import type { Visit } from './types'
 
-/** Numeric score used for sorting and averaging. 10+ counts as 11. */
+/** Numeric score used for sorting and averaging. 10+ counts as 11. Half points (e.g. 7.5) are kept. */
 export function score(v: Pick<Visit, 'rating' | 'tenPlus'>): number {
   return v.tenPlus ? 11 : v.rating
 }
 
+export function formatRating(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1)
+}
+
 export function ratingLabel(v: Pick<Visit, 'rating' | 'tenPlus'>): string {
-  return v.tenPlus ? '10+' : String(v.rating)
+  return v.tenPlus ? '10+' : formatRating(v.rating)
 }
 
 /** Format an average score; anything above 10 is shown as "10+". */
@@ -16,14 +20,19 @@ export function formatAverage(avg: number | null): string {
   return avg.toFixed(1).replace(/\.0$/, '')
 }
 
-export const RATING_STEPS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '10+'] as const
+/** Valid ratings: 1, 1.5, 2 … 9.5, 10, and 10+ (stored as 10 with tenPlus). */
+export function isValidRating(n: number): boolean {
+  return n >= 1 && n <= 10 && Number.isInteger(n * 2)
+}
 
+/**
+ * Lenient parser for imported ratings: "8", "7.5", "7,5", "7½", "8/10", "10+", "11".
+ * Values are rounded to the nearest half point.
+ */
 export function parseRating(raw: string): { rating: number; tenPlus: boolean } | null {
-  const s = raw.trim()
-  if (/^10\s*\+$/.test(s) || s === '11') return { rating: 10, tenPlus: true }
-  const n = Number(s)
-  if (!Number.isFinite(n)) return null
-  const r = Math.round(n)
-  if (r < 1 || r > 10) return null
-  return { rating: r, tenPlus: false }
+  const s = raw.trim().replace(/\s*\/\s*10$/, '').replace(',', '.').replace('½', '.5')
+  if (/^10\s*\++$/.test(s) || s === '11') return { rating: 10, tenPlus: true }
+  if (!/^\d+(\.\d+)?$/.test(s)) return null
+  const r = Math.round(Number(s) * 2) / 2
+  return isValidRating(r) ? { rating: r, tenPlus: false } : null
 }

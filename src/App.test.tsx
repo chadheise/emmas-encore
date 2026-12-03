@@ -31,3 +31,16 @@ describe('logging a show', () => {
     expect(saved[0]).toMatchObject({ title: 'Hamlet', venue: 'The Old Vic', rating: 10, tenPlus: true, pricePaid: 25, priceRetail: 85, people: ['Sophie'] })
   })
 })
+
+describe('migration', () => {
+  it('moves old Musical entries under Theatre', async () => {
+    localStorage.setItem('satd:settings', JSON.stringify({ theme: 'light', categories: ['Theatre', 'Musical', 'Comedy'] }))
+    localStorage.setItem('satd:visits', JSON.stringify([{ id: 'a', title: 'Wicked', category: 'Musical', venue: 'Apollo Victoria Theatre', date: '2026-01-01', time: null, rating: 9, tenPlus: false, pricePaid: null, priceRetail: null, seat: '', people: [], notes: '', favourite: false, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }]))
+    window.location.hash = '#/'
+    render(<App />)
+    expect(await screen.findByRole('link', { name: /Wicked/ })).toHaveTextContent('Theatre')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(JSON.parse(localStorage.getItem('satd:settings')!)).toMatchObject({ version: 2, categories: ['Theatre', 'Comedy'] })
+    expect(JSON.parse(localStorage.getItem('satd:visits')!)[0].category).toBe('Theatre')
+  })
+})

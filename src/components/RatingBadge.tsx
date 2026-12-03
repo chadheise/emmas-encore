@@ -2,9 +2,15 @@ import { ratingLabel } from '../lib/rating'
 
 type Size = 'sm' | 'md' | 'lg'
 const sizes: Record<Size, string> = {
-  sm: 'h-8 min-w-8 text-sm px-1.5',
-  md: 'h-12 min-w-12 text-xl px-2',
-  lg: 'h-20 min-w-20 text-4xl px-3',
+  sm: 'h-8 min-w-8 px-1.5',
+  md: 'h-12 min-w-12 px-2',
+  lg: 'h-20 min-w-20 px-3',
+}
+// Half-point labels ("7.5") are a character longer, so they step down a size.
+const text: Record<Size, [string, string]> = {
+  sm: ['text-sm', 'text-xs'],
+  md: ['text-xl', 'text-lg'],
+  lg: ['text-4xl', 'text-3xl'],
 }
 
 /** Rating chip: deepening pink as scores climb, gold foil for 10+. */
@@ -21,7 +27,7 @@ export function RatingBadge({ rating, tenPlus, size = 'md' }: { rating: number; 
           : 'bg-surface text-muted ring-1 ring-line'
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-2xl font-display font-bold tabular-nums ${sizes[size]} ${tone}`}
+      className={`inline-flex items-center justify-center rounded-2xl font-display font-bold tabular-nums ${sizes[size]} ${text[size][label.includes('.') ? 1 : 0]} ${tone}`}
       aria-label={`Rated ${label} out of 10`}
       title={`${label}/10`}
     >
