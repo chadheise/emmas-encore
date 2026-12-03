@@ -34,7 +34,7 @@ export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
 export function Wordmark() {
   return (
     <span className="font-display text-xl leading-none font-bold tracking-tight">
-      Scores <span className="text-pink-500 italic">at the</span> Doors
+      Scores <span className="text-pink-500 italic">on the</span> Doors
     </span>
   )
 }

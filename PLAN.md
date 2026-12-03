@@ -1,4 +1,4 @@
-# Scores at the Doors: Build Plan
+# Scores on the Doors: Build Plan
 
 A mobile-first web app for Emma to log every show she sees in London (theatre, comedy, music and more), rate it, and look back at her stats.
 

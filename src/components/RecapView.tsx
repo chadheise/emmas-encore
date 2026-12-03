@@ -285,7 +285,7 @@ export function ShareCard({ recap: r }: { recap: Recap }) {
       <div className="relative mt-3 flex items-center gap-3">
         <LogoMark className="h-10 w-10" />
         <span className="font-display text-lg font-bold">
-          Scores <span className="text-pink-200 italic">at the</span> Doors
+          Scores <span className="text-pink-200 italic">on the</span> Doors
         </span>
       </div>
       <p className="relative mt-8 font-display text-2xl text-pink-200 italic">{possessive(r.name)}</p>
