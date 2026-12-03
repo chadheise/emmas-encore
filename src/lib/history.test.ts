@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { isValidRating } from './rating'
 import { DEFAULT_CATEGORIES } from './categories'
 
-const file = JSON.parse(readFileSync(new URL('../../data/emma-history.json', import.meta.url), 'utf8'))
+const file = JSON.parse(readFileSync(resolve(process.cwd(), 'data/emma-history.json'), 'utf8'))
 
 describe('data/emma-history.json', () => {
   it('has well-formed entries', () => {
