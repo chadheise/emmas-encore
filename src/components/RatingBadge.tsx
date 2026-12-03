@@ -1,0 +1,31 @@
+import { ratingLabel } from '../lib/rating'
+
+type Size = 'sm' | 'md' | 'lg'
+const sizes: Record<Size, string> = {
+  sm: 'h-8 min-w-8 text-sm px-1.5',
+  md: 'h-12 min-w-12 text-xl px-2',
+  lg: 'h-20 min-w-20 text-4xl px-3',
+}
+
+/** Rating chip: deepening pink as scores climb, gold foil for 10+. */
+export function RatingBadge({ rating, tenPlus, size = 'md' }: { rating: number; tenPlus: boolean; size?: Size }) {
+  const label = ratingLabel({ rating, tenPlus })
+  const tone = tenPlus
+    ? 'foil shadow-[0_4px_14px_-4px_rgba(212,167,60,0.7)]'
+    : rating >= 9
+      ? 'bg-pink-600 text-white'
+      : rating >= 7
+        ? 'bg-pink-500 text-white'
+        : rating >= 5
+          ? 'bg-pink-200 text-pink-900 dark:bg-pink-800 dark:text-pink-50'
+          : 'bg-surface text-muted ring-1 ring-line'
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-2xl font-display font-bold tabular-nums ${sizes[size]} ${tone}`}
+      aria-label={`Rated ${label} out of 10`}
+      title={`${label}/10`}
+    >
+      {label}
+    </span>
+  )
+}

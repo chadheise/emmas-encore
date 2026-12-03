@@ -1,0 +1,131 @@
+import type { Visit, VisitInput } from './types'
+import { ratingLabel, parseRating } from './rating'
+import { toISO } from './format'
+
+const COLUMNS = ['date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite'] as const
+
+function esc(v: string): string {
+  return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
+
+export function toCSV(visits: Visit[]): string {
+  const rows = visits.map((v) =>
+    [
+      v.date, v.title, v.category, v.venue, ratingLabel(v), v.time ?? '',
+      v.pricePaid?.toFixed(2) ?? '', v.priceRetail?.toFixed(2) ?? '', v.seat, v.people.join('; '), v.notes, v.favourite ? 'yes' : '',
+    ].map((x) => esc(String(x))).join(','),
+  )
+  return [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n'
+}
+
+/** RFC 4180-ish parser: quoted fields, escaped quotes, CRLF/LF, newlines inside quotes. */
+export function parseCSV(text: string): string[][] {
+  const rows: string[][] = []
+  let row: string[] = []
+  let field = ''
+  let quoted = false
+  const src = text.replace(/^﻿/, '')
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i]
+    if (quoted) {
+      if (c === '"') {
+        if (src[i + 1] === '"') { field += '"'; i++ } else quoted = false
+      } else field += c
+    } else if (c === '"') quoted = true
+    else if (c === ',') { row.push(field); field = '' }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && src[i + 1] === '\n') i++
+      row.push(field); rows.push(row); row = []; field = ''
+    } else field += c
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row) }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''))
+}
+
+const ALIASES: Record<string, string[]> = {
+  date: ['date', 'when', 'performance date', 'show date'],
+  title: ['title', 'show', 'name', 'production', 'performance', 'show title'],
+  category: ['category', 'type', 'genre', 'kind'],
+  venue: ['venue', 'theatre', 'theater', 'location', 'place'],
+  rating: ['rating', 'score', 'stars', 'mark'],
+  time: ['time', 'time of day', 'performance'],
+  price_paid: ['price_paid', 'price paid', 'paid', 'price', 'cost', 'ticket price', 'purchase price'],
+  price_retail: ['price_retail', 'price retail', 'retail', 'retail price', 'face value', 'full price'],
+  seat: ['seat', 'seat location', 'seats', 'seat number'],
+  with: ['with', 'people', 'attended with', 'companions', 'who', 'friends'],
+  notes: ['notes', 'note', 'comments', 'review', 'thoughts'],
+  favourite: ['favourite', 'favorite', 'fav', 'star'],
+}
+
+function parseDateCell(s: string): string | null {
+  const t = s.trim()
+  if (/^\d{4}-\d{1,2}-\d{1,2}/.test(t)) {
+    const [y, m, d] = t.slice(0, 10).split('-').map(Number)
+    return toISO(new Date(y, m - 1, d))
+  }
+  // UK style dd/mm/yyyy or dd-mm-yy
+  const uk = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/)
+  if (uk) {
+    let y = Number(uk[3])
+    if (y < 100) y += 2000
+    return toISO(new Date(y, Number(uk[2]) - 1, Number(uk[1])))
+  }
+  const d = new Date(t)
+  return Number.isNaN(d.getTime()) ? null : toISO(d)
+}
+
+function parseMoney(s: string): number | null {
+  const t = s.replace(/[£$,\s]/g, '')
+  if (!t) return null
+  const n = Number(t)
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null
+}
+
+export interface ImportResult {
+  visits: VisitInput[]
+  errors: string[]
+}
+
+export function fromCSV(text: string, defaultCategory = 'Theatre'): ImportResult {
+  const rows = parseCSV(text)
+  if (rows.length < 2) return { visits: [], errors: ['The file has no data rows.'] }
+  const header = rows[0].map((h) => h.trim().toLowerCase())
+  const col: Partial<Record<string, number>> = {}
+  for (const [key, names] of Object.entries(ALIASES)) {
+    const i = header.findIndex((h) => names.includes(h))
+    if (i >= 0 && !Object.values(col).includes(i)) col[key] = i
+  }
+  const missing = ['date', 'title', 'venue', 'rating'].filter((k) => col[k] == null)
+  if (missing.length) return { visits: [], errors: [`Missing column(s): ${missing.join(', ')}.`] }
+
+  const visits: VisitInput[] = []
+  const errors: string[] = []
+  rows.slice(1).forEach((r, idx) => {
+    const line = idx + 2
+    const get = (k: string) => (col[k] != null ? (r[col[k]!] ?? '').trim() : '')
+    const date = parseDateCell(get('date'))
+    const rating = parseRating(get('rating'))
+    const title = get('title')
+    const venue = get('venue')
+    if (!title) return void errors.push(`Row ${line}: missing title.`)
+    if (!venue) return void errors.push(`Row ${line}: missing venue.`)
+    if (!date) return void errors.push(`Row ${line}: couldn’t read date “${get('date')}”.`)
+    if (!rating) return void errors.push(`Row ${line}: rating “${get('rating')}” should be 1–10 or 10+.`)
+    const time = get('time').toLowerCase()
+    visits.push({
+      title,
+      venue,
+      date,
+      ...rating,
+      category: get('category') || defaultCategory,
+      time: time.startsWith('mat') ? 'matinee' : time.startsWith('eve') ? 'evening' : null,
+      pricePaid: parseMoney(get('price_paid')),
+      priceRetail: parseMoney(get('price_retail')),
+      seat: get('seat'),
+      people: get('with').split(/[;|]|,(?=\s*\S)/).map((p) => p.trim()).filter(Boolean),
+      notes: get('notes'),
+      favourite: /^(y|yes|true|1|★|\*)$/i.test(get('favourite')),
+    })
+  })
+  return { visits, errors }
+}
