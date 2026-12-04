@@ -1,0 +1,116 @@
+import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
+import { BookOpenText, BarChart3, Settings as Cog, Plus, Cloud, CloudOff, RefreshCw, AlertCircle } from 'lucide-react'
+import { LogoMark, Wordmark } from './Logo'
+import { useStore } from '../lib/store'
+
+const NAV = [
+  { to: '/', label: 'Diary', icon: BookOpenText, end: true },
+  { to: '/stats', label: 'Stats', icon: BarChart3 },
+  { to: '/settings', label: 'Settings', icon: Cog },
+]
+
+function SyncBadge() {
+  const { sync } = useStore()
+  if (sync.status === 'off') return null
+  const map = {
+    'signed-out': { icon: CloudOff, text: 'Not syncing', cls: 'text-muted' },
+    idle: { icon: Cloud, text: 'Synced', cls: 'text-emerald-600 dark:text-emerald-400' },
+    syncing: { icon: RefreshCw, text: 'Syncing…', cls: 'text-pink-600 dark:text-pink-300 [&_svg]:animate-spin' },
+    error: { icon: AlertCircle, text: 'Sync issue', cls: 'text-pink-700 dark:text-pink-300' },
+    offline: { icon: CloudOff, text: 'Offline', cls: 'text-muted' },
+  } as const
+  const s = map[sync.status]
+  const Icon = s.icon
+  return (
+    <Link to="/settings#sync" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`} title={sync.error ?? s.text}>
+      <Icon className="h-4 w-4" aria-hidden />
+      <span>{s.text}</span>
+    </Link>
+  )
+}
+
+export function Layout() {
+  const { pathname } = useLocation()
+  const onForm = pathname.startsWith('/add') || pathname.startsWith('/visit/')
+  return (
+    <div className="min-h-dvh md:flex">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-2 border-r border-line/70 bg-surface/60 p-5 backdrop-blur md:flex">
+        <Link to="/" className="mb-6 flex items-center gap-3">
+          <LogoMark className="h-11 w-11" />
+          <Wordmark />
+        </Link>
+        <Link to="/add" className="btn-primary mb-4">
+          <Plus className="h-5 w-5" /> Log a show
+        </Link>
+        {NAV.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-2xl px-4 py-3 font-semibold transition-colors ${isActive ? 'bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-100' : 'text-muted hover:bg-pink-50 hover:text-ink dark:hover:bg-plum-700'}`
+            }
+          >
+            <Icon className="h-5 w-5" aria-hidden />
+            {label}
+          </NavLink>
+        ))}
+        <div className="mt-auto">
+          <SyncBadge />
+          <p className="mt-2 px-2.5 text-xs text-muted">Made with 💗 for Emma</p>
+        </div>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        {/* Mobile top bar */}
+        <header className="pt-safe sticky top-0 z-20 border-b border-line/60 bg-bg/80 backdrop-blur-lg md:hidden">
+          <div className="flex h-14 items-center justify-between px-4">
+            <Link to="/" className="flex items-center gap-2.5">
+              <LogoMark className="h-8 w-8" />
+              <Wordmark />
+            </Link>
+            <SyncBadge />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-5xl px-4 pt-5 pb-32 sm:px-6 md:pt-10 md:pb-16">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Mobile bottom nav */}
+      {!onForm && (
+        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/60 bg-surface/90 backdrop-blur-lg md:hidden" aria-label="Main">
+          <div className="relative mx-auto grid h-16 max-w-md grid-cols-4 items-center">
+            {[NAV[0], null, NAV[1], NAV[2]].map((item, i) =>
+              item ? (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? 'text-pink-600 dark:text-pink-300' : 'text-muted'}`
+                  }
+                >
+                  <item.icon className="h-6 w-6" aria-hidden />
+                  {item.label}
+                </NavLink>
+              ) : (
+                <div key={i} className="flex justify-center">
+                  <Link
+                    to="/add"
+                    aria-label="Log a show"
+                    className="-mt-8 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-pink-700 text-white shadow-[0_10px_30px_-6px_rgba(232,69,122,0.9),0_0_0_6px_var(--bg)] transition-transform active:scale-95"
+                  >
+                    <Plus className="h-8 w-8" strokeWidth={2.5} />
+                  </Link>
+                </div>
+              ),
+            )}
+          </div>
+        </nav>
+      )}
+    </div>
+  )
+}
