@@ -1,11 +1,13 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/playfair-display';
 @import '@fontsource-variable/inter';
+@import '@fontsource/pacifico/latin-400.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: 'Playfair Display Variable', Georgia, serif;
+  --font-script: 'Pacifico', 'Brush Script MT', cursive;
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
 
   --color-pink-50: #fff1f5;
@@ -195,4 +197,36 @@ body {
   background:
     radial-gradient(circle at 14px 0, #d4a73c 13px, transparent 14px) 0 0 / 28px 16px repeat-x,
     linear-gradient(#b08624, #b08624) 0 0 / 100% 3px no-repeat;
+}
+
+/* Stage dressing: velvet curtains and soft spotlights (see components/Stage.tsx) */
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9%;
+  z-index: 5;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 30%, rgba(255, 255, 255, 0.08) 55%, rgba(0, 0, 0, 0.3)) 0 0 / 14px 100%,
+    linear-gradient(#c2286a, #7d1243);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.curtain-l {
+  left: 0;
+  border-bottom-right-radius: 100% 28%;
+}
+.curtain-r {
+  right: 0;
+  border-bottom-left-radius: 100% 28%;
+}
+.spotlight {
+  position: absolute;
+  top: -10%;
+  width: 34%;
+  height: 120%;
+  transform-origin: top center;
+  background: linear-gradient(to bottom, rgba(255, 196, 222, 0.42), rgba(255, 196, 222, 0.06) 75%, transparent);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  filter: blur(6px);
+  pointer-events: none;
 }

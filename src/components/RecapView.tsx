@@ -5,7 +5,8 @@ import { busiestMonth } from '../lib/recap'
 import { formatAverage } from '../lib/rating'
 import { formatDate, money, plural } from '../lib/format'
 import { categoryColour, categoryIcon } from '../lib/categories'
-import { LogoMark } from './Logo'
+import { LogoMark, Tagline, Wordmark } from './Logo'
+import { Skyline } from './Stage'
 
 export const possessive = (name: string) => (name ? `${name}’${name.endsWith('s') ? '' : 's'}` : 'My')
 
@@ -65,6 +66,7 @@ export function RecapView({ recap: r }: { recap: Recap }) {
           </div>
           <p className="text-sm text-pink-100/80">A year in review · Scroll for your encore ↓</p>
         </div>
+        <Skyline className="absolute inset-x-0 bottom-10 h-16 text-pink-300/25 sm:h-24" />
       </Reveal>
 
       {/* 2. The count */}
@@ -292,9 +294,7 @@ export function ShareCard({ recap: r }: { recap: Recap }) {
       <div className="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(243,217,143,0.35),transparent)]" />
       <div className="relative mt-3 flex items-center gap-3">
         <LogoMark className="h-10 w-10" />
-        <span className="font-display text-lg font-bold">
-          Scores <span className="text-pink-200 italic">on the</span> Doors
-        </span>
+        <Wordmark light className="text-[26px]" />
       </div>
       <p className="relative mt-8 font-display text-2xl text-pink-200 italic">{possessive(r.name)}</p>
       <p className="relative font-display text-7xl leading-none font-bold">{r.year}</p>
@@ -337,7 +337,9 @@ export function ShareCard({ recap: r }: { recap: Recap }) {
           ))}
         </div>
         <p className="mt-2 text-xs text-pink-100">{r.categories.map((c) => `${c.c} ${c.n}`).join(' · ')}</p>
+        <p className="mt-3 font-script text-sm text-pink-50"><Tagline light /></p>
       </div>
+      <Skyline className="absolute inset-x-0 bottom-0 h-20 text-pink-300/15" />
     </div>
   )
 }

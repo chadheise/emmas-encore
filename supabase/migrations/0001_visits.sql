@@ -1,4 +1,4 @@
--- Scores at the Doors: cloud sync schema.
+-- Emma's Encore: cloud sync schema.
 -- Each visit is stored as a JSON document; the app merges by updated_at (last write wins)
 -- and uses the `deleted` flag so deletions sync between devices.
 

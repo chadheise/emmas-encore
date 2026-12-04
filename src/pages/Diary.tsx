@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X, Heart, Plus, Sparkles } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { TicketCard } from '../components/TicketCard'
-import { Chip, EmptyState, PageHeader } from '../components/ui'
+import { Chip, EmptyState } from '../components/ui'
+import { StageBanner } from '../components/Stage'
 import { monthKey, monthLabel, normKey, plural } from '../lib/format'
 import { categoryColour } from '../lib/categories'
 import { byPerson, byVenue, summary, years } from '../lib/stats'
@@ -89,7 +90,7 @@ export function Diary() {
 
   return (
     <div className="curtain-in">
-      <PageHeader kicker="Your diary" title="Curtain calls" />
+      <StageBanner />
 
       {/* Year-to-date ribbon */}
       <Link

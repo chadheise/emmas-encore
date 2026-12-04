@@ -163,10 +163,10 @@ function DataCard() {
         {plural(visits.length, 'show')} in your diary. Export a copy whenever you like; it’s yours.
       </p>
       <div className="flex flex-wrap gap-2">
-        <button className="btn-ghost" disabled={!visits.length} onClick={() => download(`scores-on-the-doors-${todayISO()}.csv`, toCSV([...visits].reverse()), 'text/csv')}>
+        <button className="btn-ghost" disabled={!visits.length} onClick={() => download(`emmas-encore-${todayISO()}.csv`, toCSV([...visits].reverse()), 'text/csv')}>
           <Download className="h-4 w-4" /> Export CSV
         </button>
-        <button className="btn-ghost" disabled={!visits.length} onClick={() => download(`scores-on-the-doors-backup-${todayISO()}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), visits }, null, 2), 'application/json')}>
+        <button className="btn-ghost" disabled={!visits.length} onClick={() => download(`emmas-encore-backup-${todayISO()}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), visits }, null, 2), 'application/json')}>
           <Download className="h-4 w-4" /> Backup (JSON)
         </button>
         {!importing && (
@@ -484,7 +484,7 @@ function DangerCard() {
         </button>
       </div>
       <p className="mt-4 text-center text-xs text-muted">
-        <Link to="/">Scores on the Doors</Link> · made with 💗 for Emma
+        <Link to="/">Emma’s Encore</Link> · See it. Save it. Score it. · made with 💗 for Emma
       </p>
     </Card>
   )

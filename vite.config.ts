@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Scores on the Doors',
-        short_name: 'Scores',
-        description: "Emma's diary of every show she sees: ratings, seats, stats and more.",
+        name: "Emma's Encore",
+        short_name: 'Encore',
+        description: "See it. Save it. Score it. Emma's diary of every show she sees: ratings, seats, stats and more.",
         theme_color: '#E8457A',
         background_color: '#FFF1F5',
         display: 'standalone',
