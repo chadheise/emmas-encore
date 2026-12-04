@@ -1,4 +1,6 @@
-# Scores on the Doors 🎭
+# Emma’s Encore 🎭
+
+*See it. Save it. Score it.*
 
 A pink, mobile-first diary for Emma's theatre life in London. She can log every play, musical, gig, comedy set, ballet and opera, rate it from 1 to 10 in half points (or **10+** for standing-ovation nights), and dig into her stats.
 

@@ -235,3 +235,9 @@ Every milestone in §8 has been built. Where the build differs from the plan:
 - Only the show and a **year** are required. Exact date, venue and rating are optional (21 of her listed shows have no rating yet).
 - Undated shows keep their list order and sort to the end of their year. The Diary groups them under "2026 · no exact date".
 - Month charts, the calendar, streaks, busiest week and favourite night use dated shows only, and they hide when no shows have dates. Averages use rated shows only.
+
+## 15. Rebrand → Emma's Encore
+
+- Name **Emma's Encore**, tagline **"See it. Save it. Score it."**, set in a brush script (Pacifico) for the wordmark.
+- New icon: comedy and tragedy masks under a spotlight on plum, with a gold star (`src/lib/art.ts`; regenerate `public/` icons with `node scripts/make-icons.mts`).
+- The Diary opens on a stage: velvet curtains, gold valance, spotlights, the masks and a London skyline (Parliament, Big Ben, the Eye, the Shard, Tower Bridge, St Paul's, the Gherkin). The skyline also sits under the year-in-review cover and the share image.

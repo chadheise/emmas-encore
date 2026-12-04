@@ -70,7 +70,7 @@ export function YearReview() {
       const { toBlob } = await import('html-to-image')
       const blob = await toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true })
       if (!blob) throw new Error('no image')
-      const file = new File([blob], `scores-on-the-doors-${recap.year}.png`, { type: 'image/png' })
+      const file = new File([blob], `emmas-encore-${recap.year}.png`, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: `${possessive(recap.name)} ${recap.year} in the stalls` })
@@ -175,9 +175,9 @@ export function SharedRecap() {
     decodeRecap(data).then(setRecap, () => setError(true))
   }, [data])
   useEffect(() => {
-    if (recap) document.title = `${possessive(recap.name)} ${recap.year} in the stalls · Scores on the Doors`
+    if (recap) document.title = `${possessive(recap.name)} ${recap.year} in the stalls · Emma’s Encore`
     return () => {
-      document.title = 'Scores on the Doors'
+      document.title = 'Emma’s Encore'
     }
   }, [recap])
 
@@ -197,7 +197,7 @@ export function SharedRecap() {
             <RecapView recap={recap} />
             <div className="mt-8 text-center">
               <p className="text-muted">Keep your own theatre diary</p>
-              <Link to="/" className="btn-primary mt-3">Start your Scores on the Doors</Link>
+              <Link to="/" className="btn-primary mt-3">Start your own Encore</Link>
             </div>
           </>
         ) : (

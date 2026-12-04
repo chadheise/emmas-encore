@@ -1,40 +1,29 @@
 import { useId } from 'react'
+import { iconSvg } from '../lib/art'
+
+export const APP_NAME = "Emma's Encore"
+export const TAGLINE = 'See it. Save it. Score it.'
 
 export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
   // Unique gradient ids: several logos render at once and one may be display:none.
-  const id = useId().replace(/:/g, '')
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
+  return <span className={`inline-block shrink-0 [&>svg]:h-full [&>svg]:w-full ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: iconSvg(id) }} />
+}
+
+export function Wordmark({ className = 'text-[22px]', light = false }: { className?: string; light?: boolean }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}p`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F17CA0" />
-          <stop offset="1" stopColor="#B8235A" />
-        </linearGradient>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F3D98F" />
-          <stop offset="1" stopColor="#B08624" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="60" height="60" rx="16" fill={`url(#${id}p)`} />
-      {/* ticket */}
-      <path
-        d="M14 22a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v4a6 6 0 0 0 0 12v4a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4v-4a6 6 0 0 0 0-12z"
-        fill="#FFFBF7"
-      />
-      <path d="M38 20v24" stroke="#F5B8C9" strokeWidth="2" strokeDasharray="3 3" />
-      {/* star */}
-      <path
-        d="M26 24.5l2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z"
-        fill={`url(#${id}g)`}
-      />
-    </svg>
+    <span className={`font-script leading-none whitespace-nowrap ${className}`}>
+      <span className={light ? 'text-white' : 'text-ink'}>Emma’s</span>{' '}
+      <span className={light ? 'text-pink-200' : 'text-pink-500'}>Encore</span>
+    </span>
   )
 }
 
-export function Wordmark() {
+/** "See it. Save it. Score it." with the last beat in pink. */
+export function Tagline({ className = '', light = false }: { className?: string; light?: boolean }) {
   return (
-    <span className="font-display text-xl leading-none font-bold tracking-tight">
-      Scores <span className="text-pink-500 italic">on the</span> Doors
+    <span className={className}>
+      See it. Save it. <span className={light ? 'text-pink-300' : 'text-pink-500'}>Score it.</span>
     </span>
   )
 }
