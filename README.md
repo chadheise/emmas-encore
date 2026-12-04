@@ -41,7 +41,7 @@ Settings → **Import past shows**. The first row must be headings. The importer
 
 Only the show and a year are required. Undated shows keep their list order and sit at the end of their year; month, calendar, streak and weekday stats use dated shows only.
 
-The importer also takes JSON (a backup, or a `shows` list like [`data/emma-history.json`](data/emma-history.json), which holds Emma's 2023–2026 ratings and ticket prices).
+On a device's first visit, the app loads Emma's history from `data/emma-history.json` automatically (once only, so clearing the diary doesn't bring it back). The importer also takes JSON (a backup, or a `shows` list like [`data/emma-history.json`](data/emma-history.json), which holds Emma's 2023–2026 ratings and ticket prices).
 
 Re-importing is safe: anything with the same date (or year and position), show and venue is skipped.
 
@@ -60,7 +60,7 @@ Without any configuration the diary is stored in the browser (localStorage) on t
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, run [`supabase/migrations/0001_visits.sql`](supabase/migrations/0001_visits.sql).
-3. In **Authentication → URL Configuration**, set the *Site URL* (and add it to *Redirect URLs*) to wherever the app is hosted, e.g. `https://<user>.github.io/scores-at-the-doors/`.
+3. In **Authentication → URL Configuration**, set the *Site URL* (and add it to *Redirect URLs*) to wherever the app is hosted, e.g. `https://<user>.github.io/scores-on-the-doors/`.
 4. Give the app the project URL and **anon public** key (from **Project Settings → API**) in one of two ways:
    - **Build-time:** copy `.env.example` to `.env.local` and fill it in. For the GitHub Pages deploy, add them as repository **variables** named `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
    - **Run-time:** open **Settings → Cloud sync → Set up cloud sync** in the app and paste them in.

@@ -17,6 +17,11 @@ function fromJSON(text: string): ImportResult {
   } catch {
     return { visits: [], errors: ['That file isn’t valid JSON.'] }
   }
+  return fromParsed(parsed)
+}
+
+/** Same as importing a JSON file, for data that is already parsed. */
+export function fromParsed(parsed: unknown): ImportResult {
   // Accepts this app's backup ({ visits }) and the history file format ({ shows }, see data/emma-history.json).
   const obj = parsed as { visits?: unknown; shows?: unknown }
   const arr = (Array.isArray(parsed) ? parsed : (obj?.visits ?? obj?.shows)) as (Partial<Visit> & { order?: number })[] | undefined
