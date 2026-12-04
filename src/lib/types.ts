@@ -39,6 +39,8 @@ export interface Settings {
   theme: ThemePref
   /** Name shown on the shareable year in review. */
   displayName?: string
+  /** Emma's history has been loaded once on this device (so deleting it doesn't bring it back). */
+  seeded?: boolean
   categories: string[]
   supabaseUrl?: string
   supabaseAnonKey?: string

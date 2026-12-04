@@ -6,6 +6,7 @@ import { normKey, uid } from './format'
 import { cloudConfig, getClient, mergeVisits, syncVisits } from './sync'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
+import { loadSeed } from './seed'
 
 const VISITS_KEY = 'satd:visits'
 const SETTINGS_KEY = 'satd:settings'
@@ -96,6 +97,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
   }, [settings])
+
+  // First visit on a device: load Emma's history. Runs once; after that the diary is hers to edit or clear.
+  useEffect(() => {
+    if (settings.seeded || import.meta.env.MODE === 'test') return
+    let alive = true
+    loadSeed()
+      .then((seed) => {
+        if (!alive) return
+        setAll((cur) => {
+          const ids = new Set(cur.map((v) => v.id))
+          const keys = new Set(cur.filter((v) => !v.deleted).map(visitKey))
+          return [...cur, ...seed.filter((s) => !ids.has(s.id) && !keys.has(visitKey(s)))]
+        })
+        setSettings((s) => ({ ...s, seeded: true }))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [settings.seeded])
 
   // Keep tabs in sync with each other.
   useEffect(() => {
