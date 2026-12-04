@@ -11,7 +11,6 @@ describe('logging a show', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Add to diary' }))
     expect(screen.getByText('What did you see?')).toBeInTheDocument()
-    expect(screen.getByText('Give it a score')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/Show/), 'Hamlet')
     await user.type(screen.getByLabelText(/Venue/), 'The Old Vic')
@@ -40,7 +39,25 @@ describe('migration', () => {
     render(<App />)
     expect(await screen.findByRole('link', { name: /Wicked/ })).toHaveTextContent('Theatre')
     await new Promise((r) => setTimeout(r, 0))
-    expect(JSON.parse(localStorage.getItem('satd:settings')!)).toMatchObject({ version: 2, categories: ['Theatre', 'Comedy'] })
-    expect(JSON.parse(localStorage.getItem('satd:visits')!)[0].category).toBe('Theatre')
+    expect(JSON.parse(localStorage.getItem('satd:settings')!)).toMatchObject({ version: 3, categories: ['Theatre', 'Comedy'] })
+    expect(JSON.parse(localStorage.getItem('satd:visits')!)[0]).toMatchObject({ category: 'Theatre', year: 2026 })
+  })
+})
+
+describe('year-only shows', () => {
+  it('saves a show with just a title and a year', async () => {
+    window.location.hash = '#/add'
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(await screen.findByLabelText(/Show/), 'Vanya')
+    await user.click(screen.getByRole('radio', { name: 'Just the year' }))
+    const year = screen.getByLabelText(/When/)
+    await user.clear(year)
+    await user.type(year, '2023')
+    await user.click(screen.getByRole('button', { name: 'Add to diary' }))
+    const card = await screen.findByRole('link', { name: /Vanya/ })
+    expect(within(card).getByLabelText('Not rated')).toBeInTheDocument()
+    expect(screen.getByText(/no exact date/)).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('satd:visits')!)[0]).toMatchObject({ title: 'Vanya', year: 2023, date: null, venue: '', rating: null })
   })
 })

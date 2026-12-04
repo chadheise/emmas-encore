@@ -1,5 +1,6 @@
 import type { Visit } from './types'
 import { ratingLabel, score } from './rating'
+import { sortKey } from './when'
 import {
   busiestWeek, byCategory, byMonth, byPerson, byShow, byVenue, favouriteWeekday, hallOfFame, longestWeekStreak, moneyStats, ratingDistribution, summary,
 } from './stats'
@@ -24,16 +25,22 @@ export interface Recap {
   streak: number
   busiestWeek: { start: string; n: number } | null
   categories: { c: string; n: number; avg: number | null }[]
-  top: { t: string; v: string; r: string; d: string }[]
+  /** d = exact date, or null when only the year is known. */
+  top: { t: string; v: string; r: string; d: string | null }[]
   /** 10+ shows, grouped by title (n = how many 10+ nights). */
-  fame: { t: string; d: string; n: number }[]
+  fame: { t: string; d: string | null; n: number }[]
   venueTop: { n: string; c: number; avg: number | null }[]
   buddies?: { n: string; c: number }[]
   solo: number
   rewatch: { t: string; c: number } | null
   money?: { spent: number; saved: number; avg: number | null; priced: number }
-  first: { t: string; d: string }
-  last: { t: string; d: string }
+  first: { t: string; d: string | null }
+  last: { t: string; d: string | null }
+  /** Shows with an exact date (month, weekday and streak stats only cover these). */
+  dated: number
+  rated: number
+  /** Shows with a venue recorded (absent in older links). */
+  placed?: number
 }
 
 export interface RecapOptions {
@@ -43,7 +50,7 @@ export interface RecapOptions {
 }
 
 export function buildRecap(all: Visit[], year: number, opts: RecapOptions, today = new Date()): Recap | null {
-  const vs = all.filter((v) => !v.deleted && v.date.startsWith(String(year))).sort((a, b) => a.date.localeCompare(b.date))
+  const vs = all.filter((v) => !v.deleted && v.year === year).sort((a, b) => sortKey(a).localeCompare(sortKey(b)))
   if (!vs.length) return null
   const s = summary(vs)
   const m = moneyStats(vs)
@@ -76,25 +83,30 @@ export function buildRecap(all: Visit[], year: number, opts: RecapOptions, today
     busiestWeek: week && { start: week.start, n: week.count },
     categories: byCategory(vs).map((c) => ({ c: c.name, n: c.count, avg: r1(c.avg) })),
     top: [...vs]
-      .sort((a, b) => score(b) - score(a) || b.date.localeCompare(a.date))
+      .filter((v) => score(v) != null)
+      .sort((a, b) => score(b)! - score(a)! || sortKey(b).localeCompare(sortKey(a)))
       .filter((v, i, arr) => arr.findIndex((x) => x.title.toLowerCase() === v.title.toLowerCase()) === i)
       .slice(0, 5)
       .map((v) => ({ t: v.title, v: v.venue, r: ratingLabel(v), d: v.date })),
     fame: hallOfFame(vs)
-      .reduce<{ t: string; d: string; n: number }[]>((acc, v) => {
+      .reduce<{ t: string; d: string | null; n: number }[]>((acc, v) => {
         const hit = acc.find((f) => f.t.toLowerCase() === v.title.toLowerCase())
         if (hit) hit.n++
         else acc.push({ t: v.title, d: v.date, n: 1 })
         return acc
       }, [])
       .slice(0, 12),
-    venueTop: byVenue(vs).slice(0, 3).map((x) => ({ n: x.name, c: x.count, avg: r1(x.avg) })),
+    venueTop: byVenue(vs).filter((x) => x.count > 1).slice(0, 3).map((x) => ({ n: x.name, c: x.count, avg: r1(x.avg) })),
     buddies: opts.includePeople ? people.slice(0, 3).map((p) => ({ n: p.name, c: p.count })) : undefined,
-    solo: vs.filter((v) => v.people.length === 0).length,
+    // Only meaningful once companions are being recorded at all.
+    solo: vs.some((v) => v.people.length) ? vs.filter((v) => v.people.length === 0).length : 0,
     rewatch: rewatched ? { t: rewatched.name, c: rewatched.count } : null,
     money: opts.includeMoney && m.pricedCount ? { spent: Math.round(m.totalPaid), saved: Math.round(m.saved), avg: r1(m.avgPaid), priced: m.pricedCount } : undefined,
     first: { t: vs[0].title, d: vs[0].date },
     last: { t: vs.at(-1)!.title, d: vs.at(-1)!.date },
+    dated: s.datedCount,
+    rated: s.ratedCount,
+    placed: vs.filter((v) => v.venue.trim()).length,
   }
 }
 

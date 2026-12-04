@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { visit } from '../test/fixtures'
 import {
-  busiestWeek, byCategory, byMonth, byPerson, byShow, byVenue, byYear, filterVisits, hallOfFame, longestWeekStreak, moneyStats, ratingDistribution, soloCount, summary, years,
+  busiestWeek, byCategory, sortByDateDesc, byMonth, byPerson, byShow, byVenue, byYear, filterVisits, hallOfFame, longestWeekStreak, moneyStats, ratingDistribution, soloCount, summary, years,
 } from './stats'
 import { formatAverage, parseRating, ratingLabel, score } from './rating'
 
@@ -101,5 +101,25 @@ describe('stats', () => {
     const run = [visit({ date: '2026-02-02' }), visit({ date: '2026-02-11' }), visit({ date: '2026-02-15' }), visit({ date: '2026-03-20' })]
     expect(longestWeekStreak(run)).toBe(2)
     expect(busiestWeek(run)).toEqual({ start: '2026-02-09', count: 2 })
+  })
+})
+
+describe('optional date, venue and rating', () => {
+  const vs = [
+    visit({ title: 'A', date: null, year: 2024, seq: 1, rating: 8, venue: '' }),
+    visit({ title: 'B', date: null, year: 2024, seq: 2, rating: null }),
+    visit({ title: 'C', date: '2024-05-04', rating: 6 }),
+  ]
+  it('counts undated shows by year but leaves them out of month stats', () => {
+    const s = summary(vs)
+    expect(s).toMatchObject({ count: 3, ratedCount: 2, datedCount: 1, venueCount: 1, avgScore: 7 })
+    expect(byYear(vs)).toEqual([expect.objectContaining({ year: '2024', count: 3, avg: 7 })])
+    expect(byMonth(vs)[4].count).toBe(1)
+    expect(byMonth(vs).reduce((n, m) => n + m.count, 0)).toBe(1)
+    expect(ratingDistribution(vs).reduce((n, r) => n + r.count, 0)).toBe(2)
+    expect(byVenue(vs).map((v) => v.name)).toEqual(['The Old Vic'])
+  })
+  it('sorts undated shows after the dated ones of their year, in list order', () => {
+    expect(sortByDateDesc(vs).map((v) => v.title)).toEqual(['C', 'B', 'A'])
   })
 })

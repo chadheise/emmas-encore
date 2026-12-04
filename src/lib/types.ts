@@ -5,12 +5,17 @@ export interface Visit {
   id: string
   title: string
   category: string
+  /** Optional: '' when not known. */
   venue: string
-  /** ISO date, YYYY-MM-DD */
-  date: string
+  /** The only required "when". Always set; matches date when there is one. */
+  year: number
+  /** Optional exact date, YYYY-MM-DD. */
+  date: string | null
+  /** Position within the year for shows without an exact date (from her lists), used for ordering. */
+  seq?: number
   time: TimeOfDay | null
-  /** 1–10 in half-point steps (e.g. 7.5). When tenPlus is true, rating is 10. */
-  rating: number
+  /** Optional. 1–10 in half-point steps (e.g. 7.5); null if not rated. When tenPlus is true, rating is 10. */
+  rating: number | null
   tenPlus: boolean
   pricePaid: number | null
   priceRetail: number | null

@@ -19,14 +19,17 @@ A mobile-first web app for Emma to log every show she sees in London (theatre, c
 | Field | Type | Notes |
 |---|---|---|
 | Show title | text | Autocompletes from shows she's logged before |
-| Date | date | Defaults to today |
-| Venue | text | Autocompletes from a starter list of London venues plus any she's added |
-| Category | enum | `Theatre`, `Musical`, `Comedy`, `Music`, `Dance`, `Opera`, `Other` (she can add more) |
-| Rating | 1–10, or **10+** | Big tap-friendly scale; 10+ gets its own "standing ovation" style |
+| Year | number | Required. An exact date is optional (see §14) |
+| Category | enum | `Theatre`, `Comedy`, `Music`, `Dance`, `Opera`, `Other` (she can add more) |
+
+*Since v1.2, date, venue and rating are optional (see §14).*
 
 ### Optional fields
 | Field | Type | Notes |
 |---|---|---|
+| Date | date | Defaults to today; switch to "Just the year" |
+| Venue | text | Autocompletes from a starter list of London venues plus any she's added |
+| Rating | 1–10 in halves, or **10+** | Big tap-friendly scale; 10+ gets its own "standing ovation" style |
 | Ticket price paid | £ amount | |
 | Ticket retail (face) value | £ amount | Lets the app show how much she saved, e.g. on rush or lottery tickets |
 | Seat location | text | e.g. "Stalls K14" or "Dress Circle B3" |
@@ -225,3 +228,10 @@ Every milestone in §8 has been built. Where the build differs from the plan:
 | Musical: own category or under Theatre? | Theatre | "Musical" is gone from the defaults. A one-off migration moves any existing Musical entries to Theatre. On import, "musical", "play", "panto" and similar are filed under Theatre. |
 | Half-point ratings? | Yes | Ratings go from 1 to 10 in 0.5 steps, using a "+½" button next to 10+. The badges, stats and import all handle halves. The rating chart groups 7.5 with 7 and notes it. |
 | Shareable year in review? | Yes | `/#/review/<year>` gives a Wrapped-style recap with Share link and Save image. Links are `/#/recap/<data>`: a compressed summary in the URL, readable without an account. |
+
+## 14. Her history and optional dates → v1.2
+
+- `data/emma-history.json` holds her 2023–2026 lists: 158 shows with rating, ticket price, category and venue where the list gave one. Entries worth a second look carry a `check` note. It imports via Settings → Import past shows.
+- Only the show and a **year** are required. Exact date, venue and rating are optional (21 of her listed shows have no rating yet).
+- Undated shows keep their list order and sort to the end of their year. The Diary groups them under "2026 · no exact date".
+- Month charts, the calendar, streaks, busiest week and favourite night use dated shows only, and they hide when no shows have dates. Averages use rated shows only.

@@ -54,7 +54,8 @@ export async function syncVisits(client: SupabaseClient, local: Visit[]): Promis
     remote.push(...(data as Row[]))
     if (!data || data.length < PAGE) break
   }
-  const remoteVisits = remote.map((r) => ({ ...r.data, id: r.id, deleted: r.deleted }))
+  // Rows written by older versions may lack a year; derive it from the date.
+  const remoteVisits = remote.map((r) => ({ ...r.data, year: r.data.year ?? Number(r.data.date?.slice(0, 4)), id: r.id, deleted: r.deleted }))
   const merged = mergeVisits(local, remoteVisits)
   const remoteStamp = new Map(remoteVisits.map((v) => [v.id, v.updatedAt]))
   const toPush = merged.filter((v) => {

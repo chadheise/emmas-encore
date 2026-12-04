@@ -3,7 +3,7 @@ import { ratingLabel, parseRating } from './rating'
 import { toISO } from './format'
 import { normaliseCategory } from './categories'
 
-const COLUMNS = ['date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite'] as const
+const COLUMNS = ['year', 'date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite'] as const
 
 function esc(v: string): string {
   return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
@@ -12,7 +12,7 @@ function esc(v: string): string {
 export function toCSV(visits: Visit[]): string {
   const rows = visits.map((v) =>
     [
-      v.date, v.title, v.category, v.venue, ratingLabel(v), v.time ?? '',
+      v.year, v.date ?? '', v.title, v.category, v.venue, v.tenPlus || v.rating != null ? ratingLabel(v) : '', v.time ?? '',
       v.pricePaid?.toFixed(2) ?? '', v.priceRetail?.toFixed(2) ?? '', v.seat, v.people.join('; '), v.notes, v.favourite ? 'yes' : '',
     ].map((x) => esc(String(x))).join(','),
   )
@@ -53,6 +53,7 @@ export function parseCSV(text: string, delimiter = detectDelimiter(text)): strin
 
 const ALIASES: Record<string, string[]> = {
   date: ['date', 'when', 'performance date', 'show date'],
+  year: ['year', 'yr', 'season'],
   title: ['title', 'show', 'name', 'production', 'performance', 'show title'],
   category: ['category', 'type', 'genre', 'kind'],
   venue: ['venue', 'theatre', 'theater', 'location', 'place'],
@@ -113,27 +114,38 @@ export function fromCSV(text: string, defaultCategory = 'Theatre'): ImportResult
     const i = header.findIndex((h) => names.includes(h))
     if (i >= 0 && !Object.values(col).includes(i)) col[key] = i
   }
-  const missing = ['date', 'title', 'venue', 'rating'].filter((k) => col[k] == null)
+  const missing = ['title'].filter((k) => col[k] == null)
+  if (col.date == null && col.year == null) missing.push('date or year')
   if (missing.length) return { visits: [], errors: [`Missing column(s): ${missing.join(', ')}.`] }
 
   const visits: VisitInput[] = []
   const errors: string[] = []
+  const seqByYear = new Map<number, number>()
   rows.slice(1).forEach((r, idx) => {
     const line = idx + 2
     const get = (k: string) => (col[k] != null ? (r[col[k]!] ?? '').trim() : '')
-    const date = parseDateCell(get('date'))
-    const rating = parseRating(get('rating'))
     const title = get('title')
-    const venue = get('venue')
     if (!title) return void errors.push(`Row ${line}: missing title.`)
-    if (!venue) return void errors.push(`Row ${line}: missing venue.`)
-    if (!date) return void errors.push(`Row ${line}: couldn’t read date “${get('date')}”.`)
-    if (!rating) return void errors.push(`Row ${line}: rating “${get('rating')}” should be 1–10 (halves like 7.5 are fine) or 10+.`)
+    // When: an exact date is optional; a year on its own is enough.
+    const rawDate = get('date')
+    const date = rawDate ? parseDateCell(rawDate) : null
+    const rawYear = get('year') || (/^\d{4}$/.test(rawDate) ? rawDate : '')
+    if (rawDate && !date && !/^\d{4}$/.test(rawDate)) return void errors.push(`Row ${line}: couldn’t read date “${rawDate}”.`)
+    const year = date ? Number(date.slice(0, 4)) : /^\d{4}$/.test(rawYear) ? Number(rawYear) : null
+    if (!year) return void errors.push(`Row ${line}: needs a year or a date.`)
+    // Rating is optional, but if present it must make sense.
+    const rawRating = get('rating')
+    const rating = rawRating ? parseRating(rawRating) : { rating: null, tenPlus: false }
+    if (!rating) return void errors.push(`Row ${line}: rating “${rawRating}” should be 1–10 (halves like 7.5 are fine) or 10+.`)
+    const seq = (seqByYear.get(year) ?? 0) + 1
+    seqByYear.set(year, seq)
     const time = get('time').toLowerCase()
     visits.push({
       title,
-      venue,
+      venue: get('venue'),
+      year,
       date,
+      ...(date ? {} : { seq }),
       ...rating,
       category: normaliseCategory(get('category'), defaultCategory),
       time: time.startsWith('mat') ? 'matinee' : time.startsWith('eve') ? 'evening' : null,

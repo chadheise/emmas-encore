@@ -1,8 +1,15 @@
 import type { Visit } from './types'
 
-/** Numeric score used for sorting and averaging. 10+ counts as 11. Half points (e.g. 7.5) are kept. */
-export function score(v: Pick<Visit, 'rating' | 'tenPlus'>): number {
+/** Numeric score used for sorting and averaging. 10+ counts as 11. Half points (e.g. 7.5) are kept. Null if unrated. */
+export function score(v: Pick<Visit, 'rating' | 'tenPlus'>): number | null {
   return v.tenPlus ? 11 : v.rating
+}
+
+export const isRated = (v: Pick<Visit, 'rating' | 'tenPlus'>) => v.tenPlus || v.rating != null
+
+/** Scores of the rated visits only. */
+export function scores(vs: Pick<Visit, 'rating' | 'tenPlus'>[]): number[] {
+  return vs.map(score).filter((n): n is number => n != null)
 }
 
 export function formatRating(n: number): string {
@@ -10,7 +17,7 @@ export function formatRating(n: number): string {
 }
 
 export function ratingLabel(v: Pick<Visit, 'rating' | 'tenPlus'>): string {
-  return v.tenPlus ? '10+' : formatRating(v.rating)
+  return v.tenPlus ? '10+' : v.rating == null ? '–' : formatRating(v.rating)
 }
 
 /** Format an average score; anything above 10 is shown as "10+". */

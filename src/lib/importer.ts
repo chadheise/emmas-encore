@@ -17,23 +17,31 @@ function fromJSON(text: string): ImportResult {
   } catch {
     return { visits: [], errors: ['That file isn’t valid JSON.'] }
   }
-  const arr = (Array.isArray(parsed) ? parsed : (parsed as { visits?: unknown })?.visits) as Partial<Visit>[] | undefined
-  if (!Array.isArray(arr)) return { visits: [], errors: ['No shows found in that backup.'] }
+  // Accepts this app's backup ({ visits }) and the history file format ({ shows }, see data/emma-history.json).
+  const obj = parsed as { visits?: unknown; shows?: unknown }
+  const arr = (Array.isArray(parsed) ? parsed : (obj?.visits ?? obj?.shows)) as (Partial<Visit> & { order?: number })[] | undefined
+  if (!Array.isArray(arr)) return { visits: [], errors: ['No shows found in that file.'] }
   const visits: VisitInput[] = []
   const errors: string[] = []
   arr.forEach((v, i) => {
     if (v.deleted) return
-    if (!v.title || !v.venue || !v.date || !(v.tenPlus || isValidRating(Number(v.rating)))) {
-      errors.push(`Entry ${i + 1}: missing title, venue, date or a valid rating.`)
+    const date = typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : null
+    const year = date ? Number(date.slice(0, 4)) : Number(v.year)
+    const rating = v.tenPlus ? 10 : v.rating == null ? null : Number(v.rating)
+    if (!v.title || !Number.isInteger(year) || year < 1900 || year > 2200 || (rating != null && !isValidRating(rating))) {
+      errors.push(`Entry ${i + 1}${v.title ? ` (${v.title})` : ''}: needs a title, a year and, if rated, a valid rating.`)
       return
     }
+    const seq = v.seq ?? v.order
     visits.push({
       title: v.title,
-      venue: v.venue,
-      date: v.date,
+      venue: v.venue ?? '',
+      year,
+      date,
+      ...(date || seq == null ? {} : { seq }),
       category: v.category === 'Musical' ? 'Theatre' : (v.category ?? 'Theatre'),
       time: v.time ?? null,
-      rating: v.tenPlus ? 10 : Number(v.rating),
+      rating,
       tenPlus: !!v.tenPlus,
       pricePaid: v.pricePaid ?? null,
       priceRetail: v.priceRetail ?? null,
@@ -46,4 +54,6 @@ function fromJSON(text: string): ImportResult {
   return { visits, errors }
 }
 
-export const visitKey = (v: { date: string; title: string; venue: string }) => `${v.date}|${normKey(v.title)}|${normKey(v.venue)}`
+/** Identity for de-duplicating imports: when (date, or year + list position), show and venue. */
+export const visitKey = (v: Pick<Visit, 'year' | 'date' | 'seq' | 'title' | 'venue'>) =>
+  `${v.date ?? `${v.year}#${v.seq ?? ''}`}|${normKey(v.title)}|${normKey(v.venue)}`

@@ -8,7 +8,8 @@ import {
   busiestWeek, byCategory, byMonth, byPerson, byShow, byVenue, byYear, dayCounts, favouriteWeekday, filterVisits, hallOfFame,
   longestWeekStreak, moneyStats, ratingDistribution, soloCount, summary, years, type StatsFilter,
 } from '../lib/stats'
-import { formatAverage } from '../lib/rating'
+import { formatAverage, ratingLabel } from '../lib/rating'
+import { whenLabel } from '../lib/when'
 import { formatDate, money, plural } from '../lib/format'
 import { categoryColour } from '../lib/categories'
 import { Card, CardTitle, EmptyState, PageHeader, StatTile } from '../components/ui'
@@ -27,6 +28,7 @@ export function Stats() {
   const vs = useMemo(() => filterVisits(visits, filter), [visits, filter])
 
   const s = useMemo(() => summary(vs), [vs])
+  const hasDates = s.datedCount > 0
   const m = useMemo(() => moneyStats(vs), [vs])
   const dist = useMemo(() => ratingDistribution(vs), [vs])
   const perYear = useMemo(() => byYear(vs), [vs])
@@ -37,7 +39,7 @@ export function Stats() {
   const shows = useMemo(() => byShow(vs), [vs])
   const fame = useMemo(() => hallOfFame(vs), [vs])
   const heatYear = filter.year === 'all' ? (allYears[0] ?? new Date().getFullYear()) : filter.year
-  const days = useMemo(() => dayCounts(vs.filter((v) => v.date.startsWith(String(heatYear)))), [vs, heatYear])
+  const days = useMemo(() => dayCounts(vs.filter((v) => v.year === heatYear)), [vs, heatYear])
   const week = useMemo(() => busiestWeek(vs), [vs])
   const streak = useMemo(() => longestWeekStreak(vs), [vs])
   const weekday = useMemo(() => favouriteWeekday(vs), [vs])
@@ -52,7 +54,7 @@ export function Stats() {
 
   const buddies = people.filter((p) => p.count >= 2).sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0))
   const rewatched = shows.filter((x) => x.count > 1).slice(0, 6)
-  const topShows = [...shows].sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0) || b.count - a.count).slice(0, 5)
+  const topShows = shows.filter((x) => x.avg != null).sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0) || b.count - a.count).slice(0, 5)
   const yearLabel = filter.year === 'all' ? 'All time' : String(filter.year)
 
   return (
@@ -98,7 +100,7 @@ export function Stats() {
           {/* 1. Headlines */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <StatTile label="Shows" value={s.count} sub={`${plural(s.showCount, 'production')}`} icon={Ticket} />
-            <StatTile label="Avg rating" value={formatAverage(s.avgScore)} sub="10+ counts as 11" icon={Star} />
+            <StatTile label="Avg rating" value={formatAverage(s.avgScore)} sub={s.ratedCount < s.count ? `from ${s.ratedCount} rated · 10+ = 11` : '10+ counts as 11'} icon={Star} />
             <StatTile label="10+ nights" value={s.tenPlusCount} sub={s.count ? `${Math.round((s.tenPlusCount / s.count) * 100)}% of shows` : undefined} icon={Sparkles} gold />
             <StatTile label="Spent" value={money(m.totalPaid, true)} sub={m.avgPaid != null ? `avg ${money(m.avgPaid)} a ticket` : 'add prices to track'} icon={Wallet} />
             <StatTile label="Saved" value={money(m.saved, true)} sub="vs retail price" icon={PiggyBank} />
@@ -107,6 +109,7 @@ export function Stats() {
 
           {/* Fun facts */}
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0">
+            {hasDates ? (<>
             <Fact icon={Flame} label="Busiest week">
               {week ? <>{plural(week.count, 'show')} <span className="text-muted">w/c {formatDate(week.start, { day: 'numeric', month: 'short', year: '2-digit' })}</span></> : '–'}
             </Fact>
@@ -116,9 +119,16 @@ export function Stats() {
             <Fact icon={CalendarHeart} label="Favourite night">
               {weekday ? <>{weekday.day}s <span className="text-muted">({weekday.count})</span></> : '–'}
             </Fact>
-            <Fact icon={User} label="Solo outings">
-              {solo} <span className="text-muted">of {s.count}</span>
-            </Fact>
+            </>) : (
+              <Fact icon={CalendarDays} label="Streaks & busiest weeks">
+                <span className="text-base text-muted">Add exact dates to unlock</span>
+              </Fact>
+            )}
+            {solo < s.count && (
+              <Fact icon={User} label="Solo outings">
+                {solo} <span className="text-muted">of {s.count}</span>
+              </Fact>
+            )}
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
@@ -131,6 +141,7 @@ export function Stats() {
                 data={dist.map((d) => ({ label: d.label, value: d.count, color: d.score === 11 ? 'var(--color-gold-500)' : undefined, detail: d.halves ? `incl. ${d.halves} at ${d.label}.5` : undefined }))}
               />
               {dist.some((d) => d.halves) && <p className="mt-1 text-xs text-muted">Half points sit with the number below: 7.5 is counted under 7.</p>}
+              {s.ratedCount < s.count && <p className="mt-1 text-xs text-muted">{plural(s.count - s.ratedCount, 'show')} not rated yet.</p>}
             </Card>
 
             {/* 6. Categories */}
@@ -164,14 +175,15 @@ export function Stats() {
                 <AvgLine ariaLabel="Average rating per year" data={perYear.map((y) => ({ label: y.year, value: y.avg }))} />
               </Card>
             ) : null}
-            <Card>
+            {hasDates && <Card>
               <CardTitle icon={CalendarDays}>{filter.year === 'all' ? 'Shows by month (all years)' : `Shows by month, ${filter.year}`}</CardTitle>
+              {s.datedCount < s.count && <p className="-mt-2 mb-2 text-xs text-muted">{s.datedCount ? `From the ${s.datedCount} shows with an exact date.` : 'Add exact dates to see which months are busiest.'}</p>}
               <SimpleBars ariaLabel="Shows per month" unit="shows" data={perMonth.map((x) => ({ label: x.label.slice(0, 1) + (innerWidth > 640 ? x.label.slice(1) : ''), value: x.count, detail: x.avg != null ? `avg ${formatAverage(x.avg)}` : undefined }))} />
-            </Card>
-            <Card className={filter.year === 'all' && perYear.length > 1 ? 'lg:col-span-2' : ''}>
+            </Card>}
+            {days.size > 0 && <Card className={filter.year === 'all' && perYear.length > 1 ? 'lg:col-span-2' : ''}>
               <CardTitle icon={Flame}>{heatYear} calendar</CardTitle>
               <Heatmap year={heatYear} days={days} />
-            </Card>
+            </Card>}
           </div>
 
           {/* 5. Venues */}
@@ -240,11 +252,13 @@ export function Stats() {
                   {m.priciest && (
                     <p className="mt-3 text-sm text-muted">
                       Priciest ticket: <span className="font-semibold text-ink">{m.priciest.title}</span> at {money(m.priciest.pricePaid)}{' '}
-                      (rated {m.priciest.tenPlus ? '10+' : m.priciest.rating})
+                      {(m.priciest.tenPlus || m.priciest.rating != null) && <>(rated {ratingLabel(m.priciest)})</>}
                     </p>
                   )}
+                  {hasDates && <>
                   <h3 className="mt-4 text-sm font-semibold text-muted">Spend by month{filter.year === 'all' ? ' (all years)' : ''}</h3>
                   <SimpleBars ariaLabel="Spend per month" height={170} unit="spent" format={(n) => money(n, true)} data={perMonth.map((x) => ({ label: x.label.slice(0, 1), value: Math.round(x.spent), detail: x.label }))} />
+                  </>}
                 </>
               )}
             </Card>
@@ -274,7 +288,7 @@ export function Stats() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display font-bold">{v.title}</span>
                         <span className="block truncate text-xs text-pink-100/70">
-                          {v.venue} · {formatDate(v.date, { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {[v.venue, whenLabel(v)].filter(Boolean).join(' · ')}
                         </span>
                       </span>
                     </Link>

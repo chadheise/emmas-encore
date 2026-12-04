@@ -14,8 +14,19 @@ const text: Record<Size, [string, string]> = {
 }
 
 /** Rating chip: deepening pink as scores climb, gold foil for 10+. */
-export function RatingBadge({ rating, tenPlus, size = 'md' }: { rating: number; tenPlus: boolean; size?: Size }) {
+export function RatingBadge({ rating, tenPlus, size = 'md' }: { rating: number | null; tenPlus: boolean; size?: Size }) {
+  if (rating == null && !tenPlus)
+    return (
+      <span
+        className={`inline-flex items-center justify-center rounded-2xl border-2 border-dashed border-pink-200 font-display font-bold text-pink-300 dark:border-pink-800 dark:text-pink-700 ${sizes[size]} ${text[size][0]}`}
+        aria-label="Not rated"
+        title="Not rated"
+      >
+        ?
+      </span>
+    )
   const label = ratingLabel({ rating, tenPlus })
+  rating = rating ?? 10
   const tone = tenPlus
     ? 'foil shadow-[0_4px_14px_-4px_rgba(212,167,60,0.7)]'
     : rating >= 9

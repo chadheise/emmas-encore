@@ -21,5 +21,7 @@ export function visit(p: Partial<Visit> = {}): Visit {
     createdAt: '2026-03-14T22:00:00.000Z',
     updatedAt: '2026-03-14T22:00:00.000Z',
     ...p,
+    // Keep year consistent with the date unless a test sets it explicitly.
+    year: p.year ?? (p.date === null ? 2026 : Number((p.date ?? '2026-03-14').slice(0, 4))),
   }
 }

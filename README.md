@@ -30,15 +30,20 @@ Settings → **Import past shows**. The first row must be headings. The importer
 
 | Column | Accepted headings | Examples |
 |---|---|---|
-| Date (required) | date, when | `14/03/2026`, `14.3.26`, `2026-03-14`, `14 Mar 2026`, `Sat 14th March 2026` |
 | Show (required) | show, title, name, production | |
-| Venue (required) | venue, theatre, location | |
-| Rating (required) | rating, score, mark | `8`, `7.5`, `7½`, `7,5`, `8/10`, `10+`, `11` |
+| Year (required unless there's a date) | year, yr, season | `2024` |
+| Date | date, when | `14/03/2026`, `14.3.26`, `2026-03-14`, `14 Mar 2026`, `Sat 14th March 2026`, or just `2024` |
+| Venue | venue, theatre, location | |
+| Rating | rating, score, mark | `8`, `7.5`, `7½`, `7,5`, `8/10`, `10+`, `11` |
 | Category | category, type, genre | `Musical` → Theatre, `Stand-up` → Comedy, `Gig` → Music |
 | Prices | paid / price / cost, retail / face value | `£45.50` |
 | Others | seat, with / people, notes, time (matinee/evening), favourite (yes) | |
 
-Re-importing is safe: anything with the same date, show and venue is skipped.
+Only the show and a year are required. Undated shows keep their list order and sit at the end of their year; month, calendar, streak and weekday stats use dated shows only.
+
+The importer also takes JSON (a backup, or a `shows` list like [`data/emma-history.json`](data/emma-history.json), which holds Emma's 2023–2026 ratings and ticket prices).
+
+Re-importing is safe: anything with the same date (or year and position), show and venue is skipped.
 
 ## Running it
 

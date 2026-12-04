@@ -45,7 +45,8 @@ export function RecapView({ recap: r }: { recap: Recap }) {
   const bm = busiestMonth(r)
   const maxMonth = Math.max(1, ...r.perMonth)
   const maxDist = Math.max(1, ...r.dist)
-  const shortDate = (d: string) => formatDate(d, { day: 'numeric', month: 'long' })
+  const shortDate = (d: string | null) => (d ? formatDate(d, { day: 'numeric', month: 'long' }) : '')
+  const meta = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ')
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -72,7 +73,7 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         <p className="mt-4 font-display text-8xl leading-none font-bold tabular-nums sm:text-9xl">{r.count}</p>
         <p className="mt-2 font-display text-3xl">{r.count === 1 ? 'show' : 'times'}</p>
         <p className="mt-6 max-w-md text-lg text-pink-50">
-          That’s a show every <b>{every < 1.5 ? `${every.toFixed(1)} days` : plural(Math.round(every), 'day')}</b>, across <b>{plural(r.venues, 'venue')}</b> and{' '}
+          That’s a show every <b>{every < 1.5 ? `${every.toFixed(1)} days` : plural(Math.round(every), 'day')}</b>, {(r.placed ?? r.count) * 2 >= r.count && r.venues > 0 ? <>across <b>{plural(r.venues, 'venue')}</b> and{' '}</> : 'covering '}
           <b>{plural(r.productions, 'different production')}</b>
           {r.matinees > 0 && (
             <>
@@ -129,16 +130,14 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         ) : (
           <p className="mt-3 font-display text-2xl">No 10+ nights this year. The bar stays high!</p>
         )}
-        <h3 className="mt-8 font-display text-xl font-bold text-pink-200">Top of the bill</h3>
+        {r.top.length > 0 && <h3 className="mt-8 font-display text-xl font-bold text-pink-200">Top of the bill</h3>}
         <ol className="mt-3 space-y-2">
           {r.top.map((x, i) => (
             <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display font-bold ${i === 0 ? 'foil' : 'bg-pink-500/30'}`}>{i + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-display text-lg font-bold">{x.t}</span>
-                <span className="block truncate text-xs text-pink-100/70">
-                  {x.v} · {shortDate(x.d)}
-                </span>
+                {meta(x.v, shortDate(x.d)) && <span className="block truncate text-xs text-pink-100/70">{meta(x.v, shortDate(x.d))}</span>}
               </span>
               <span className={`font-display text-2xl font-bold ${x.r === '10+' ? 'text-foil' : 'text-pink-200'}`}>{x.r}</span>
             </li>
@@ -177,19 +176,24 @@ export function RecapView({ recap: r }: { recap: Recap }) {
       </Reveal>
 
       {/* 6. Places & people */}
+      {(r.venueTop.length > 0 || !!r.buddies?.length) && (
       <Reveal className="bg-gradient-to-br from-pink-100 to-pink-300 text-plum-900 dark:from-pink-900 dark:to-plum-800 dark:text-pink-50">
-        <Kicker icon={MapPin}>Second home</Kicker>
-        <p className="mt-3 font-display text-4xl font-bold">{r.venueTop[0].n}</p>
-        <p className="mt-1 text-lg">
-          {plural(r.venueTop[0].c, 'visit')} · avg {formatAverage(r.venueTop[0].avg)}
-        </p>
+        {r.venueTop[0] && (
+          <>
+            <Kicker icon={MapPin}>Second home</Kicker>
+            <p className="mt-3 font-display text-4xl font-bold">{r.venueTop[0].n}</p>
+            <p className="mt-1 text-lg">
+              {plural(r.venueTop[0].c, 'visit')} · avg {formatAverage(r.venueTop[0].avg)}
+            </p>
+          </>
+        )}
         {r.venueTop.length > 1 && (
           <p className="mt-4 text-sm opacity-80">
             Runners-up: {r.venueTop.slice(1).map((v) => `${v.n} (${v.c})`).join(' and ')}
           </p>
         )}
         {r.buddies && r.buddies.length > 0 && (
-          <div className="mt-8 border-t border-plum-900/10 pt-6 dark:border-white/10">
+          <div className={r.venueTop[0] ? 'mt-8 border-t border-plum-900/10 pt-6 dark:border-white/10' : ''}>
             <Kicker icon={Users}>Partner in crime</Kicker>
             <p className="mt-3 font-display text-4xl font-bold">{r.buddies[0].n}</p>
             <p className="mt-1 text-lg">{plural(r.buddies[0].c, 'show')} together</p>
@@ -198,10 +202,13 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         )}
         {r.solo > 0 && <p className="mt-6 text-sm opacity-80">…plus {plural(r.solo, 'solo outing')}, because sometimes the best seat is a single.</p>}
       </Reveal>
+      )}
 
       {/* 7. Rhythm */}
+      {r.dated > 0 && (
       <Reveal className="bg-surface ring-1 ring-line">
         <Kicker icon={CalendarHeart}>The rhythm of the year</Kicker>
+        {r.dated < r.count && <p className="mt-1 text-xs text-muted">From the {r.dated} shows with an exact date.</p>}
         <div className="mt-6 flex h-36 items-end gap-1.5 sm:gap-3" role="img" aria-label={`Shows per month: ${r.perMonth.join(', ')}`}>
           {r.perMonth.map((n, i) => (
             <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
@@ -217,6 +224,7 @@ export function RecapView({ recap: r }: { recap: Recap }) {
           <Fact icon={CalendarHeart} label="Longest streak" value={plural(r.streak, 'week')} sub="in a row with a show" />
         </ul>
       </Reveal>
+      )}
 
       {/* 8. Money */}
       {r.money && (
@@ -244,12 +252,12 @@ export function RecapView({ recap: r }: { recap: Recap }) {
           <div className="rounded-2xl bg-white/10 p-4">
             <p className="text-sm text-pink-100">Opened the year with</p>
             <p className="font-display text-2xl font-bold">{r.first.t}</p>
-            <p className="text-sm text-pink-100">{shortDate(r.first.d)}</p>
+            {r.first.d && <p className="text-sm text-pink-100">{shortDate(r.first.d)}</p>}
           </div>
           <div className="rounded-2xl bg-white/10 p-4">
             <p className="text-sm text-pink-100">Most recent curtain call</p>
             <p className="font-display text-2xl font-bold">{r.last.t}</p>
-            <p className="text-sm text-pink-100">{shortDate(r.last.d)}</p>
+            {r.last.d && <p className="text-sm text-pink-100">{shortDate(r.last.d)}</p>}
           </div>
         </div>
         {r.rewatch && (
@@ -306,12 +314,16 @@ export function ShareCard({ recap: r }: { recap: Recap }) {
         ))}
       </div>
       <div className="relative mt-6 space-y-2.5 text-[15px]">
-        <p>
-          <span className="text-pink-200">Top of the bill:</span> <b className="font-display">{r.top[0].t}</b> <span className="text-gold-300">({r.top[0].r})</span>
-        </p>
-        <p>
-          <span className="text-pink-200">Second home:</span> <b>{r.venueTop[0].n}</b> ({r.venueTop[0].c})
-        </p>
+        {r.top[0] && (
+          <p>
+            <span className="text-pink-200">Top of the bill:</span> <b className="font-display">{r.top[0].t}</b> <span className="text-gold-300">({r.top[0].r})</span>
+          </p>
+        )}
+        {r.venueTop[0] && (
+          <p>
+            <span className="text-pink-200">Second home:</span> <b>{r.venueTop[0].n}</b> ({r.venueTop[0].c})
+          </p>
+        )}
         {r.buddies?.[0] && (
           <p>
             <span className="text-pink-200">Partner in crime:</span> <b>{r.buddies[0].n}</b> ({r.buddies[0].c})

@@ -1,5 +1,6 @@
 import type { Visit } from './types'
-import { score } from './rating'
+import { score, scores } from './rating'
+import { compareDesc, isDated, sortKey } from './when'
 import { normKey, parseDate, toISO } from './format'
 
 export interface StatsFilter {
@@ -9,7 +10,6 @@ export interface StatsFilter {
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
-const yearOf = (v: Visit) => Number(v.date.slice(0, 4))
 
 export function live(visits: Visit[]): Visit[] {
   return visits.filter((v) => !v.deleted)
@@ -17,27 +17,29 @@ export function live(visits: Visit[]): Visit[] {
 
 export function filterVisits(visits: Visit[], f: StatsFilter): Visit[] {
   return live(visits).filter(
-    (v) => (f.year === 'all' || yearOf(v) === f.year) && (f.category === 'all' || v.category === f.category),
+    (v) => (f.year === 'all' || v.year === f.year) && (f.category === 'all' || v.category === f.category),
   )
 }
 
 export function years(visits: Visit[]): number[] {
-  return [...new Set(live(visits).map(yearOf))].sort((a, b) => b - a)
+  return [...new Set(live(visits).map((v) => v.year))].sort((a, b) => b - a)
 }
 
 export function sortByDateDesc(visits: Visit[]): Visit[] {
-  return [...visits].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+  return [...visits].sort(compareDesc)
 }
 
 export function summary(visits: Visit[]) {
   const priced = visits.filter((v) => v.pricePaid != null)
   return {
     count: visits.length,
-    avgScore: avg(visits.map(score)),
+    avgScore: avg(scores(visits)),
+    ratedCount: scores(visits).length,
+    datedCount: visits.filter(isDated).length,
     tenPlusCount: visits.filter((v) => v.tenPlus).length,
     totalPaid: sum(priced.map((v) => v.pricePaid!)),
     totalSaved: savings(visits),
-    venueCount: new Set(visits.map((v) => normKey(v.venue))).size,
+    venueCount: new Set(visits.map((v) => normKey(v.venue)).filter(Boolean)).size,
     showCount: new Set(visits.map((v) => normKey(v.title))).size,
     favouriteCount: visits.filter((v) => v.favourite).length,
   }
@@ -52,38 +54,42 @@ export function savings(visits: Visit[]): number {
 export function ratingDistribution(visits: Visit[]) {
   const rows = Array.from({ length: 11 }, (_, i) => ({ label: i === 10 ? '10+' : String(i + 1), score: i + 1, count: 0, halves: 0 }))
   for (const v of visits) {
-    const row = rows[Math.floor(score(v)) - 1]
+    const sc = score(v)
+    if (sc == null) continue
+    const row = rows[Math.floor(sc) - 1]
     row.count++
-    if (!v.tenPlus && v.rating % 1 !== 0) row.halves++
+    if (sc % 1 !== 0) row.halves++
   }
   return rows
 }
 
 export function byYear(visits: Visit[]) {
   const map = new Map<number, Visit[]>()
-  for (const v of visits) map.set(yearOf(v), [...(map.get(yearOf(v)) ?? []), v])
+  for (const v of visits) map.set(v.year, [...(map.get(v.year) ?? []), v])
   return [...map.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([year, vs]) => ({ year: String(year), count: vs.length, avg: avg(vs.map(score)), spent: sum(vs.map((v) => v.pricePaid ?? 0)) }))
+    .map(([year, vs]) => ({ year: String(year), count: vs.length, avg: avg(scores(vs)), spent: sum(vs.map((v) => v.pricePaid ?? 0)) }))
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** Shows per calendar month. With year 'all', months are pooled across years. */
+/** Shows per calendar month (dated shows only). With year 'all', months are pooled across years. */
 export function byMonth(visits: Visit[]) {
   const rows = MONTHS.map((label, month) => ({ month, label, count: 0, scores: [] as number[], spent: 0 }))
   for (const v of visits) {
+    if (!v.date) continue
     const m = Number(v.date.slice(5, 7)) - 1
     rows[m].count++
-    rows[m].scores.push(score(v))
+    const sc = score(v)
+    if (sc != null) rows[m].scores.push(sc)
     rows[m].spent += v.pricePaid ?? 0
   }
-  return rows.map(({ scores, ...r }) => ({ ...r, avg: avg(scores) }))
+  return rows.map(({ scores: sc, ...r }) => ({ ...r, avg: avg(sc) }))
 }
 
 export function dayCounts(visits: Visit[]): Map<string, Visit[]> {
   const m = new Map<string, Visit[]>()
-  for (const v of visits) m.set(v.date, [...(m.get(v.date) ?? []), v])
+  for (const v of visits) if (v.date) m.set(v.date, [...(m.get(v.date) ?? []), v])
   return m
 }
 
@@ -93,7 +99,7 @@ interface Grouped {
   count: number
   avg: number | null
   spent: number
-  lastDate: string
+  lastKey: string
   visits: Visit[]
 }
 
@@ -116,9 +122,9 @@ function groupBy(visits: Visit[], keyOf: (v: Visit) => string[]): Grouped[] {
       // Most frequently used spelling wins.
       name: [...g.names.entries()].sort((a, b) => b[1] - a[1])[0][0],
       count: g.vs.length,
-      avg: avg(g.vs.map(score)),
+      avg: avg(scores(g.vs)),
       spent: sum(g.vs.map((v) => v.pricePaid ?? 0)),
-      lastDate: g.vs.reduce((d, v) => (v.date > d ? v.date : d), ''),
+      lastKey: g.vs.reduce((d, v) => (sortKey(v) > d ? sortKey(v) : d), ''),
       visits: sortByDateDesc(g.vs),
     }))
     .sort((a, b) => b.count - a.count || (b.avg ?? 0) - (a.avg ?? 0) || a.name.localeCompare(b.name))
@@ -144,7 +150,10 @@ export function moneyStats(visits: Visit[]) {
     .filter((v) => v.priceRetail! - v.pricePaid! > 0)
     .sort((a, b) => b.priceRetail! - b.pricePaid! - (a.priceRetail! - a.pricePaid!))[0] ?? null
   const priciest = [...paid].sort((a, b) => b.pricePaid! - a.pricePaid!)[0] ?? null
-  const pointsBought = sum(paid.map(score))
+  // Cost per rating point, over shows that are both priced and rated.
+  const pricedRated = paid.filter((v) => score(v) != null)
+  const pointsBought = sum(scores(pricedRated))
+  const paidForRated = sum(pricedRated.map((v) => v.pricePaid!))
   return {
     totalPaid,
     totalRetail: sum(both.map((v) => v.priceRetail!)),
@@ -153,7 +162,7 @@ export function moneyStats(visits: Visit[]) {
     pricedCount: paid.length,
     bargain,
     priciest,
-    costPerPoint: pointsBought ? totalPaid / pointsBought : null,
+    costPerPoint: pointsBought ? paidForRated / pointsBought : null,
     freebies: paid.filter((v) => v.pricePaid === 0).length,
   }
 }
@@ -171,7 +180,11 @@ function weekStart(iso: string): string {
 
 export function busiestWeek(visits: Visit[]): { start: string; count: number } | null {
   const m = new Map<string, number>()
-  for (const v of visits) m.set(weekStart(v.date), (m.get(weekStart(v.date)) ?? 0) + 1)
+  for (const v of visits) {
+    if (!v.date) continue
+    const w = weekStart(v.date)
+    m.set(w, (m.get(w) ?? 0) + 1)
+  }
   let best: { start: string; count: number } | null = null
   for (const [start, count] of m) if (!best || count > best.count || (count === best.count && start > best.start)) best = { start, count }
   return best
@@ -179,7 +192,7 @@ export function busiestWeek(visits: Visit[]): { start: string; count: number } |
 
 /** Longest run of consecutive weeks with at least one show. */
 export function longestWeekStreak(visits: Visit[]): number {
-  const weeks = [...new Set(visits.map((v) => weekStart(v.date)))].sort()
+  const weeks = [...new Set(visits.filter(isDated).map((v) => weekStart(v.date)))].sort()
   let best = 0
   let run = 0
   let prev: Date | null = null
@@ -195,7 +208,7 @@ export function longestWeekStreak(visits: Visit[]): number {
 export function favouriteWeekday(visits: Visit[]): { day: string; count: number } | null {
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
   const c = new Array(7).fill(0)
-  for (const v of visits) c[parseDate(v.date).getDay()]++
+  for (const v of visits) if (v.date) c[parseDate(v.date).getDay()]++
   const max = Math.max(...c)
   return max ? { day: names[c.indexOf(max)], count: max } : null
 }

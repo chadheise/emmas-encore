@@ -195,7 +195,9 @@ function ImportPanel({ onDone }: { onDone: () => void }) {
     for (const v of fresh) m.set(v.category, (m.get(v.category) ?? 0) + 1)
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }, [fresh])
-  const years = fresh.length ? [fresh.reduce((a, v) => (v.date < a ? v.date : a), '9999'), fresh.reduce((a, v) => (v.date > a ? v.date : a), '')] : null
+  const years = fresh.length ? [Math.min(...fresh.map((v) => v.year)), Math.max(...fresh.map((v) => v.year))] : null
+  const undated = fresh.filter((v) => !v.date).length
+  const unrated = fresh.filter((v) => v.rating == null && !v.tenPlus).length
 
   return (
     <div className="sheet-in mt-4 space-y-4 rounded-2xl bg-pink-50/60 p-4 ring-1 ring-pink-200 dark:bg-pink-900/20 dark:ring-pink-900">
@@ -241,10 +243,10 @@ function ImportPanel({ onDone }: { onDone: () => void }) {
           <details className="text-sm text-muted">
             <summary className="cursor-pointer font-semibold">Which columns are understood?</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li><b>Needed:</b> date, show (or title), venue (or theatre), rating.</li>
-              <li><b>Ratings:</b> 1–10 with halves (7.5, 7½, 7,5 or 8/10), and 10+ (or 11).</li>
-              <li><b>Dates:</b> 14/03/2026, 14.3.26, 2026-03-14, 14 Mar 2026, Sat 14th March 2026.</li>
-              <li><b>Optional:</b> category (musical, play, stand-up, gig, ballet… are matched up), time (matinee/evening), paid, retail / face value, seat, with (names split by ; or ,), notes, favourite (yes).</li>
+              <li><b>Needed:</b> show (or title), and a year or a date. Everything else is optional.</li>
+              <li><b>Ratings (optional):</b> 1–10 with halves (7.5, 7½, 7,5 or 8/10), and 10+ (or 11).</li>
+              <li><b>When:</b> a <i>year</i> column (2024), or dates like 14/03/2026, 14.3.26, 2026-03-14, 14 Mar 2026.</li>
+              <li><b>Also optional:</b> venue (or theatre), category (musical, play, stand-up, gig, ballet… are matched up), time (matinee/evening), paid, retail / face value, seat, with (names split by ; or ,), notes, favourite (yes).</li>
             </ul>
           </details>
         </>
@@ -256,8 +258,13 @@ function ImportPanel({ onDone }: { onDone: () => void }) {
             <div>
               <p className="font-semibold">
                 {fresh.length ? `Ready to add ${plural(fresh.length, 'show')}` : 'Everything here is already in your diary'}
-                {years && <span className="font-normal text-muted"> · {formatDate(years[0], { month: 'short', year: 'numeric' })} to {formatDate(years[1], { month: 'short', year: 'numeric' })}</span>}
+                {years && <span className="font-normal text-muted"> · {years[0] === years[1] ? years[0] : `${years[0]} to ${years[1]}`}</span>}
               </p>
+              {(undated > 0 || unrated > 0) && (
+                <p className="text-sm text-muted">
+                  {[undated && `${plural(undated, 'show')} with just a year`, unrated && `${plural(unrated, 'show')} not rated yet`].filter(Boolean).join(' · ')}. You can fill these in later.
+                </p>
+              )}
               {dupes > 0 && <p className="text-sm text-muted">{plural(dupes, 'show')} already in your diary will be skipped.</p>}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {cats.map(([c, n]) => (
@@ -278,10 +285,10 @@ function ImportPanel({ onDone }: { onDone: () => void }) {
                   <tbody>
                     {fresh.slice(0, 6).map((v, i) => (
                       <tr key={i} className="border-t border-line">
-                        <td className="px-3 py-2 whitespace-nowrap">{formatDate(v.date, { day: 'numeric', month: 'short', year: '2-digit' })}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{v.date ? formatDate(v.date, { day: 'numeric', month: 'short', year: '2-digit' }) : v.year}</td>
                         <td className="px-3 py-2">
                           {v.title}
-                          <span className="block text-xs text-muted">{v.venue}</span>
+                          {v.venue && <span className="block text-xs text-muted">{v.venue}</span>}
                         </td>
                         <td className="px-3 py-2 text-right font-semibold">{ratingLabel(v)}</td>
                       </tr>

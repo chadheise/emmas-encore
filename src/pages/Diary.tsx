@@ -9,6 +9,8 @@ import { categoryColour } from '../lib/categories'
 import { byPerson, byVenue, summary, years } from '../lib/stats'
 import { formatAverage, score } from '../lib/rating'
 
+const groupLabel = (key: string) => (key.endsWith('-xx') ? `${key.slice(0, 4)}, no exact date` : monthLabel(key))
+
 export function Diary() {
   const { visits } = useStore()
   const [params, setParams] = useSearchParams()
@@ -43,10 +45,10 @@ export function Diary() {
     return visits.filter(
       (v) =>
         (!cat || v.category === cat) &&
-        (!year || v.date.startsWith(year)) &&
+        (!year || v.year === Number(year)) &&
         (!venue || normKey(v.venue) === venue) &&
         (!person || v.people.some((p) => normKey(p) === person)) &&
-        (!minRating || score(v) >= minRating) &&
+        (!minRating || (score(v) ?? 0) >= minRating) &&
         (!fav || v.favourite) &&
         (!nq || normKey([v.title, v.venue, v.notes, v.seat, ...v.people].join(' ')).includes(nq)),
     )
@@ -55,7 +57,7 @@ export function Diary() {
   const groups = useMemo(() => {
     const g: { key: string; items: typeof filtered }[] = []
     for (const v of filtered) {
-      const k = monthKey(v.date)
+      const k = v.date ? monthKey(v.date) : `${v.year}-xx`
       if (g.at(-1)?.key === k) g.at(-1)!.items.push(v)
       else g.push({ key: k, items: [v] })
     }
@@ -63,7 +65,7 @@ export function Diary() {
   }, [filtered])
 
   const thisYear = new Date().getFullYear()
-  const ytd = useMemo(() => summary(visits.filter((v) => v.date.startsWith(String(thisYear)))), [visits, thisYear])
+  const ytd = useMemo(() => summary(visits.filter((v) => v.year === thisYear)), [visits, thisYear])
   const anyFilter = !!(q || cat || year || venue || person || minRating || fav)
 
   if (!visits.length)
@@ -209,9 +211,17 @@ export function Diary() {
       ) : (
         <div className="space-y-6">
           {groups.map((g) => (
-            <section key={g.key} aria-label={monthLabel(g.key)}>
+            <section key={g.key} aria-label={groupLabel(g.key)}>
               <h2 className="sticky top-14 z-10 -mx-4 mb-2 flex items-baseline justify-between bg-bg/85 px-4 py-2 backdrop-blur md:top-0 md:mx-0 md:rounded-xl md:px-2">
-                <span className="font-display text-xl font-bold">{monthLabel(g.key)}</span>
+                <span className="font-display text-xl font-bold">
+                  {g.key.endsWith('-xx') ? (
+                    <>
+                      {g.key.slice(0, 4)} <span className="font-sans text-sm font-normal text-muted">· no exact date</span>
+                    </>
+                  ) : (
+                    monthLabel(g.key)
+                  )}
+                </span>
                 <span className="text-sm text-muted">{plural(g.items.length, 'show')}</span>
               </h2>
               <div className="grid gap-3 lg:grid-cols-2">

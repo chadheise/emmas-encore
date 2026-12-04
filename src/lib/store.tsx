@@ -22,15 +22,23 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-const SETTINGS_VERSION = 2
+const SETTINGS_VERSION = 3
 const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, theme: 'system', categories: DEFAULT_CATEGORIES, displayName: 'Emma' }
 
-/** v2: musicals are now logged under Theatre. */
 function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
-  if ((settings.version ?? 1) >= SETTINGS_VERSION) return [visits, settings]
+  const from = settings.version ?? 1
+  if (from >= SETTINGS_VERSION) return [visits, settings]
+  let vs = visits
+  let st = settings
   const stamp = new Date().toISOString()
-  const vs = visits.map((v) => (v.category === 'Musical' ? { ...v, category: 'Theatre', updatedAt: stamp } : v))
-  return [vs, { ...settings, version: SETTINGS_VERSION, categories: settings.categories.filter((c) => c !== 'Musical') }]
+  // v2: musicals are now logged under Theatre.
+  if (from < 2) {
+    vs = vs.map((v) => (v.category === 'Musical' ? { ...v, category: 'Theatre', updatedAt: stamp } : v))
+    st = { ...st, categories: st.categories.filter((c) => c !== 'Musical') }
+  }
+  // v3: every show has a year; exact date, venue and rating are optional.
+  if (from < 3) vs = vs.map((v) => (typeof v.year === 'number' ? v : { ...v, year: Number((v.date ?? '').slice(0, 4)) || new Date().getFullYear() }))
+  return [vs, { ...st, version: SETTINGS_VERSION }]
 }
 
 // Read + migrate once per provider mount (StrictMode may call initialisers twice; the result is the same).

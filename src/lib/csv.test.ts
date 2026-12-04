@@ -27,7 +27,8 @@ describe('csv', () => {
   })
 
   it('reports bad rows and missing columns', () => {
-    expect(fromCSV('title,date\nx,2026-01-01').errors[0]).toMatch(/Missing column/)
+    expect(fromCSV('venue,date\nx,2026-01-01').errors[0]).toMatch(/Missing column.*title/)
+    expect(fromCSV('title,venue\nx,y').errors[0]).toMatch(/date or year/)
     const r = fromCSV('title,venue,date,rating\nA,B,2026-01-01,12\n,B,2026-01-01,5\nC,D,2026-01-02,7')
     expect(r.visits).toHaveLength(1)
     expect(r.errors).toHaveLength(2)
@@ -60,5 +61,24 @@ describe('import formats', () => {
     expect(normaliseCategory('Ballet')).toBe('Dance')
     expect(normaliseCategory('drag brunch')).toBe('Drag Brunch')
     expect(normaliseCategory('')).toBe('Theatre')
+  })
+})
+
+describe('year-only rows', () => {
+  it('needs only a title and a year; venue, date and rating are optional', () => {
+    const { visits, errors } = fromCSV('Year,Show,Rating\n2024,Hello Dolly,10\n2024,As You Like It,\n2024,Hello Dolly,10\n,No year,5\n')
+    expect(errors).toEqual(['Row 5: needs a year or a date.'])
+    expect(visits).toHaveLength(3)
+    expect(visits[0]).toMatchObject({ title: 'Hello Dolly', year: 2024, date: null, venue: '', rating: 10, seq: 1 })
+    expect(visits[1]).toMatchObject({ title: 'As You Like It', rating: null, tenPlus: false, seq: 2 })
+    expect(visits[2]).toMatchObject({ seq: 3 }) // repeat visits stay distinct
+  })
+
+  it('accepts a bare year in the date column and round-trips through export', () => {
+    const { visits } = fromCSV('date,title\n2023,Vanya\n')
+    expect(visits[0]).toMatchObject({ year: 2023, date: null })
+    const again = fromCSV(toCSV([{ ...visit({ title: 'Vanya', date: null, year: 2023, rating: null, venue: '' }) }]))
+    expect(again.errors).toEqual([])
+    expect(again.visits[0]).toMatchObject({ title: 'Vanya', year: 2023, date: null, rating: null, venue: '' })
   })
 })

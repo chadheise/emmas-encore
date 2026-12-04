@@ -16,7 +16,10 @@ interface FormState {
   title: string
   venue: string
   category: string
+  /** 'exact' = a specific date; 'year' = only the year is known. */
+  when: 'exact' | 'year'
   date: string
+  year: string
   time: TimeOfDay | null
   rating: number | null
   tenPlus: boolean
@@ -47,6 +50,9 @@ export function VisitForm() {
     existing
       ? {
           ...existing,
+          when: existing.date ? 'exact' : 'year',
+          date: existing.date ?? '',
+          year: String(existing.year),
           rating: existing.rating,
           pricePaid: existing.pricePaid?.toString() ?? '',
           priceRetail: existing.priceRetail?.toString() ?? '',
@@ -55,7 +61,9 @@ export function VisitForm() {
           title: '',
           venue: '',
           category: visits[0]?.category ?? 'Theatre',
+          when: 'exact',
           date: todayISO(),
+          year: String(new Date().getFullYear()),
           time: new Date().getHours() < 17 ? null : 'evening',
           rating: null,
           tenPlus: false,
@@ -101,9 +109,9 @@ export function VisitForm() {
     e.preventDefault()
     const errs: Record<string, string> = {}
     if (!f.title.trim()) errs.title = 'What did you see?'
-    if (!f.venue.trim()) errs.venue = 'Where was it?'
-    if (!f.date) errs.date = 'When was it?'
-    if (!f.rating) errs.rating = 'Give it a score'
+    const year = Number(f.year)
+    if (f.when === 'exact' && !f.date) errs.date = 'Pick a date, or switch to “Just the year”'
+    if (f.when === 'year' && !(Number.isInteger(year) && year >= 1900 && year <= 2200)) errs.year = 'Enter a year like 2024'
     if (!f.category.trim()) errs.category = 'Pick a category'
     if (paid != null && (Number.isNaN(paid) || paid < 0)) errs.pricePaid = 'Enter an amount like 45 or 45.50'
     if (retail != null && (Number.isNaN(retail) || retail < 0)) errs.priceRetail = 'Enter an amount like 45 or 45.50'
@@ -117,9 +125,10 @@ export function VisitForm() {
       title: f.title.trim(),
       venue: f.venue.trim(),
       category: f.category.trim(),
-      date: f.date,
+      year: f.when === 'exact' ? Number(f.date.slice(0, 4)) : year,
+      date: f.when === 'exact' ? f.date : null,
       time: f.time,
-      rating: f.tenPlus ? 10 : f.rating!,
+      rating: f.tenPlus ? 10 : f.rating,
       tenPlus: f.tenPlus,
       pricePaid: paid,
       priceRetail: retail,
@@ -180,7 +189,7 @@ export function VisitForm() {
           />
         </Field>
 
-        <Field label="Venue" htmlFor="f-venue" required hint={errors.venue && <Err>{errors.venue}</Err>}>
+        <Field label="Venue" htmlFor="f-venue">
           <Combobox
             id="f-venue"
             value={f.venue}
@@ -193,9 +202,16 @@ export function VisitForm() {
         </Field>
 
         <div id="f-rating" tabIndex={-1}>
-          <p className="mb-1.5 text-sm font-semibold">
-            Rating<span className="text-pink-500"> *</span>
-          </p>
+          <div className="mb-1.5 flex items-baseline justify-between">
+            <p className="text-sm font-semibold">
+              Rating <span className="font-normal text-muted">(can add later)</span>
+            </p>
+            {(f.rating != null || f.tenPlus) && (
+              <button type="button" className="text-xs font-semibold text-pink-600 dark:text-pink-300" onClick={() => setF((s) => ({ ...s, rating: null, tenPlus: false }))}>
+                Clear rating
+              </button>
+            )}
+          </div>
           <RatingPicker rating={f.rating} tenPlus={f.tenPlus} onChange={(r, tp) => setF((s) => ({ ...s, rating: r, tenPlus: tp }))} />
           {errors.rating && <Err>{errors.rating}</Err>}
         </div>
@@ -239,9 +255,36 @@ export function VisitForm() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Date" htmlFor="f-date" required hint={errors.date && <Err>{errors.date}</Err>}>
-            <input id="f-date" type="date" className="input" value={f.date} onChange={(e) => set('date', e.target.value)} />
-          </Field>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label htmlFor={f.when === 'exact' ? 'f-date' : 'f-year'} className="text-sm font-semibold">
+                When<span className="text-pink-500"> *</span>
+              </label>
+              <Segmented<'exact' | 'year'>
+                label="How precise"
+                value={f.when}
+                onChange={(w) =>
+                  setF((s) => ({
+                    ...s,
+                    when: w,
+                    // Carry the year across when switching.
+                    year: w === 'year' && s.date ? s.date.slice(0, 4) : s.year,
+                    date: w === 'exact' && !s.date ? (s.year === String(new Date().getFullYear()) ? todayISO() : `${s.year}-01-01`) : s.date,
+                  }))
+                }
+                options={[
+                  { value: 'exact', label: 'Date' },
+                  { value: 'year', label: 'Just the year' },
+                ]}
+              />
+            </div>
+            {f.when === 'exact' ? (
+              <input id="f-date" type="date" className="input" value={f.date} onChange={(e) => set('date', e.target.value)} />
+            ) : (
+              <input id="f-year" inputMode="numeric" maxLength={4} className="input" value={f.year} onChange={(e) => set('year', e.target.value.replace(/\D/g, ''))} placeholder="2024" />
+            )}
+            {(errors.date || errors.year) && <Err>{errors.date ?? errors.year}</Err>}
+          </div>
           <div>
             <p className="mb-1.5 text-sm font-semibold">Performance</p>
             <Segmented<'' | TimeOfDay>
