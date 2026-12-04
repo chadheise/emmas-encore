@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// BASE_PATH lets the same build serve from a sub-path (e.g. GitHub Pages: /scores-at-the-doors/).
+// BASE_PATH lets the same build serve from a sub-path (e.g. GitHub Pages: /scores-on-the-doors/).
 const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig({
