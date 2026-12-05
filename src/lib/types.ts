@@ -40,7 +40,7 @@ export interface Settings {
   /** Name shown on the shareable year in review. */
   displayName?: string
   /** Emma's history has been loaded once on this device (so deleting it doesn't bring it back). */
-  seeded?: boolean
+  seeded?: boolean | number
   categories: string[]
   supabaseUrl?: string
   supabaseAnonKey?: string

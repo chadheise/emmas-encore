@@ -6,7 +6,7 @@ import { normKey, uid } from './format'
 import { cloudConfig, getClient, mergeVisits, syncVisits } from './sync'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
-import { loadSeed } from './seed'
+import { loadSeed, refreshSeed, SEED_VERSION } from './seed'
 
 const VISITS_KEY = 'satd:visits'
 const SETTINGS_KEY = 'satd:settings'
@@ -100,17 +100,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // First visit on a device: load Emma's history. Runs once; after that the diary is hers to edit or clear.
   useEffect(() => {
-    if (settings.seeded || import.meta.env.MODE === 'test') return
+    // `seeded` was `true` before the history was versioned; that counts as version 1.
+    const loaded = settings.seeded === true ? 1 : (settings.seeded || 0)
+    if (loaded >= SEED_VERSION || import.meta.env.MODE === 'test') return
     let alive = true
     loadSeed()
       .then((seed) => {
         if (!alive) return
         setAll((cur) => {
+          if (loaded) return refreshSeed(cur, seed)
           const ids = new Set(cur.map((v) => v.id))
           const keys = new Set(cur.filter((v) => !v.deleted).map(visitKey))
           return [...cur, ...seed.filter((s) => !ids.has(s.id) && !keys.has(visitKey(s)))]
         })
-        setSettings((s) => ({ ...s, seeded: true }))
+        setSettings((s) => ({ ...s, seeded: SEED_VERSION }))
       })
       .catch(() => {})
     return () => {
