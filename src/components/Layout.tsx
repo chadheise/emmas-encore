@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { NavLink, Outlet, useLocation, Link, useNavigate } from 'react-router-dom'
 import confetti from 'canvas-confetti'
-import { BookOpenText, BarChart3, Settings as Cog, Plus, Cloud, CloudOff, RefreshCw, AlertCircle, CalendarClock } from 'lucide-react'
+import { BookOpenText, BarChart3, Settings as Cog, Plus, CalendarClock } from 'lucide-react'
 import { LogoMark, Wordmark } from './Logo'
 import { useStore } from '../lib/store'
 import { useToast } from './Toast'
@@ -56,26 +56,6 @@ function TonightRedirect() {
   return null
 }
 
-function SyncBadge() {
-  const { sync } = useStore()
-  if (sync.status === 'off') return null
-  const map = {
-    'signed-out': { icon: CloudOff, text: 'Not syncing', cls: 'text-muted' },
-    idle: { icon: Cloud, text: 'Synced', cls: 'text-emerald-600 dark:text-emerald-400' },
-    syncing: { icon: RefreshCw, text: 'Syncing…', cls: 'text-pink-600 dark:text-pink-300 [&_svg]:animate-spin' },
-    error: { icon: AlertCircle, text: 'Sync issue', cls: 'text-pink-700 dark:text-pink-300' },
-    offline: { icon: CloudOff, text: 'Offline', cls: 'text-muted' },
-  } as const
-  const s = map[sync.status]
-  const Icon = s.icon
-  return (
-    <Link to="/settings#sync" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`} title={sync.error ?? s.text}>
-      <Icon className="h-4 w-4" aria-hidden />
-      <span>{s.text}</span>
-    </Link>
-  )
-}
-
 export function Layout() {
   const { pathname } = useLocation()
   const onForm = pathname.startsWith('/add') || pathname.startsWith('/visit/') || pathname.startsWith('/rate/')
@@ -106,7 +86,6 @@ export function Layout() {
           </NavLink>
         ))}
         <div className="mt-auto">
-          <SyncBadge />
           <p className="mt-2 px-2.5 text-xs text-muted">Made with 💗 for Emma</p>
         </div>
       </aside>
@@ -119,7 +98,6 @@ export function Layout() {
               <LogoMark className="h-8 w-8" />
               <Wordmark />
             </Link>
-            <SyncBadge />
           </div>
         </header>
 

@@ -31,7 +31,7 @@ export interface Visit {
   favourite: boolean
   createdAt: string
   updatedAt: string
-  /** Soft-delete tombstone so deletes sync between devices. */
+  /** Soft-delete marker, so a delete can be undone. */
   deleted?: boolean
 
   // ---- Everything below is optional (older entries simply don't have it). ----
@@ -79,12 +79,6 @@ export interface Settings {
   /** Emma's history has been loaded once on this device (so deleting it doesn't bring it back). */
   seeded?: boolean | number
   categories: string[]
-  supabaseUrl?: string
-  supabaseAnonKey?: string
-  /** Email used for the one-time sync sign-in, remembered so sync is just on/off. */
-  syncEmail?: string
-  /** Sync paused (still signed in). */
-  syncPaused?: boolean
   /** Yearly show goals, e.g. { 2026: 60 }. */
   goals?: Record<string, number>
   /** Milestone ids she has already been told about. */

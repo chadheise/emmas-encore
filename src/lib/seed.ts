@@ -3,10 +3,10 @@ import { EXTRA_FIELDS, fromParsed } from './importer'
 
 /**
  * Emma's 2023–2026 history (data/emma-history.json), loaded into a new device's diary on first visit.
- * IDs are fixed (year + list position) so two devices syncing through the cloud don't double up.
+ * IDs are fixed (year + list position) so loading it again never doubles up.
  */
 /** Bump when data/emma-history.json changes, so devices that already loaded it pick up the fixes. */
-export const SEED_VERSION = 4
+export const SEED_VERSION = 5
 export const SEED_STAMP = '2026-01-01T00:00:00.000Z'
 
 export async function loadSeed(): Promise<Visit[]> {

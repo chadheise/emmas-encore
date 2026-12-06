@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import type { Settings, Visit, VisitInput } from './types'
 import { DEFAULT_CATEGORIES } from './categories'
 import { normKey, uid } from './format'
-import { cloudConfig, getClient, mergeVisits, syncVisits } from './sync'
+import { canonicalise, canonicaliseAll } from './canonical'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
 import { loadSeed, refreshSeed, SEED_VERSION } from './seed'
@@ -12,9 +11,16 @@ import { buildCatalogue } from './catalogue'
 
 const VISITS_KEY = 'satd:visits'
 const SETTINGS_KEY = 'satd:settings'
-const SYNC_KEY = 'satd:lastSync'
 
-export type SyncStatus = 'off' | 'signed-out' | 'idle' | 'syncing' | 'error' | 'offline'
+/** Last-write-wins merge by updatedAt, used to keep two open tabs in step. */
+export function mergeVisits(a: Visit[], b: Visit[]): Visit[] {
+  const m = new Map<string, Visit>()
+  for (const v of [...a, ...b]) {
+    const cur = m.get(v.id)
+    if (!cur || v.updatedAt > cur.updatedAt) m.set(v.id, v)
+  }
+  return [...m.values()]
+}
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -25,7 +31,7 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-const SETTINGS_VERSION = 3
+const SETTINGS_VERSION = 4
 const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, theme: 'system', categories: DEFAULT_CATEGORIES, displayName: 'Emma' }
 
 function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
@@ -41,6 +47,13 @@ function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
   }
   // v3: every show has a year; exact date, venue and rating are optional.
   if (from < 3) vs = vs.map((v) => (typeof v.year === 'number' ? v : { ...v, year: Number((v.date ?? '').slice(0, 4)) || new Date().getFullYear() }))
+  // v4: cloud sync removed; one spelling per show and venue.
+  if (from < 4) {
+    vs = canonicaliseAll(vs, stamp)
+    const { supabaseUrl: _u, supabaseAnonKey: _k, syncEmail: _e, syncPaused: _p, ...rest } = st as Settings & Record<string, unknown>
+    st = rest as Settings
+    for (const k of ['satd:lastSync', 'satd:auth', 'satd:auth-code-verifier']) localStorage.removeItem(k)
+  }
   return [vs, { ...st, version: SETTINGS_VERSION }]
 }
 
@@ -73,20 +86,7 @@ interface Store {
   restoreVisit: (id: string) => void
   importVisits: (vs: VisitInput[]) => number
   rename: (kind: RenameKind, from: string, to: string) => number
-  deleteAll: () => void
   updateSettings: (patch: Partial<Settings>) => void
-  sync: {
-    status: SyncStatus
-    configured: boolean
-    /** Signed in but switched off in Settings. */
-    paused: boolean
-    email: string | null
-    lastSync: string | null
-    error: string | null
-    signIn: (email: string) => Promise<void>
-    signOut: () => Promise<void>
-    syncNow: () => Promise<void>
-  }
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -114,7 +114,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((seed) => {
         if (!alive) return
         setAll((cur) => {
-          if (loaded) return refreshSeed(cur, seed)
+          if (loaded) return canonicaliseAll(refreshSeed(cur, seed), new Date().toISOString())
           const ids = new Set(cur.map((v) => v.id))
           const keys = new Set(cur.filter((v) => !v.deleted).map(visitKey))
           return [...cur, ...seed.filter((s) => !ids.has(s.id) && !keys.has(visitKey(s)))]
@@ -150,13 +150,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [settings.theme])
 
   const addVisit = useCallback((input: VisitInput) => {
-    const v: Visit = { ...input, id: uid(), createdAt: now(), updatedAt: now() }
+    const v: Visit = { ...canonicalise(input), id: uid(), createdAt: now(), updatedAt: now() }
     setAll((cur) => [...cur, v])
     return v
   }, [])
 
   const updateVisit = useCallback((id: string, patch: Partial<VisitInput>) => {
-    setAll((cur) => cur.map((v) => (v.id === id ? { ...v, ...patch, updatedAt: now() } : v)))
+    setAll((cur) => cur.map((v) => (v.id === id ? { ...v, ...canonicalise(patch), updatedAt: now() } : v)))
   }, [])
 
   const deleteVisit = useCallback((id: string) => {
@@ -175,7 +175,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // Skip exact duplicates (same date, show and venue) so re-importing a file is harmless.
     const key = visitKey
     const seen = new Set(allRef.current.filter((v) => !v.deleted).map(key))
-    const fresh = inputs.filter((i) => {
+    const fresh = inputs.map(canonicalise).filter((i) => {
       if (seen.has(key(i))) return false
       seen.add(key(i))
       return true
@@ -211,136 +211,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return n
   }, [])
 
-  const deleteAll = useCallback(() => {
-    const stamp = now()
-    setAll((cur) => cur.map((v) => (v.deleted ? v : { ...v, deleted: true, updatedAt: stamp })))
-  }, [])
-
   const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), [])
-
-  const sync = useCloudSync(all, setAll, settings)
 
   const visits = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && isSeen(v))), [all])
   const plans = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && !isSeen(v))).reverse(), [all])
 
   const value = useMemo<Store>(
-    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, deleteAll, updateSettings, sync }),
-    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, deleteAll, updateSettings, sync],
+    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings }),
+    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
-}
-
-function useCloudSync(all: Visit[], setAll: React.Dispatch<React.SetStateAction<Visit[]>>, settings: Settings): Store['sync'] {
-  const cfg = cloudConfig(settings)
-  const configured = !!cfg
-  const paused = !!settings.syncPaused
-  const [error, setError] = useState<string | null>(null)
-  const [client, setClient] = useState<SupabaseClient | null>(null)
-  useEffect(() => {
-    if (!cfg) return setClient(null)
-    let alive = true
-    getClient(cfg)
-      .then((c) => alive && setClient(c))
-      .catch((e) => alive && setError(String(e?.message ?? e)))
-    return () => {
-      alive = false
-    }
-  }, [cfg?.url, cfg?.anonKey]) // eslint-disable-line react-hooks/exhaustive-deps
-  const [session, setSession] = useState<Session | null>(null)
-  const [status, setStatus] = useState<SyncStatus>('off')
-  const [lastSync, setLastSync] = useState<string | null>(() => localStorage.getItem(SYNC_KEY))
-  const allRef = useRef(all)
-  allRef.current = all
-  const running = useRef(false)
-  const lastPushedRef = useRef<Visit[] | null>(null)
-
-  useEffect(() => {
-    if (!client) {
-      setSession(null)
-      return
-    }
-    client.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = client.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
-  }, [client])
-
-  const syncNow = useCallback(async () => {
-    if (!client || !session || running.current || paused) return
-    if (!navigator.onLine) return setStatus('offline')
-    running.current = true
-    setStatus('syncing')
-    try {
-      const snapshot = allRef.current
-      const merged = await syncVisits(client, snapshot)
-      setAll((cur) => {
-        const next = mergeVisits(cur, merged)
-        lastPushedRef.current = next
-        return next
-      })
-      const t = new Date().toISOString()
-      localStorage.setItem(SYNC_KEY, t)
-      setLastSync(t)
-      setError(null)
-      setStatus('idle')
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e))
-      setStatus('error')
-    } finally {
-      running.current = false
-    }
-  }, [client, session, setAll, paused])
-
-  // Status when not syncing
-  useEffect(() => {
-    if (!cfg || paused) setStatus('off')
-    else if (!client) return
-    else if (!session) setStatus('signed-out')
-    else setStatus((s) => (s === 'off' || s === 'signed-out' ? 'idle' : s))
-  }, [client, session, configured, paused])
-
-  // Initial sync + on reconnect/focus
-  useEffect(() => {
-    if (!session) return
-    syncNow()
-    const onOnline = () => syncNow()
-    const onVisible = () => document.visibilityState === 'visible' && syncNow()
-    window.addEventListener('online', onOnline)
-    document.addEventListener('visibilitychange', onVisible)
-    const offline = () => setStatus('offline')
-    window.addEventListener('offline', offline)
-    return () => {
-      window.removeEventListener('online', onOnline)
-      window.removeEventListener('offline', offline)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [session, syncNow])
-
-  // Debounced push after local edits
-  useEffect(() => {
-    if (!session || all === lastPushedRef.current) return
-    const t = setTimeout(syncNow, 1500)
-    return () => clearTimeout(t)
-  }, [all, session, syncNow])
-
-  const signIn = useCallback(
-    async (email: string) => {
-      if (!client) throw new Error('Cloud sync is still loading, try again in a moment.')
-      const redirect = location.origin + location.pathname
-      const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } })
-      if (error) throw error
-    },
-    [client],
-  )
-
-  const signOut = useCallback(async () => {
-    await client?.auth.signOut()
-    setSession(null)
-  }, [client])
-
-  return useMemo(
-    () => ({ status, configured, paused, email: session?.user.email ?? null, lastSync, error, signIn, signOut, syncNow }),
-    [status, configured, paused, session, lastSync, error, signIn, signOut, syncNow],
-  )
 }
 
 export function useStore(): Store {

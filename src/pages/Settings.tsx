@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  Palette, Cloud, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, RefreshCw, LogOut, Mail, Plus, Wand2,
+  Palette, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, Plus, Wand2,
 } from 'lucide-react'
 import { useStore, type RenameKind } from '../lib/store'
 import { Card, CardTitle, PageHeader, Segmented } from '../components/ui'
@@ -34,11 +34,12 @@ export function Settings() {
     <div className="curtain-in mx-auto max-w-3xl space-y-5">
       <PageHeader kicker="Settings" title="Backstage" />
       <Appearance />
-      <SyncCard />
       <DataCard />
       <ManageCard />
       <InstallCard />
-      <DangerCard />
+      <p className="pt-2 text-center text-xs text-muted">
+        <Link to="/">Emma’s Encore</Link> · See it. Save it. Score it. · made with 💗 for Emma
+      </p>
     </div>
   )
 }
@@ -59,127 +60,6 @@ function Appearance() {
         ]}
       />
       <p className="mt-2 text-sm text-muted">Dark mode is plum and gold, made for checking your diary in a dark auditorium.</p>
-    </Card>
-  )
-}
-
-/** Sync is a single switch. Signing in happens once (the email is remembered); after that it's just on or off. */
-function SyncCard() {
-  const { sync, settings, updateSettings } = useStore()
-  const toast = useToast()
-  const [email, setEmail] = useState(settings.syncEmail ?? '')
-  const [sent, setSent] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [url, setUrl] = useState(settings.supabaseUrl ?? '')
-  const [key, setKey] = useState(settings.supabaseAnonKey ?? '')
-  const on = sync.configured && !sync.paused && (!!sync.email || sent)
-
-  const sendLink = async () => {
-    setBusy(true)
-    try {
-      await sync.signIn(email.trim())
-      updateSettings({ syncEmail: email.trim(), syncPaused: false })
-      setSent(true)
-    } catch (err) {
-      toast({ message: err instanceof Error ? err.message : 'Couldn’t send the link' })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Card>
-      <div id="sync" className="scroll-mt-24" />
-      <CardTitle icon={Cloud}>Sync between devices</CardTitle>
-      {!sync.configured ? (
-        <>
-          <p className="text-sm text-muted">Your diary is saved on this device. Sync keeps your phone and laptop in step and backs everything up.</p>
-          <details className="mt-3 text-sm">
-            <summary className="cursor-pointer font-semibold text-pink-600 dark:text-pink-300">One-time setup</summary>
-            <p className="mt-2 text-muted">Paste the two values from the Supabase project (the README explains the 5-minute setup).</p>
-            <div className="mt-2 space-y-2">
-              <input className="input" placeholder="Project URL (https://xxxx.supabase.co)" value={url} onChange={(e) => setUrl(e.target.value)} />
-              <input className="input" placeholder="Anon public key" value={key} onChange={(e) => setKey(e.target.value)} />
-              <button className="btn-primary" disabled={!url.trim() || !key.trim()} onClick={() => updateSettings({ supabaseUrl: url.trim(), supabaseAnonKey: key.trim() })}>
-                Save
-              </button>
-            </div>
-          </details>
-        </>
-      ) : (
-        <div className="space-y-3">
-          <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 ring-1 ring-line">
-            <span>
-              <span className="block font-semibold">{on ? 'Sync is on' : 'Sync is off'}</span>
-              <span className="block text-xs text-muted">
-                {!on
-                  ? 'Changes stay on this device until you switch it on.'
-                  : sync.status === 'syncing'
-                    ? 'Syncing…'
-                    : sync.status === 'offline'
-                      ? 'Offline: changes will sync when you’re back online.'
-                      : sync.lastSync
-                        ? `Last synced ${new Date(sync.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`
-                        : sent && !sync.email
-                          ? 'Waiting for you to tap the link in your email'
-                          : ''}
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              className="peer sr-only"
-              checked={on}
-              onChange={(e) => {
-                if (!e.target.checked) return updateSettings({ syncPaused: true })
-                updateSettings({ syncPaused: false })
-                if (!sync.email && settings.syncEmail) sendLink()
-              }}
-            />
-            <span className="relative h-7 w-12 shrink-0 rounded-full bg-[var(--grid)] transition-colors peer-checked:bg-pink-500 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-500 after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
-          </label>
-          {sync.error && on && <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-800 dark:bg-pink-900/40 dark:text-pink-100">Sync problem: {sync.error}</p>}
-          {!sync.email && !sent && (
-            <form
-              className="space-y-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                sendLink()
-              }}
-            >
-              <p className="text-sm text-muted">First time on this device: enter your email and tap the link it sends. You won’t be asked again.</p>
-              <div className="flex gap-2">
-                <input type="email" required className="input" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-                <button className="btn-primary shrink-0" disabled={busy}>
-                  Send link
-                </button>
-              </div>
-            </form>
-          )}
-          {sent && !sync.email && (
-            <p className="rounded-2xl bg-pink-50 p-4 text-sm dark:bg-pink-900/30">
-              <Mail className="mr-1 inline h-4 w-4 text-pink-500" /> Check <span className="font-semibold">{email}</span> and open the link on this device.
-            </p>
-          )}
-          {sync.email && on && (
-            <button className="btn-ghost" onClick={() => sync.syncNow()}>
-              <RefreshCw className={`h-4 w-4 ${sync.status === 'syncing' ? 'animate-spin' : ''}`} /> Sync now
-            </button>
-          )}
-          {sync.email && (
-            <details className="text-xs text-muted">
-              <summary className="cursor-pointer">Signed in as {sync.email}</summary>
-              <button className="mt-2 inline-flex items-center gap-1 underline" onClick={() => sync.signOut()}>
-                <LogOut className="h-3.5 w-3.5" /> Sign out of this device
-              </button>
-              {!import.meta.env.VITE_SUPABASE_URL && (
-                <button className="mt-2 ml-4 underline" onClick={() => updateSettings({ supabaseUrl: '', supabaseAnonKey: '' })}>
-                  Disconnect the Supabase project
-                </button>
-              )}
-            </details>
-          )}
-        </div>
-      )}
     </Card>
   )
 }
@@ -518,37 +398,7 @@ function InstallCard() {
         <li><b className="text-ink">iPhone (Safari):</b> tap Share, then “Add to Home Screen”.</li>
         <li><b className="text-ink">Android (Chrome):</b> tap ⋮, then “Install app”.</li>
       </ul>
-      <p className="mt-2 text-sm text-muted">It opens full-screen like an app and works with no signal, handy for theatre basements.</p>
-    </Card>
-  )
-}
-
-function DangerCard() {
-  const { visits, deleteAll } = useStore()
-  const toast = useToast()
-  const [confirm, setConfirm] = useState('')
-  if (!visits.length) return null
-  return (
-    <Card className="ring-pink-200 dark:ring-pink-900">
-      <CardTitle icon={Trash2}>Start over</CardTitle>
-      <p className="text-sm text-muted">Deletes every show from this device{' '}(and from the cloud, if syncing). Export a backup first!</p>
-      <div className="mt-3 flex gap-2">
-        <input className="input" placeholder='Type "delete" to confirm' value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-        <button
-          className="btn-danger shrink-0"
-          disabled={confirm.toLowerCase() !== 'delete'}
-          onClick={() => {
-            deleteAll()
-            setConfirm('')
-            toast({ message: 'Diary cleared' })
-          }}
-        >
-          Delete all
-        </button>
-      </div>
-      <p className="mt-4 text-center text-xs text-muted">
-        <Link to="/">Emma’s Encore</Link> · See it. Save it. Score it. · made with 💗 for Emma
-      </p>
+      <p className="mt-2 text-sm text-muted">It opens full-screen like an app and works with no signal, handy for theatre basements. Your diary is saved on this device, so keep a JSON backup somewhere safe.</p>
     </Card>
   )
 }

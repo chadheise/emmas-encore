@@ -22,9 +22,9 @@ A pink, mobile-first diary for Emma's theatre life in London. She can log every 
 - **Year in review:** a scrolling, Wrapped-style recap for **every year**, including the current one (formats, goal and milestones included), listed at `#/review`. Each can be shared as a link or a 1080×1350 image.
 - **Share a single show:** an "Emma's verdict" card (rating, part-scores, optional note) saved as an image from any show.
 - **Importing past shows:** paste cells from a spreadsheet, or pick a CSV, TSV or JSON file, with a preview.
-- **Settings:** theme; CSV export and JSON backup; *Fill in missing details* across the whole diary; rename or merge venues, people, shows, categories, formats and tags.
+- **Settings:** appearance (light, dark or auto); her data (CSV export, JSON backup, import, *Fill in missing details*); and *Tidy up* to rename or merge venues, people, shows, categories, formats and tags.
+- **One spelling per show and venue:** "old vic", "Olivier" or "two strangers" are saved as *The Old Vic*, *National Theatre – Olivier* and *Two Strangers (Carry a Cake Across New York)*, so the same show or venue is always grouped together. Unknown names are kept as typed.
 - **Installable app (PWA)** that works offline.
-- **Sync between devices** is a single on/off switch. After a one-time setup and sign-in (the email is remembered), she just switches it on or off.
 
 Ratings run from 1 to 10 in half points (7.5), plus **10+**. A 10+ counts as 11 when sorting and averaging, so it always beats a 10, but it's always *shown* as "10+".
 
@@ -62,19 +62,7 @@ npm test           # unit + component tests (Vitest)
 npm run build      # production build in dist/
 ```
 
-Without any configuration the diary is stored in the browser (localStorage) on that device. Use **Settings → Backup** to keep a copy, or turn on cloud sync.
-
-## Cloud sync (recommended, about 5 minutes)
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run [`supabase/migrations/0001_visits.sql`](supabase/migrations/0001_visits.sql).
-3. In **Authentication → URL Configuration**, set the *Site URL* (and add it to *Redirect URLs*) to wherever the app is hosted, e.g. `https://<user>.github.io/emmas-encore/`.
-4. Give the app the project URL and **anon public** key (from **Project Settings → API**) in one of two ways:
-   - **Build-time:** copy `.env.example` to `.env.local` and fill it in. For the GitHub Pages deploy, add them as repository **variables** named `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-   - **Run-time:** open **Settings → Cloud sync → Set up cloud sync** in the app and paste them in.
-5. In the app, enter your email, tap the magic link, and you're syncing. Anything already on the device is merged into the account.
-
-The anon key is designed to be public; row-level security means each person can only ever read and write their own rows.
+The diary is stored in the browser (localStorage) on that device. Use **Settings → Backup (JSON)** to keep a copy, and import it on another device to move it there.
 
 ## Deploying
 
@@ -84,14 +72,13 @@ Any static host also works: Netlify, Vercel or Cloudflare Pages, with build comm
 
 ## Tech
 
-React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, lucide icons, Playfair Display and Inter fonts (bundled, so they work offline), vite-plugin-pwa, and Supabase (loaded only when sync is on). Tested with Vitest and Testing Library.
+React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, lucide icons, Playfair Display and Inter fonts (bundled, so they work offline), and vite-plugin-pwa. Tested with Vitest and Testing Library.
 
 ```
 src/
-  lib/          types, rating rules, stats (pure functions), CSV, store + sync
+  lib/          types, rating rules, stats and insights (pure functions), canonical names, CSV, store
   components/   TicketCard, RatingPicker, Combobox, ChipInput, charts, Heatmap, Layout…
   pages/        Diary, VisitForm, GroupDetail (show/venue/person), Stats, Settings
-supabase/       SQL migration
 ```
 
 The original build plan is in [PLAN.md](PLAN.md).

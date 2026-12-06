@@ -524,7 +524,7 @@
     {
       "year": 2026,
       "order": 26,
-      "title": "Danny Elfman",
+      "title": "The Music of Tim Burton, Danny Elfman & Beyond",
       "category": "Music",
       "venue": "indigo at The O2",
       "date": null,
@@ -534,9 +534,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Danny Elfman concert (15) 6",
-      "check": "Venue confirmed: \"The Music of Tim Burton, Danny Elfman & Beyond\", 13 Oct.",
+      "check": "Venue confirmed: \"The Music of Tim Burton, Danny Elfman & Beyond\", 13 Oct, its only 2026 London date. Her list has it twice (\"Danny Elfman concert\" and \"Tim Burton orchestra @ O2\"), so this may be the same night logged twice; delete one if so.",
       "format": "Orchestral",
-      "performer": "Danny Elfman"
+      "performer": "The Great British Film Orchestra"
     },
     {
       "year": 2026,
@@ -1025,9 +1025,9 @@
     {
       "year": 2026,
       "order": 54,
-      "title": "Tim Burton Orchestra",
+      "title": "The Music of Tim Burton, Danny Elfman & Beyond",
       "category": "Music",
-      "venue": "The O2",
+      "venue": "indigo at The O2",
       "date": null,
       "rating": null,
       "tenPlus": false,
@@ -1035,9 +1035,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Tim Burton orchestra @ O2 (15)",
-      "check": "No rating.",
+      "check": "Venue confirmed: \"The Music of Tim Burton, Danny Elfman & Beyond\", 13 Oct, its only 2026 London date. Her list has it twice (\"Danny Elfman concert\" and \"Tim Burton orchestra @ O2\"), so this may be the same night logged twice; delete one if so.",
       "format": "Orchestral",
-      "performer": "Danny Elfman"
+      "performer": "The Great British Film Orchestra"
     },
     {
       "year": 2026,
@@ -2052,7 +2052,7 @@
       "order": 51,
       "title": "Hot Mess",
       "category": "Theatre",
-      "venue": "Southwark Playhouse",
+      "venue": "Southwark Playhouse Elephant",
       "date": null,
       "rating": 8,
       "tenPlus": false,
@@ -2063,7 +2063,8 @@
       "format": "Musical",
       "origin": [
         "New writing"
-      ]
+      ],
+      "check": "Venue: the 2025 run was at Southwark Playhouse Elephant (16 Oct to 8 Nov)."
     },
     {
       "year": 2025,

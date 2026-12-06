@@ -39,7 +39,7 @@ describe('migration', () => {
     render(<App />)
     expect(await screen.findByRole('link', { name: /Wicked/ })).toHaveTextContent('Theatre')
     await new Promise((r) => setTimeout(r, 0))
-    expect(JSON.parse(localStorage.getItem('satd:settings')!)).toMatchObject({ version: 3, categories: ['Theatre', 'Comedy'] })
+    expect(JSON.parse(localStorage.getItem('satd:settings')!)).toMatchObject({ version: 4, categories: ['Theatre', 'Comedy'] })
     expect(JSON.parse(localStorage.getItem('satd:visits')!)[0]).toMatchObject({ category: 'Theatre', year: 2026 })
   })
 })
@@ -113,5 +113,23 @@ describe('date shortcuts', () => {
     await screen.findByRole('link', { name: /Hamlet/ })
     const { showDayISO } = await import('./lib/format')
     expect(JSON.parse(localStorage.getItem('satd:visits')!)[0]).toMatchObject({ date: showDayISO(-1), time: 'evening' })
+  })
+})
+
+describe('canonical names', () => {
+  it('merges spellings when upgrading, and drops the old sync settings', async () => {
+    localStorage.setItem('satd:settings', JSON.stringify({ version: 3, theme: 'light', categories: ['Theatre'], supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'k' }))
+    const base = { category: 'Theatre', year: 2026, date: null, time: null, rating: 8, tenPlus: false, pricePaid: null, priceRetail: null, seat: '', people: [], notes: '', favourite: false, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+    localStorage.setItem('satd:visits', JSON.stringify([
+      { ...base, id: 'a', title: 'two strangers', venue: 'criterion theatre' },
+      { ...base, id: 'b', title: 'Hello Dolly', venue: 'Palladium' },
+    ]))
+    window.location.hash = '#/'
+    render(<App />)
+    expect(await screen.findByRole('link', { name: /Two Strangers \(Carry a Cake Across New York\)/ })).toHaveTextContent('Criterion Theatre')
+    expect(screen.getByRole('link', { name: /Hello, Dolly!/ })).toHaveTextContent('London Palladium')
+    await new Promise((r) => setTimeout(r, 0))
+    const st = JSON.parse(localStorage.getItem('satd:settings')!)
+    expect(st.supabaseUrl).toBeUndefined()
   })
 })
