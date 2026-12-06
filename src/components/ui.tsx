@@ -53,9 +53,12 @@ export function Field({ label, htmlFor, children, hint, required }: { label: str
   )
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({
+  value, options, onChange, label, size = 'md',
+}: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; label: string; size?: 'md' | 'lg' }) {
+  const lg = size === 'lg'
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-2xl bg-surface-2 p-1 ring-1 ring-line">
+    <div role="radiogroup" aria-label={label} className={`${lg ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex'} rounded-2xl bg-surface-2 p-1 ring-1 ring-line`}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -63,7 +66,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${value === o.value ? 'bg-pink-500 text-white shadow' : 'text-muted hover:text-ink'}`}
+          className={`rounded-xl font-semibold transition-colors ${lg ? 'min-h-12 px-2 text-[15px]' : 'px-3.5 py-2 text-sm'} ${value === o.value ? 'bg-pink-500 text-white shadow' : 'text-muted hover:text-ink'}`}
         >
           {o.label}
         </button>
@@ -72,13 +75,13 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   )
 }
 
-export function Chip({ active, onClick, children, color }: { active: boolean; onClick: () => void; children: ReactNode; color?: string }) {
+export function Chip({ active, onClick, children, color, big }: { active: boolean; onClick: () => void; children: ReactNode; color?: string; big?: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-all active:scale-95 ${big ? 'min-h-11 px-4 text-[15px]' : 'px-3.5 py-2 text-sm'} ${
         active ? 'bg-pink-500 text-white shadow-[0_4px_12px_-4px_rgba(232,69,122,0.7)]' : 'bg-surface-2 text-ink ring-1 ring-line hover:ring-pink-300'
       }`}
     >

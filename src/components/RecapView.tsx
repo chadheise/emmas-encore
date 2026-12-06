@@ -84,6 +84,11 @@ export function RecapView({ recap: r }: { recap: Recap }) {
           )}
           .
         </p>
+        {r.goal != null && (
+          <p className="mt-4 inline-flex rounded-full bg-white/15 px-4 py-2 font-semibold">
+            {r.count >= r.goal ? `Goal of ${r.goal} smashed 🎯` : r.live ? `${r.count} of ${r.goal} towards this year’s goal 🎯` : `Goal was ${r.goal}`}
+          </p>
+        )}
       </Reveal>
 
       {/* 3. Ratings */}
@@ -175,6 +180,18 @@ export function RecapView({ recap: r }: { recap: Recap }) {
             )
           })}
         </ul>
+        {r.formats && r.formats.length > 1 && (
+          <>
+            <h3 className="mt-6 font-display text-xl font-bold">By format</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {r.formats.map((x) => (
+                <li key={x.f} className="rounded-full bg-surface-2 px-4 py-2 ring-1 ring-line/70">
+                  <b>{x.f}</b> <span className="text-muted">{x.n} · avg {formatAverage(x.avg)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </Reveal>
 
       {/* 6. Places & people */}
@@ -267,8 +284,20 @@ export function RecapView({ recap: r }: { recap: Recap }) {
             Couldn’t stay away from <b className="font-display">{r.rewatch.t}</b>: seen {r.rewatch.c} times.
           </p>
         )}
+        {r.milestones && r.milestones.length > 0 && (
+          <div className="mt-6">
+            <p className="text-sm text-pink-100">Milestones {r.live ? 'so far' : 'this year'}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {r.milestones.map((m) => (
+                <li key={m.t} className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">
+                  {m.e} {m.t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="mt-10 font-display text-4xl font-bold">Bravo{r.name ? `, ${r.name}` : ''}! 👏</p>
-        <p className="mt-1 text-pink-100">Here’s to {r.year + 1}.</p>
+        <p className="mt-1 text-pink-100">{r.live ? 'And the year’s not over yet.' : `Here’s to ${r.year + 1}.`}</p>
       </Reveal>
     </div>
   )

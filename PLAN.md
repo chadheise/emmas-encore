@@ -1,5 +1,7 @@
 # Scores on the Doors: Build Plan
 
+> Historical plan. Cloud sync (Supabase) was later removed: the app now keeps the diary on the device, with JSON backup and import.
+
 A mobile-first web app for Emma to log every show she sees in London (theatre, comedy, music and more), rate it, and look back at her stats.
 
 ---

@@ -10,6 +10,10 @@ const SharedRecap = lazy(() => import('./pages/YearReview').then((m) => ({ defau
 const Stats = lazy(() => import('./pages/Stats').then((m) => ({ default: m.Stats })))
 import { Settings } from './pages/Settings'
 import { GroupDetail } from './pages/GroupDetail'
+import { Plans } from './pages/Plans'
+import { RateShow } from './pages/RateShow'
+const ShowShare = lazy(() => import('./pages/ShowShare').then((m) => ({ default: m.ShowShare })))
+const YearsIndex = lazy(() => import('./pages/YearReview').then((m) => ({ default: m.YearsIndex })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -39,7 +43,11 @@ export default function App() {
               <Route path="venue/:key" element={<GroupDetail kind="venue" />} />
               <Route path="person/:key" element={<GroupDetail kind="person" />} />
               <Route path="stats" element={<Lazy><Stats /></Lazy>} />
-              <Route path="review/:year?" element={<Lazy><YearReview /></Lazy>} />
+              <Route path="review" element={<Lazy><YearsIndex /></Lazy>} />
+              <Route path="review/:year" element={<Lazy><YearReview /></Lazy>} />
+              <Route path="plans" element={<Plans />} />
+              <Route path="rate/:id" element={<RateShow />} />
+              <Route path="share/:id" element={<Lazy><ShowShare /></Lazy>} />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Diary />} />
             </Route>

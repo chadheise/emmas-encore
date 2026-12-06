@@ -3,7 +3,10 @@ import { ratingLabel, parseRating } from './rating'
 import { toISO } from './format'
 import { normaliseCategory } from './categories'
 
-const COLUMNS = ['year', 'date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite'] as const
+const COLUMNS = [
+  'year', 'date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite',
+  'format', 'origin', 'tags', 'ticket_source', 'runtime', 'performer', 'cast',
+] as const
 
 function esc(v: string): string {
   return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
@@ -14,6 +17,7 @@ export function toCSV(visits: Visit[]): string {
     [
       v.year, v.date ?? '', v.title, v.category, v.venue, v.tenPlus || v.rating != null ? ratingLabel(v) : '', v.time ?? '',
       v.pricePaid?.toFixed(2) ?? '', v.priceRetail?.toFixed(2) ?? '', v.seat, v.people.join('; '), v.notes, v.favourite ? 'yes' : '',
+      v.format ?? '', (v.origin ?? []).join('; '), (v.tags ?? []).join('; '), v.ticketSource ?? '', v.runtime ?? '', v.performer ?? '', v.cast ?? '',
     ].map((x) => esc(String(x))).join(','),
   )
   return [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n'
@@ -65,6 +69,13 @@ const ALIASES: Record<string, string[]> = {
   with: ['with', 'people', 'attended with', 'companions', 'who', 'friends'],
   notes: ['notes', 'note', 'comments', 'review', 'thoughts'],
   favourite: ['favourite', 'favorite', 'fav', 'star'],
+  format: ['format', 'subtype', 'sub-category', 'subcategory'],
+  origin: ['origin'],
+  tags: ['tags', 'tag', 'labels'],
+  ticket_source: ['ticket_source', 'ticket source', 'source', 'how booked', 'got it via'],
+  runtime: ['runtime', 'running time', 'length', 'duration'],
+  performer: ['performer', 'artist', 'comedian', 'company', 'band'],
+  cast: ['cast'],
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
@@ -98,6 +109,13 @@ function parseMoney(s: string): number | null {
   if (!t) return null
   const n = Number(t)
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null
+}
+
+const list = (s: string) => s.split(/[;|,]/).map((x) => x.trim()).filter(Boolean)
+
+/** Drop empty optional fields so imported rows look like hand-entered ones. */
+function optional(o: Partial<VisitInput>): Partial<VisitInput> {
+  return Object.fromEntries(Object.entries(o).filter(([, x]) => x != null && x !== '' && !(Array.isArray(x) && !x.length))) as Partial<VisitInput>
 }
 
 export interface ImportResult {
@@ -155,6 +173,15 @@ export function fromCSV(text: string, defaultCategory = 'Theatre'): ImportResult
       people: get('with').split(/[;|]|,(?=\s*\S)/).map((p) => p.trim()).filter(Boolean),
       notes: get('notes'),
       favourite: /^(y|yes|true|1|★|\*)$/i.test(get('favourite')),
+      ...optional({
+        format: get('format'),
+        origin: list(get('origin')),
+        tags: list(get('tags')),
+        ticketSource: get('ticket_source'),
+        runtime: Number(get('runtime').replace(/\D/g, '')) || null,
+        performer: get('performer'),
+        cast: get('cast'),
+      }),
     })
   })
   return { visits, errors }

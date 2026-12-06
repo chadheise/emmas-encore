@@ -58,7 +58,10 @@ export function Combobox({ value, onChange, onPick, suggestions, className = '',
           setActive(-1)
         }}
         onClick={() => setOpen(true)}
-        onBlur={() => (blurTimer.current = window.setTimeout(() => setOpen(false), 120))}
+        onBlur={(e) => {
+          blurTimer.current = window.setTimeout(() => setOpen(false), 120)
+          rest.onBlur?.(e)
+        }}
         onKeyDown={(e) => {
           if (!show) return
           if (e.key === 'ArrowDown') {

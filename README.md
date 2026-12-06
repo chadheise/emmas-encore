@@ -6,21 +6,25 @@ A pink, mobile-first diary for Emma's theatre life in London. She can log every 
 
 ## Features
 
-- **Diary:** her shows as ticket-stub cards grouped by month, with search and filters (category, year, venue, show buddy, rating, favourites).
-- **Quick logging:** show, venue, rating and category come first. Autocomplete covers shows she's seen, 100+ London venues, and the people she goes with. Picking a show she's seen before pre-fills its category and venue. A 10+ gets confetti.
-- **Optional details:** price paid, retail/face value (with a "you saved" note), seat, who she went with, notes, matinee or evening, and a favourite heart.
-- **Stats:**
-  - Headline numbers: shows, average rating, 10+ count, spend, savings and venues.
-  - Rating spread, shows per year and month, average rating per year, and a calendar heatmap.
-  - Categories, a sortable venue table, best show buddy, and money (bargains, cost per rating point, spend by month).
-  - A gold Hall of Fame, top rated shows, and most re-watched shows.
-  - Everything filters by year and category. Each chart has a "view as table" option.
-- **Detail pages:** one for each show, venue and person, listing every visit.
-- **Year in review:** a scrolling, Wrapped-style recap of any year (the count, ratings, Hall of Fame, top of the bill, the category mix, her "second home" venue, partner in crime, the rhythm of the year, the box office, and an encore). It can be shared as a **link** or saved as a **1080×1350 image**. The link carries only the summary, packed into the URL, so no server is needed. She chooses whether to include friends' names and spending.
-- **Importing past shows:** paste cells straight from Excel, Numbers or Google Sheets, or pick a CSV, TSV or JSON file. A preview shows what will be added, what's skipped as already in the diary, and which rows couldn't be read.
-- **Settings:** light, dark or automatic theme; CSV export; JSON backup; rename or merge venues, people, shows and categories.
-- **Installable app (PWA):** add it to the home screen and it works offline.
-- **Optional cloud sync:** Supabase with an email magic-link sign-in. Changes merge between devices, and a show deleted on one device is deleted on the others.
+- **Diary:** her shows as ticket-stub cards grouped by month, with search (titles, venues, friends, notes, tags, cast) and filters.
+- **Quick logging, one-handed:** big buttons throughout. The date defaults to **Tonight** (after midnight still counts as the night before), with *Last night*, *Pick date* and *Just the year* one tap away. Typing a known title **fills in the details automatically** (venue, category, format, running time, origin) from her own diary first, then a built-in list of London long-runners. A 10+ gets confetti.
+- **Different kinds of show:** each show has a category and an optional **format** (Musical, Play, Panto, Stand-up, Gig, Ballet…, or her own), **origin** (new writing, revival, transfer, Broadway import, fringe, preview, press night) and her own **tags**. The form shows the fields that suit the category: cast and *understudy on* for theatre, comedian, tour and *work in progress* for comedy, artist, support and setlist for music, and a *screening* switch (NT Live, cinema, stream) so recordings can be counted apart.
+- **Optional details:** price paid, face value, **how she got the ticket** (rush, lottery, TodayTix, day seat, comp…), seat, who she went with, running time, notes, and optional **part-scores** (story, music, performances, staging) under the overall rating.
+- **Plans:** a **Coming up** list for booked tickets (with upcoming spend) and a **Wishlist** with closing dates and a nudge two weeks before a show closes. *Booked it* moves a wishlist show into Coming up.
+- **Tonight mode:** on the day the diary shows tonight's show; after curtain down, opening the app goes straight to a big "How was it?" screen, and rating it moves it into the diary.
+- **Stats**, in five tabs (all filter by year, category, and live vs screenings):
+  - *Overview:* headline numbers, rating spread, shows per year and month, calendar heatmap, categories, venues, show buddies, money, Hall of Fame, top rated and most re-watched.
+  - *Patterns:* how tough a critic she is (average, spread, year by year, harshest month), musicals vs plays, West End vs fringe, a venue league table with best-value venue, West End bingo (and the National's three stages), how rewatches changed, what she rates the show after a bad one, origins, tags, part-scores.
+  - *Money:* running totals, price vs rating (scatter, correlation and price bands), cost per hour and per 10+, ticket routes compared, the Hamilton-tickets comparison, money committed to booked shows.
+  - *Over time:* a yearly goal with a progress ring and projection, this year vs last year's pace, records (most in a week, longest streak, best month, longest gap, double bills) and every year's review.
+  - *Milestones:* 100th show, first opera, 10/25/50 venues, West End bingo, a 10+ for a tenner, superfans and more, each saying which show unlocked it. New ones get a toast and confetti.
+- **On this day:** the diary shows what she saw on today's date in earlier years.
+- **Year in review:** a scrolling, Wrapped-style recap for **every year**, including the current one (formats, goal and milestones included), listed at `#/review`. Each can be shared as a link or a 1080×1350 image.
+- **Share a single show:** an "Emma's verdict" card (rating, part-scores, optional note) saved as an image from any show.
+- **Importing past shows:** paste cells from a spreadsheet, or pick a CSV, TSV or JSON file, with a preview.
+- **Settings:** appearance (light, dark or auto); her data (CSV export, JSON backup, import, *Fill in missing details*); and *Tidy up* to rename or merge venues, people, shows, categories, formats and tags.
+- **One spelling per show and venue:** "old vic", "Olivier" or "two strangers" are saved as *The Old Vic*, *National Theatre – Olivier* and *Two Strangers (Carry a Cake Across New York)*, so the same show or venue is always grouped together. Unknown names are kept as typed.
+- **Installable app (PWA)** that works offline.
 
 Ratings run from 1 to 10 in half points (7.5), plus **10+**. A 10+ counts as 11 when sorting and averaging, so it always beats a 10, but it's always *shown* as "10+".
 
@@ -43,6 +47,8 @@ Settings → **Import past shows**. The first row must be headings. The importer
 
 Only the show and a year are required. Undated shows keep their list order and sit at the end of their year; month, calendar, streak and weekday stats use dated shows only.
 
+Her history file also carries backfilled details: a format for 157 of 158 shows, an origin for 125, approximate running times for 108, tags, the cast she named, part-scores where her notes scored part of a show ("9 for some songs" is music 9), and ticket routes only where the price makes them near-certain (£0 is comp, £10 at the National is Friday Rush, a £10 Hamilton is the lottery). These are best guesses she can change; devices that already loaded the history pick them up without overwriting anything she has edited.
+
 On a device's first visit, the app loads Emma's history from `data/emma-history.json` automatically (once only, so clearing the diary doesn't bring it back). The importer also takes JSON (a backup, or a `shows` list like [`data/emma-history.json`](data/emma-history.json), which holds Emma's 2023–2026 ratings and ticket prices).
 
 Re-importing is safe: anything with the same date (or year and position), show and venue is skipped.
@@ -56,19 +62,7 @@ npm test           # unit + component tests (Vitest)
 npm run build      # production build in dist/
 ```
 
-Without any configuration the diary is stored in the browser (localStorage) on that device. Use **Settings → Backup** to keep a copy, or turn on cloud sync.
-
-## Cloud sync (recommended, about 5 minutes)
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run [`supabase/migrations/0001_visits.sql`](supabase/migrations/0001_visits.sql).
-3. In **Authentication → URL Configuration**, set the *Site URL* (and add it to *Redirect URLs*) to wherever the app is hosted, e.g. `https://<user>.github.io/emmas-encore/`.
-4. Give the app the project URL and **anon public** key (from **Project Settings → API**) in one of two ways:
-   - **Build-time:** copy `.env.example` to `.env.local` and fill it in. For the GitHub Pages deploy, add them as repository **variables** named `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-   - **Run-time:** open **Settings → Cloud sync → Set up cloud sync** in the app and paste them in.
-5. In the app, enter your email, tap the magic link, and you're syncing. Anything already on the device is merged into the account.
-
-The anon key is designed to be public; row-level security means each person can only ever read and write their own rows.
+The diary is stored in the browser (localStorage) on that device. Use **Settings → Backup (JSON)** to keep a copy, and import it on another device to move it there.
 
 ## Deploying
 
@@ -78,14 +72,13 @@ Any static host also works: Netlify, Vercel or Cloudflare Pages, with build comm
 
 ## Tech
 
-React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, lucide icons, Playfair Display and Inter fonts (bundled, so they work offline), vite-plugin-pwa, and Supabase (loaded only when sync is on). Tested with Vitest and Testing Library.
+React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, lucide icons, Playfair Display and Inter fonts (bundled, so they work offline), and vite-plugin-pwa. Tested with Vitest and Testing Library.
 
 ```
 src/
-  lib/          types, rating rules, stats (pure functions), CSV, store + sync
+  lib/          types, rating rules, stats and insights (pure functions), canonical names, CSV, store
   components/   TicketCard, RatingPicker, Combobox, ChipInput, charts, Heatmap, Layout…
   pages/        Diary, VisitForm, GroupDetail (show/venue/person), Stats, Settings
-supabase/       SQL migration
 ```
 
 The original build plan is in [PLAN.md](PLAN.md).

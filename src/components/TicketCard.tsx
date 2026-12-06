@@ -45,6 +45,8 @@ export function TicketCard({ visit, showDate = true }: { visit: Visit; showDate?
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <CategoryPill category={visit.category} />
+            {visit.format && <span className="font-semibold">{visit.format}</span>}
+            {visit.recorded && <span className="rounded-full bg-surface-2 px-2 py-0.5 ring-1 ring-line">Screening</span>}
             {!showDate && <span>{whenLabel(visit)}</span>}
             {visit.seat && (
               <span className="inline-flex items-center gap-1">
