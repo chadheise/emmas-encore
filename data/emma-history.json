@@ -129,8 +129,7 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "",
-      "original": "Arcadia (20) 6.5",
-      "check": "Venue: Played the Old Vic (Jan–Mar), then transferred to the Tom Stoppard Theatre (Jun–Sep); the Old Vic run fits her list order."
+      "original": "Arcadia (20) 6.5"
     },
     {
       "year": 2026,
@@ -270,8 +269,7 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "Into the woods (25) 4",
-      "check": "Venue: Played the Bridge Theatre (Dec 2025–May 2026), then the Noël Coward Theatre from September; change it if she saw the later run."
+      "original": "Into the woods (25) 4"
     },
     {
       "year": 2026,
@@ -399,7 +397,7 @@
       "priceRetail": null,
       "notes": "",
       "original": "Danny Elfman concert (15) 6",
-      "check": "Venue: Best guess: \"The Music of Tim Burton, Danny Elfman & Beyond\" (13 Oct, indigo at The O2) fits her list order and price, and may be the same night as \"Tim Burton orchestra @ O2\". Danny Elfman himself played the Eventim Apollo on 8 Feb."
+      "check": "Venue confirmed: \"The Music of Tim Burton, Danny Elfman & Beyond\", 13 Oct."
     },
     {
       "year": 2026,
@@ -428,7 +426,7 @@
       "priceRetail": null,
       "notes": "",
       "original": "Moonwalkers (15) 9",
-      "check": "Venue: Best guess from list order: the Royal Philharmonic played the Moonwalkers score at the Royal Albert Hall on 20 Oct. The Lightroom experience at King’s Cross ran until April; change it if that was the one."
+      "check": "Venue confirmed: the Royal Philharmonic playing the score live, 20 Oct."
     },
     {
       "year": 2026,
@@ -508,37 +506,35 @@
       "order": 34,
       "title": "Phil Wang",
       "category": "Comedy",
-      "venue": null,
+      "venue": "The Tommyfield",
       "date": null,
       "rating": 9,
       "tenPlus": false,
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Phil Wang - 9 (15)",
-      "check": "Venue: Couldn’t pin down: Phil Wang played Somerset House (Laughterama, 1 Aug) and Soho Theatre (24 Sep) in 2026."
+      "original": "Phil Wang - 9 (15)"
     },
     {
       "year": 2026,
       "order": 35,
       "title": "Romesh Ranganathan",
       "category": "Comedy",
-      "venue": null,
+      "venue": "The Tommyfield",
       "date": null,
       "rating": 8.5,
       "tenPlus": false,
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Romesh Ranganathan - 8.5 (15)",
-      "check": "Venue: Couldn’t pin down: no 2026 London tour date found (his London shows are at The O2 in April 2027)."
+      "original": "Romesh Ranganathan - 8.5 (15)"
     },
     {
       "year": 2026,
       "order": 36,
       "title": "Bill Bailey",
       "category": "Comedy",
-      "venue": null,
+      "venue": "The Tommyfield",
       "date": null,
       "rating": null,
       "tenPlus": false,
@@ -546,14 +542,14 @@
       "priceRetail": null,
       "notes": "",
       "original": "Bill Bailey (15)",
-      "check": "No rating. Venue: Couldn’t pin down which London venue (his 2026 arena date is The O2, logged separately)."
+      "check": "No rating."
     },
     {
       "year": 2026,
       "order": 37,
       "title": "Bill Bailey",
       "category": "Comedy",
-      "venue": null,
+      "venue": "The Tommyfield",
       "date": null,
       "rating": null,
       "tenPlus": false,
@@ -561,7 +557,7 @@
       "priceRetail": null,
       "notes": "",
       "original": "Bill Bailey (15)",
-      "check": "No rating. Venue: Couldn’t pin down which London venue (his 2026 arena date is The O2, logged separately)."
+      "check": "No rating."
     },
     {
       "year": 2026,
@@ -1521,7 +1517,7 @@
       "priceRetail": null,
       "notes": "",
       "original": "Carmen 5.5 (11)",
-      "check": "Venue: Best guess from list order: ENO’s Carmen at the London Coliseum (Oct–Nov 2025). Category changed to Opera to match."
+      "check": "Filed as Opera: it was the English National Opera production."
     },
     {
       "year": 2025,

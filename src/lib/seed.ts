@@ -6,7 +6,7 @@ import { fromParsed } from './importer'
  * IDs are fixed (year + list position) so two devices syncing through the cloud don't double up.
  */
 /** Bump when data/emma-history.json changes, so devices that already loaded it pick up the fixes. */
-export const SEED_VERSION = 2
+export const SEED_VERSION = 3
 export const SEED_STAMP = '2026-01-01T00:00:00.000Z'
 
 export async function loadSeed(): Promise<Visit[]> {

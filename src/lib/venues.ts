@@ -25,5 +25,5 @@ export const LONDON_VENUES = [
   'O2 Academy Brixton', 'O2 Shepherd’s Bush Empire', 'Roundhouse', 'KOKO', 'Alexandra Palace', 'Union Chapel',
   'Ronnie Scott’s', 'Soho Theatre', 'The Comedy Store', 'Top Secret Comedy Club', 'The Bill Murray', 'Leicester Square Theatre',
   'Bloomsbury Theatre', 'Troxy', 'Electric Ballroom', 'Scala', 'The Clapham Grand', 'indigo at The O2', 'Bush Hall',
-  'BST Hyde Park', 'Tottenham Hotspur Stadium',
+  'BST Hyde Park', 'Tottenham Hotspur Stadium', 'The Tommyfield',
 ]
