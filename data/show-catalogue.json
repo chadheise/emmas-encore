@@ -1,0 +1,32 @@
+{
+  "description": "Long-running London shows, used to fill in details when Emma logs one she hasn't seen before. Running times are approximate and include the interval; venues are where each was playing in late 2026. Her own diary always wins over this list.",
+  "shows": [
+    { "title": "Les Misérables", "category": "Theatre", "format": "Musical", "venue": "Sondheim Theatre", "runtime": 175 },
+    { "title": "The Phantom of the Opera", "category": "Theatre", "format": "Musical", "venue": "His Majesty’s Theatre", "runtime": 150 },
+    { "title": "Wicked", "category": "Theatre", "format": "Musical", "venue": "Apollo Victoria Theatre", "runtime": 165, "origin": ["Broadway import"] },
+    { "title": "The Lion King", "category": "Theatre", "format": "Musical", "venue": "Lyceum Theatre", "runtime": 150, "origin": ["Broadway import"] },
+    { "title": "The Book of Mormon", "category": "Theatre", "format": "Musical", "venue": "Prince of Wales Theatre", "runtime": 140, "origin": ["Broadway import"] },
+    { "title": "Mamma Mia!", "category": "Theatre", "format": "Musical", "venue": "Novello Theatre", "runtime": 155 },
+    { "title": "Hamilton", "category": "Theatre", "format": "Musical", "venue": "Victoria Palace Theatre", "runtime": 165, "origin": ["Broadway import"] },
+    { "title": "Six", "category": "Theatre", "format": "Musical", "venue": "Vaudeville Theatre", "runtime": 80, "origin": ["Fringe"] },
+    { "title": "MJ the Musical", "category": "Theatre", "format": "Musical", "venue": "Prince Edward Theatre", "runtime": 150, "origin": ["Broadway import"] },
+    { "title": "Moulin Rouge! The Musical", "category": "Theatre", "format": "Musical", "venue": "Piccadilly Theatre", "runtime": 165, "origin": ["Broadway import"] },
+    { "title": "Back to the Future", "category": "Theatre", "format": "Musical", "venue": "Adelphi Theatre", "runtime": 160 },
+    { "title": "Harry Potter and the Cursed Child", "category": "Theatre", "format": "Play", "venue": "Palace Theatre", "runtime": 215 },
+    { "title": "The Mousetrap", "category": "Theatre", "format": "Play", "venue": "St Martin’s Theatre", "runtime": 140 },
+    { "title": "Operation Mincemeat", "category": "Theatre", "format": "Musical", "venue": "Fortune Theatre", "runtime": 150, "origin": ["Fringe"] },
+    { "title": "Hadestown", "category": "Theatre", "format": "Musical", "venue": "Lyric Theatre", "runtime": 150, "origin": ["Broadway import"] },
+    { "title": "The Devil Wears Prada", "category": "Theatre", "format": "Musical", "venue": "Dominion Theatre", "runtime": 150 },
+    { "title": "Stranger Things: The First Shadow", "category": "Theatre", "format": "Play", "venue": "Phoenix Theatre", "runtime": 165, "origin": ["New writing"] },
+    { "title": "Paddington", "category": "Theatre", "format": "Musical", "venue": "Savoy Theatre", "runtime": 165, "origin": ["New writing"] },
+    { "title": "Starlight Express", "category": "Theatre", "format": "Musical", "venue": "Troubadour Wembley Park Theatre", "runtime": 135, "origin": ["Revival"] },
+    { "title": "Titanique", "category": "Theatre", "format": "Musical", "venue": "Criterion Theatre", "runtime": 95, "origin": ["Broadway import"] },
+    { "title": "Choir of Man", "category": "Theatre", "format": "Musical", "venue": "Arts Theatre", "runtime": 90, "origin": ["Fringe"] },
+    { "title": "The Play That Goes Wrong", "category": "Theatre", "format": "Play", "venue": "Duchess Theatre", "runtime": 120 },
+    { "title": "Showstopper", "category": "Theatre", "format": "Musical", "runtime": 140 },
+    { "title": "Matilda the Musical", "category": "Theatre", "format": "Musical", "runtime": 160 },
+    { "title": "A Christmas Carol", "category": "Theatre", "format": "Play", "venue": "The Old Vic", "runtime": 125 },
+    { "title": "The Nutcracker", "category": "Dance", "format": "Ballet", "runtime": 130 },
+    { "title": "Swan Lake", "category": "Dance", "format": "Ballet", "runtime": 160 }
+  ]
+}

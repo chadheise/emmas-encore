@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  Palette, Cloud, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, RefreshCw, LogOut, Mail, Plus,
+  Palette, Cloud, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, RefreshCw, LogOut, Mail, Plus, Wand2,
 } from 'lucide-react'
 import { useStore, type RenameKind } from '../lib/store'
 import { Card, CardTitle, PageHeader, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { toCSV, type ImportResult } from '../lib/csv'
 import { parseImport, visitKey } from '../lib/importer'
+import { fillAllMissing } from '../lib/catalogue'
 import { ratingLabel } from '../lib/rating'
 import { byPerson, byShow, byVenue } from '../lib/stats'
 import { categoryColour } from '../lib/categories'
@@ -62,98 +63,132 @@ function Appearance() {
   )
 }
 
+/** Sync is a single switch. Signing in happens once (the email is remembered); after that it's just on or off. */
 function SyncCard() {
   const { sync, settings, updateSettings } = useStore()
   const toast = useToast()
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(settings.syncEmail ?? '')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [setup, setSetup] = useState(false)
   const [url, setUrl] = useState(settings.supabaseUrl ?? '')
   const [key, setKey] = useState(settings.supabaseAnonKey ?? '')
+  const on = sync.configured && !sync.paused && (!!sync.email || sent)
+
+  const sendLink = async () => {
+    setBusy(true)
+    try {
+      await sync.signIn(email.trim())
+      updateSettings({ syncEmail: email.trim(), syncPaused: false })
+      setSent(true)
+    } catch (err) {
+      toast({ message: err instanceof Error ? err.message : 'Couldn’t send the link' })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <Card>
       <div id="sync" className="scroll-mt-24" />
-      <CardTitle icon={Cloud}>Cloud sync</CardTitle>
+      <CardTitle icon={Cloud}>Sync between devices</CardTitle>
       {!sync.configured ? (
         <>
-          <p className="text-sm text-muted">
-            Your diary is saved on this device. Turn on cloud sync to back it up and use it on your phone and laptop. You’ll need a free Supabase project; the README explains the 5-minute setup.
-          </p>
-          {setup ? (
-            <div className="mt-3 space-y-2">
+          <p className="text-sm text-muted">Your diary is saved on this device. Sync keeps your phone and laptop in step and backs everything up.</p>
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer font-semibold text-pink-600 dark:text-pink-300">One-time setup</summary>
+            <p className="mt-2 text-muted">Paste the two values from the Supabase project (the README explains the 5-minute setup).</p>
+            <div className="mt-2 space-y-2">
               <input className="input" placeholder="Project URL (https://xxxx.supabase.co)" value={url} onChange={(e) => setUrl(e.target.value)} />
               <input className="input" placeholder="Anon public key" value={key} onChange={(e) => setKey(e.target.value)} />
               <button className="btn-primary" disabled={!url.trim() || !key.trim()} onClick={() => updateSettings({ supabaseUrl: url.trim(), supabaseAnonKey: key.trim() })}>
-                Connect
+                Save
               </button>
             </div>
-          ) : (
-            <button className="btn-ghost mt-3" onClick={() => setSetup(true)}>
-              Set up cloud sync
-            </button>
-          )}
+          </details>
         </>
-      ) : sync.email ? (
+      ) : (
         <div className="space-y-3">
-          <p className="text-sm">
-            Signed in as <span className="font-semibold">{sync.email}</span>.{' '}
-            <span className="text-muted">
-              {sync.status === 'syncing' ? 'Syncing…' : sync.status === 'offline' ? 'Offline: changes will sync when you’re back online.' : sync.lastSync ? `Last synced ${new Date(sync.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.` : ''}
+          <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 ring-1 ring-line">
+            <span>
+              <span className="block font-semibold">{on ? 'Sync is on' : 'Sync is off'}</span>
+              <span className="block text-xs text-muted">
+                {!on
+                  ? 'Changes stay on this device until you switch it on.'
+                  : sync.status === 'syncing'
+                    ? 'Syncing…'
+                    : sync.status === 'offline'
+                      ? 'Offline: changes will sync when you’re back online.'
+                      : sync.lastSync
+                        ? `Last synced ${new Date(sync.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`
+                        : sent && !sync.email
+                          ? 'Waiting for you to tap the link in your email'
+                          : ''}
+              </span>
             </span>
-          </p>
-          {sync.error && <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-800 dark:bg-pink-900/40 dark:text-pink-100">Sync problem: {sync.error}</p>}
-          <div className="flex flex-wrap gap-2">
+            <input
+              type="checkbox"
+              className="peer sr-only"
+              checked={on}
+              onChange={(e) => {
+                if (!e.target.checked) return updateSettings({ syncPaused: true })
+                updateSettings({ syncPaused: false })
+                if (!sync.email && settings.syncEmail) sendLink()
+              }}
+            />
+            <span className="relative h-7 w-12 shrink-0 rounded-full bg-[var(--grid)] transition-colors peer-checked:bg-pink-500 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-500 after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
+          </label>
+          {sync.error && on && <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-800 dark:bg-pink-900/40 dark:text-pink-100">Sync problem: {sync.error}</p>}
+          {!sync.email && !sent && (
+            <form
+              className="space-y-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                sendLink()
+              }}
+            >
+              <p className="text-sm text-muted">First time on this device: enter your email and tap the link it sends. You won’t be asked again.</p>
+              <div className="flex gap-2">
+                <input type="email" required className="input" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                <button className="btn-primary shrink-0" disabled={busy}>
+                  Send link
+                </button>
+              </div>
+            </form>
+          )}
+          {sent && !sync.email && (
+            <p className="rounded-2xl bg-pink-50 p-4 text-sm dark:bg-pink-900/30">
+              <Mail className="mr-1 inline h-4 w-4 text-pink-500" /> Check <span className="font-semibold">{email}</span> and open the link on this device.
+            </p>
+          )}
+          {sync.email && on && (
             <button className="btn-ghost" onClick={() => sync.syncNow()}>
               <RefreshCw className={`h-4 w-4 ${sync.status === 'syncing' ? 'animate-spin' : ''}`} /> Sync now
             </button>
-            <button className="btn-ghost" onClick={() => sync.signOut()}>
-              <LogOut className="h-4 w-4" /> Sign out
-            </button>
-          </div>
+          )}
+          {sync.email && (
+            <details className="text-xs text-muted">
+              <summary className="cursor-pointer">Signed in as {sync.email}</summary>
+              <button className="mt-2 inline-flex items-center gap-1 underline" onClick={() => sync.signOut()}>
+                <LogOut className="h-3.5 w-3.5" /> Sign out of this device
+              </button>
+              {!import.meta.env.VITE_SUPABASE_URL && (
+                <button className="mt-2 ml-4 underline" onClick={() => updateSettings({ supabaseUrl: '', supabaseAnonKey: '' })}>
+                  Disconnect the Supabase project
+                </button>
+              )}
+            </details>
+          )}
         </div>
-      ) : sent ? (
-        <p className="rounded-2xl bg-pink-50 p-4 text-sm dark:bg-pink-900/30">
-          <Mail className="mr-1 inline h-4 w-4 text-pink-500" /> Check <span className="font-semibold">{email}</span> for a magic link. Open it on this device to sign in.
-        </p>
-      ) : (
-        <form
-          className="space-y-2"
-          onSubmit={async (e) => {
-            e.preventDefault()
-            setBusy(true)
-            try {
-              await sync.signIn(email.trim())
-              setSent(true)
-            } catch (err) {
-              toast({ message: err instanceof Error ? err.message : 'Couldn’t send the link' })
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          <p className="text-sm text-muted">Sign in with a magic link: no password needed. Your existing diary will be merged into your account.</p>
-          <div className="flex gap-2">
-            <input type="email" required className="input" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            <button className="btn-primary shrink-0" disabled={busy}>
-              Send link
-            </button>
-          </div>
-        </form>
-      )}
-      {sync.configured && !import.meta.env.VITE_SUPABASE_URL && (
-        <button className="mt-3 text-xs text-muted underline" onClick={() => updateSettings({ supabaseUrl: '', supabaseAnonKey: '' })}>
-          Disconnect this Supabase project
-        </button>
       )}
     </Card>
   )
 }
 
 function DataCard() {
-  const { visits } = useStore()
+  const { visits, updateVisit } = useStore()
+  const toast = useToast()
   const [importing, setImporting] = useState(false)
+  const gaps = useMemo(() => fillAllMissing(visits), [visits])
 
   return (
     <Card>
@@ -176,6 +211,27 @@ function DataCard() {
         )}
       </div>
       {importing && <ImportPanel onDone={() => setImporting(false)} />}
+      <div className="mt-4 rounded-2xl bg-surface-2 p-4 ring-1 ring-line">
+        <p className="flex items-center gap-2 font-semibold">
+          <Wand2 className="h-4 w-4 text-pink-500" /> Fill in missing details
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          {gaps.size
+            ? `${plural(gaps.size, 'show')} can borrow a venue, format, running time or origin from another visit to the same show, or from the built-in list of London shows. Nothing you’ve entered is changed.`
+            : 'Nothing to fill in right now. New shows are filled in as you type the title.'}
+        </p>
+        {gaps.size > 0 && (
+          <button
+            className="btn-ghost mt-3"
+            onClick={() => {
+              for (const [id, patch] of gaps) updateVisit(id, patch)
+              toast({ message: `Filled in details for ${plural(gaps.size, 'show')} ✨` })
+            }}
+          >
+            Fill in {plural(gaps.size, 'show')}
+          </button>
+        )}
+      </div>
     </Card>
   )
 }
@@ -343,6 +399,11 @@ function ManageCard() {
     if (tab === 'venue') return byVenue(visits).map((g) => ({ name: g.name, count: g.count }))
     if (tab === 'person') return byPerson(visits).map((g) => ({ name: g.name, count: g.count }))
     if (tab === 'title') return byShow(visits).map((g) => ({ name: g.name, count: g.count }))
+    if (tab === 'tag' || tab === 'format') {
+      const counts = new Map<string, number>()
+      for (const v of visits) for (const x of tab === 'tag' ? (v.tags ?? []) : v.format ? [v.format] : []) counts.set(x, (counts.get(x) ?? 0) + 1)
+      return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }))
+    }
     const counts = new Map<string, number>()
     for (const v of visits) counts.set(v.category, (counts.get(v.category) ?? 0) + 1)
     return [...new Set([...settings.categories, ...counts.keys()])].map((c) => ({ name: c, count: counts.get(c) ?? 0 }))
@@ -362,6 +423,8 @@ function ManageCard() {
             { value: 'venue', label: 'Venues' },
             { value: 'person', label: 'People' },
             { value: 'title', label: 'Shows' },
+            { value: 'format', label: 'Formats' },
+            { value: 'tag', label: 'Tags' },
           ]}
         />
       </div>

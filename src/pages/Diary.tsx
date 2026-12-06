@@ -8,12 +8,16 @@ import { StageBanner } from '../components/Stage'
 import { monthKey, monthLabel, normKey, plural } from '../lib/format'
 import { categoryColour } from '../lib/categories'
 import { byPerson, byVenue, summary, years } from '../lib/stats'
-import { formatAverage, score } from '../lib/rating'
+import { formatAverage, ratingLabel, score } from '../lib/rating'
+import { closingSoon, dueToRate, tonight } from '../lib/plans'
+import { onThisDay } from '../lib/insights'
+import { daysUntil } from '../lib/format'
+import { Star, CalendarClock, Hourglass, History } from 'lucide-react'
 
 const groupLabel = (key: string) => (key.endsWith('-xx') ? `${key.slice(0, 4)}, no exact date` : monthLabel(key))
 
 export function Diary() {
-  const { visits } = useStore()
+  const { visits, plans, settings } = useStore()
   const [params, setParams] = useSearchParams()
   const [showMore, setShowMore] = useState(() => ['venue', 'person', 'rating', 'fav'].some((k) => params.has(k)))
 
@@ -51,7 +55,7 @@ export function Diary() {
         (!person || v.people.some((p) => normKey(p) === person)) &&
         (!minRating || (score(v) ?? 0) >= minRating) &&
         (!fav || v.favourite) &&
-        (!nq || normKey([v.title, v.venue, v.notes, v.seat, ...v.people].join(' ')).includes(nq)),
+        (!nq || normKey([v.title, v.venue, v.notes, v.seat, ...v.people, v.format ?? '', ...(v.tags ?? []), v.cast ?? '', v.performer ?? '', v.tour ?? ''].join(' ')).includes(nq)),
     )
   }, [visits, q, cat, year, venue, person, minRating, fav])
 
@@ -69,7 +73,9 @@ export function Diary() {
   const ytd = useMemo(() => summary(visits.filter((v) => v.year === thisYear)), [visits, thisYear])
   const anyFilter = !!(q || cat || year || venue || person || minRating || fav)
 
-  if (!visits.length)
+  const goal = settings.goals?.[thisYear]
+
+  if (!visits.length && !plans.length)
     return (
       <EmptyState
         title="Curtain up!"
@@ -91,6 +97,7 @@ export function Diary() {
   return (
     <div className="curtain-in">
       <StageBanner />
+      <UpNext />
 
       {/* Year-to-date ribbon */}
       <Link
@@ -99,7 +106,15 @@ export function Diary() {
       >
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-pink-100 uppercase">{thisYear} so far</p>
-          <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">{plural(ytd.count, 'show')}</p>
+          <p className="mt-1 font-display text-2xl font-bold sm:text-3xl">
+            {plural(ytd.count, 'show')}
+            {goal ? <span className="font-sans text-sm font-semibold text-pink-100"> of {goal}</span> : null}
+          </p>
+          {goal ? (
+            <div className="mt-1.5 h-1.5 w-32 rounded-full bg-white/25">
+              <div className="h-full rounded-full bg-gold-300" style={{ width: `${Math.min(100, (ytd.count / goal) * 100)}%` }} />
+            </div>
+          ) : null}
           {ytd.count > 0 && <p className="mt-1 text-xs font-semibold text-pink-100 underline-offset-2 group-hover:underline">Year in review →</p>}
         </div>
         <div className="flex gap-4 text-right sm:gap-6">
@@ -233,6 +248,61 @@ export function Diary() {
             </section>
           ))}
         </div>
+      )}
+    </div>
+  )
+}
+
+/** Tonight's show, shows waiting for a rating, wishlist shows about to close, and "on this day". */
+function UpNext() {
+  const { visits, plans } = useStore()
+  const due = dueToRate(plans)
+  const now = tonight(plans)
+  const closing = closingSoon(plans)
+  const memories = onThisDay(visits)
+  if (!due.length && !now.length && !closing.length && !memories.length) return null
+  return (
+    <div className="mb-5 space-y-3">
+      {due.map((v) => (
+        <Link key={v.id} to={`/rate/${v.id}`} className="flex min-h-16 items-center gap-3 rounded-3xl bg-surface p-4 ring-2 ring-pink-400 active:scale-[0.99]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink-500 text-white"><Star className="h-6 w-6" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold tracking-wider text-pink-600 uppercase dark:text-pink-300">Curtain down</span>
+            <span className="block truncate font-display text-lg font-bold">How was {v.title}?</span>
+          </span>
+          <span className="btn-primary shrink-0">Rate it</span>
+        </Link>
+      ))}
+      {now.map((v) => (
+        <Link key={v.id} to={`/visit/${v.id}`} className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-gold-300/40 to-surface p-4 ring-1 ring-gold-400/60">
+          <CalendarClock className="h-7 w-7 shrink-0 text-gold-600" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold tracking-wider text-gold-700 uppercase dark:text-gold-300">{v.time === 'matinee' ? 'This afternoon' : 'Tonight'}</span>
+            <span className="block truncate font-display text-lg font-bold">{v.title}</span>
+            <span className="block truncate text-sm text-muted">{[v.venue, v.seat].filter(Boolean).join(' · ')}</span>
+          </span>
+          <span className="text-2xl" aria-hidden>🎭</span>
+        </Link>
+      ))}
+      {closing.length > 0 && (
+        <Link to="/plans?tab=wishlist" className="flex items-center gap-3 rounded-3xl bg-surface-2 p-4 ring-1 ring-line">
+          <Hourglass className="h-6 w-6 shrink-0 text-pink-500" aria-hidden />
+          <span className="min-w-0 flex-1 text-sm">
+            <b>{closing[0].title}</b> closes in {plural(daysUntil(closing[0].closingDate!), 'day')}
+            {closing.length > 1 && <span className="text-muted">, plus {plural(closing.length - 1, 'other wishlist show')}</span>}
+          </span>
+          <span className="text-sm font-semibold text-pink-600 dark:text-pink-300">Wishlist →</span>
+        </Link>
+      )}
+      {memories.length > 0 && (
+        <Link to={`/visit/${memories[0].id}`} className="flex items-center gap-3 rounded-3xl bg-surface-2 p-4 ring-1 ring-line">
+          <History className="h-6 w-6 shrink-0 text-pink-500" aria-hidden />
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block text-xs font-semibold tracking-wider text-muted uppercase">On this day, {memories[0].year}</span>
+            <b>{memories[0].title}</b> <span className="text-muted">{[memories[0].venue, ratingLabel(memories[0]) !== '–' ? `rated ${ratingLabel(memories[0])}` : null].filter(Boolean).join(' · ')}</span>
+            {memories.length > 1 && <span className="text-muted"> · and {memories.length - 1} more</span>}
+          </span>
+        </Link>
       )}
     </div>
   )

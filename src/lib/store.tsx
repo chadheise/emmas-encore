@@ -7,6 +7,8 @@ import { cloudConfig, getClient, mergeVisits, syncVisits } from './sync'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
 import { loadSeed, refreshSeed, SEED_VERSION } from './seed'
+import { isSeen } from './kinds'
+import { buildCatalogue } from './catalogue'
 
 const VISITS_KEY = 'satd:visits'
 const SETTINGS_KEY = 'satd:settings'
@@ -57,11 +59,13 @@ function bootState(): [Visit[], Settings] {
 const initialVisits = () => bootState()[0]
 const initialSettings = () => bootState()[1]
 
-export type RenameKind = 'venue' | 'person' | 'category' | 'title'
+export type RenameKind = 'venue' | 'person' | 'category' | 'title' | 'format' | 'tag'
 
 interface Store {
-  /** Non-deleted visits, newest first. */
+  /** Shows she has seen (non-deleted), newest first. Booked and wishlist entries are in `plans`. */
   visits: Visit[]
+  /** Booked tickets and wishlist entries, soonest first. */
+  plans: Visit[]
   settings: Settings
   addVisit: (v: VisitInput) => Visit
   updateVisit: (id: string, patch: Partial<VisitInput>) => void
@@ -74,6 +78,8 @@ interface Store {
   sync: {
     status: SyncStatus
     configured: boolean
+    /** Signed in but switched off in Settings. */
+    paused: boolean
     email: string | null
     lastSync: string | null
     error: string | null
@@ -189,6 +195,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (kind === 'venue' && normKey(v.venue) === k) return { ...v, venue: target }
       if (kind === 'title' && normKey(v.title) === k) return { ...v, title: target }
       if (kind === 'category' && v.category === from) return { ...v, category: target }
+      if (kind === 'format' && v.format === from) return { ...v, format: target }
+      if (kind === 'tag' && v.tags?.includes(from)) return { ...v, tags: [...new Set(v.tags.map((t) => (t === from ? target : t)))] }
       if (kind === 'person' && v.people.some((p) => normKey(p) === k))
         return { ...v, people: [...new Set(v.people.map((p) => (normKey(p) === k ? target : p)))] }
       return null
@@ -212,11 +220,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const sync = useCloudSync(all, setAll, settings)
 
-  const visits = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted)), [all])
+  const visits = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && isSeen(v))), [all])
+  const plans = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && !isSeen(v))).reverse(), [all])
 
   const value = useMemo<Store>(
-    () => ({ visits, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, deleteAll, updateSettings, sync }),
-    [visits, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, deleteAll, updateSettings, sync],
+    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, deleteAll, updateSettings, sync }),
+    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, deleteAll, updateSettings, sync],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
@@ -224,6 +233,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 function useCloudSync(all: Visit[], setAll: React.Dispatch<React.SetStateAction<Visit[]>>, settings: Settings): Store['sync'] {
   const cfg = cloudConfig(settings)
   const configured = !!cfg
+  const paused = !!settings.syncPaused
   const [error, setError] = useState<string | null>(null)
   const [client, setClient] = useState<SupabaseClient | null>(null)
   useEffect(() => {
@@ -255,7 +265,7 @@ function useCloudSync(all: Visit[], setAll: React.Dispatch<React.SetStateAction<
   }, [client])
 
   const syncNow = useCallback(async () => {
-    if (!client || !session || running.current) return
+    if (!client || !session || running.current || paused) return
     if (!navigator.onLine) return setStatus('offline')
     running.current = true
     setStatus('syncing')
@@ -278,15 +288,15 @@ function useCloudSync(all: Visit[], setAll: React.Dispatch<React.SetStateAction<
     } finally {
       running.current = false
     }
-  }, [client, session, setAll])
+  }, [client, session, setAll, paused])
 
   // Status when not syncing
   useEffect(() => {
-    if (!cfg) setStatus('off')
+    if (!cfg || paused) setStatus('off')
     else if (!client) return
     else if (!session) setStatus('signed-out')
     else setStatus((s) => (s === 'off' || s === 'signed-out' ? 'idle' : s))
-  }, [client, session, configured])
+  }, [client, session, configured, paused])
 
   // Initial sync + on reconnect/focus
   useEffect(() => {
@@ -328,8 +338,8 @@ function useCloudSync(all: Visit[], setAll: React.Dispatch<React.SetStateAction<
   }, [client])
 
   return useMemo(
-    () => ({ status, configured, email: session?.user.email ?? null, lastSync, error, signIn, signOut, syncNow }),
-    [status, configured, session, lastSync, error, signIn, signOut, syncNow],
+    () => ({ status, configured, paused, email: session?.user.email ?? null, lastSync, error, signIn, signOut, syncNow }),
+    [status, configured, paused, session, lastSync, error, signIn, signOut, syncNow],
   )
 }
 
@@ -341,7 +351,7 @@ export function useStore(): Store {
 
 /** Distinct values for autocomplete, most-used first. */
 export function useSuggestions() {
-  const { visits, settings } = useStore()
+  const { visits, plans, settings } = useStore()
   return useMemo(() => {
     const count = (vals: string[]) => {
       const m = new Map<string, { name: string; n: number }>()
@@ -356,18 +366,13 @@ export function useSuggestions() {
       return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).map((e) => e.name)
     }
     const categories = [...new Set([...settings.categories, ...visits.map((v) => v.category)])]
-    // Last category used for each show title, to pre-fill.
-    const titleCategory = new Map<string, string>()
-    for (const v of [...visits].reverse()) titleCategory.set(normKey(v.title), v.category)
-    const titleVenue = new Map<string, string>()
-    for (const v of [...visits].reverse()) titleVenue.set(normKey(v.title), v.venue)
     return {
-      titles: count(visits.map((v) => v.title)),
-      venues: count(visits.map((v) => v.venue)),
+      titles: count([...visits, ...plans].map((v) => v.title)),
+      venues: count([...visits, ...plans].map((v) => v.venue)),
       people: count(visits.flatMap((v) => v.people)),
+      tags: count(visits.flatMap((v) => v.tags ?? [])),
       categories,
-      titleCategory,
-      titleVenue,
+      catalogue: buildCatalogue([...plans, ...visits]),
     }
-  }, [visits, settings.categories])
+  }, [visits, plans, settings.categories])
 }

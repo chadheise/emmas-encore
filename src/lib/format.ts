@@ -50,3 +50,20 @@ export function uid(): string {
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
   })
 }
+
+/**
+ * "Tonight" in theatre terms: after midnight but before 5am still counts as the evening before,
+ * so logging on the night bus home lands on the right date. offset -1 = last night.
+ */
+export function showDayISO(offset = 0, now = new Date()): string {
+  const d = new Date(now)
+  if (d.getHours() < 5) d.setDate(d.getDate() - 1)
+  d.setDate(d.getDate() + offset)
+  return toISO(d)
+}
+
+/** Whole days from today to an ISO date (negative = in the past). */
+export function daysUntil(iso: string, now = new Date()): number {
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((parseDate(iso).getTime() - t.getTime()) / 86400000)
+}

@@ -30,3 +30,22 @@ describe('refreshSeed', () => {
     expect(seed.filter((v) => v.venue).length).toBeGreaterThanOrEqual(150)
   })
 })
+
+describe('backfilled details', () => {
+  it('carries formats, sub-scores and ticket sources from the history file', async () => {
+    const seed = await loadSeed()
+    const kinky = seed.find((v) => v.title === 'Kinky Boots')!
+    expect(kinky).toMatchObject({ format: 'Musical', subScores: { music: 9 } })
+    expect(seed.find((v) => v.title === 'Hamilton')).toMatchObject({ ticketSource: 'Lottery' })
+    expect(seed.filter((v) => v.format).length).toBeGreaterThanOrEqual(150)
+  })
+
+  it('adds new details to edited shows without touching what she changed', async () => {
+    const seed = await loadSeed()
+    const i = seed.findIndex((v) => v.title === 'Kinky Boots')
+    const edited = { ...seed[i], format: undefined, subScores: undefined, notes: 'mine', updatedAt: '2026-05-01T00:00:00.000Z' }
+    const hers = { ...seed[i], id: seed[i].id, format: 'Concert', updatedAt: '2026-05-01T00:00:00.000Z' }
+    expect(refreshSeed([edited], seed)[0]).toMatchObject({ format: 'Musical', subScores: { music: 9 }, notes: 'mine' })
+    expect(refreshSeed([hers], seed)[0].format).toBe('Concert')
+  })
+})

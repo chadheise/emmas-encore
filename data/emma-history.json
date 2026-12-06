@@ -7,7 +7,15 @@
     "date": "Not recorded in her notes; always null for now.",
     "venue": "Where her notes name it, as written; otherwise looked up from London listings for that year. Her notes have no dates, so where a show played more than one venue that year, her list order picks the likeliest and a check note says so. Null where it couldn't be pinned down (Sofar Sounds secret venues and a few gigs and comedy nights).",
     "original": "Her line exactly as written, so nothing is lost in transcription.",
-    "check": "Present only where something was missing or ambiguous."
+    "check": "Present only where something was missing or ambiguous.",
+    "format": "Second level under the category (Musical, Play, Stand-up, Gig…). Added as a best guess from each show; she can change it.",
+    "origin": "New writing, Revival, West End transfer, Broadway import or Fringe: best guesses from each production, editable.",
+    "tags": "Shakespeare, solo show, jukebox, improv, outdoor, tearjerker (from \"far too sad\" in her notes) and a few more.",
+    "runtime": "Approximate running time in minutes including the interval, only for productions with a well-known length.",
+    "cast": "Names she wrote in brackets after the title.",
+    "subScores": "Only where her note scores part of the show, e.g. \"9 for some songs\" is music 9, \"9 for atmosphere\" is staging 9.",
+    "ticketSource": "Only where the price makes it near-certain: £0 is Comp, £10 at the National is Friday Rush, £10 Hamilton is the lottery.",
+    "performer": "The comedian, artist or company for comedy, music and opera."
   },
   "years": [
     {
@@ -44,7 +52,11 @@
       "pricePaid": 17,
       "priceRetail": null,
       "notes": "",
-      "original": "Beautiful little fool (17) 5"
+      "original": "Beautiful little fool (17) 5",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ]
     },
     {
       "year": 2026,
@@ -58,7 +70,11 @@
       "pricePaid": 17,
       "priceRetail": null,
       "notes": "",
-      "original": "Ballad Lines (17) 8"
+      "original": "Ballad Lines (17) 8",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2026,
@@ -72,7 +88,9 @@
       "pricePaid": 21,
       "priceRetail": null,
       "notes": "",
-      "original": "The play that goes wrong (21) 6.5"
+      "original": "The play that goes wrong (21) 6.5",
+      "format": "Play",
+      "runtime": 120
     },
     {
       "year": 2026,
@@ -87,7 +105,11 @@
       "priceRetail": null,
       "notes": "",
       "original": "Azure (8) 6.5",
-      "check": "Venue: The 2026 play is Chadwick Boseman’s \"Deep Azure\" at the Globe’s Sam Wanamaker Playhouse."
+      "check": "Venue: The 2026 play is Chadwick Boseman’s \"Deep Azure\" at the Globe’s Sam Wanamaker Playhouse.",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2026,
@@ -101,7 +123,16 @@
       "pricePaid": 16.5,
       "priceRetail": null,
       "notes": "second act far too sad",
-      "original": "The unlikely pilgramige of Harold Fry (16.5) 7 second act far too sad"
+      "original": "The unlikely pilgramige of Harold Fry (16.5) 7 second act far too sad",
+      "format": "Musical",
+      "origin": [
+        "New writing",
+        "West End transfer"
+      ],
+      "runtime": 150,
+      "tags": [
+        "tearjerker"
+      ]
     },
     {
       "year": 2026,
@@ -115,7 +146,12 @@
       "pricePaid": 30,
       "priceRetail": null,
       "notes": "",
-      "original": "Showstopper (30) 8.5"
+      "original": "Showstopper (30) 8.5",
+      "format": "Musical",
+      "runtime": 140,
+      "tags": [
+        "improv"
+      ]
     },
     {
       "year": 2026,
@@ -129,7 +165,12 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "",
-      "original": "Arcadia (20) 6.5"
+      "original": "Arcadia (20) 6.5",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 175
     },
     {
       "year": 2026,
@@ -143,7 +184,12 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "",
-      "original": "Teeth n smiles (20) 4"
+      "original": "Teeth n smiles (20) 4",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160
     },
     {
       "year": 2026,
@@ -157,7 +203,11 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Mirrored Monet (15) 6"
+      "original": "Mirrored Monet (15) 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2026,
@@ -171,7 +221,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "Les Liasons Dangereuses (10) 8"
+      "original": "Les Liasons Dangereuses (10) 8",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "ticketSource": "Rush"
     },
     {
       "year": 2026,
@@ -185,7 +241,12 @@
       "pricePaid": 19,
       "priceRetail": null,
       "notes": "",
-      "original": "One flew over the cuckoos nest (19) 8"
+      "original": "One flew over the cuckoos nest (19) 8",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160
     },
     {
       "year": 2026,
@@ -199,7 +260,12 @@
       "pricePaid": 13.5,
       "priceRetail": null,
       "notes": "",
-      "original": "Jajas African hair braiding (13.5) 9"
+      "original": "Jajas African hair braiding (13.5) 9",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 100
     },
     {
       "year": 2026,
@@ -213,7 +279,12 @@
       "pricePaid": 17.5,
       "priceRetail": null,
       "notes": "",
-      "original": "Titanique (17.50) 9"
+      "original": "Titanique (17.50) 9",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 95
     },
     {
       "year": 2026,
@@ -227,7 +298,11 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "I was a teenage she devil (10) 6.5"
+      "original": "I was a teenage she devil (10) 6.5",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2026,
@@ -241,7 +316,12 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "Paddington (25) 10+"
+      "original": "Paddington (25) 10+",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165
     },
     {
       "year": 2026,
@@ -255,7 +335,14 @@
       "pricePaid": 6,
       "priceRetail": null,
       "notes": "",
-      "original": "Sherlock Holmes regents park open air (6) 8"
+      "original": "Sherlock Holmes regents park open air (6) 8",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "tags": [
+        "outdoor"
+      ]
     },
     {
       "year": 2026,
@@ -269,7 +356,12 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "Into the woods (25) 4"
+      "original": "Into the woods (25) 4",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 170
     },
     {
       "year": 2026,
@@ -283,7 +375,15 @@
       "pricePaid": 12,
       "priceRetail": null,
       "notes": "9 for some songs",
-      "original": "Kinky Boots (12) 6.5/ 9 for some songs"
+      "original": "Kinky Boots (12) 6.5/ 9 for some songs",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "subScores": {
+        "music": 9
+      }
     },
     {
       "year": 2026,
@@ -297,7 +397,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "Misanthrope (10) 6"
+      "original": "Misanthrope (10) 6",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 120,
+      "ticketSource": "Rush"
     },
     {
       "year": 2026,
@@ -311,7 +417,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "War horse (10) 9"
+      "original": "War horse (10) 9",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160,
+      "ticketSource": "Rush"
     },
     {
       "year": 2026,
@@ -325,7 +437,12 @@
       "pricePaid": 13,
       "priceRetail": null,
       "notes": "",
-      "original": "Glengarry Glenross (13) 6"
+      "original": "Glengarry Glenross (13) 6",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 100
     },
     {
       "year": 2026,
@@ -340,7 +457,11 @@
       "priceRetail": null,
       "notes": "",
       "original": "Hot Mess ( 7.5",
-      "check": "Price missing: the bracket was left empty."
+      "check": "Price missing: the bracket was left empty.",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2026,
@@ -354,7 +475,12 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "",
-      "original": "How the other half loves (20) 8"
+      "original": "How the other half loves (20) 8",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150
     },
     {
       "year": 2026,
@@ -368,7 +494,13 @@
       "pricePaid": 0,
       "priceRetail": null,
       "notes": "",
-      "original": "Kimberly Akimbo (0) 8"
+      "original": "Kimberly Akimbo (0) 8",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 135,
+      "ticketSource": "Comp"
     },
     {
       "year": 2026,
@@ -382,7 +514,12 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "Showstopper (25) 10"
+      "original": "Showstopper (25) 10",
+      "format": "Musical",
+      "runtime": 140,
+      "tags": [
+        "improv"
+      ]
     },
     {
       "year": 2026,
@@ -397,7 +534,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Danny Elfman concert (15) 6",
-      "check": "Venue confirmed: \"The Music of Tim Burton, Danny Elfman & Beyond\", 13 Oct."
+      "check": "Venue confirmed: \"The Music of Tim Burton, Danny Elfman & Beyond\", 13 Oct.",
+      "format": "Orchestral",
+      "performer": "Danny Elfman"
     },
     {
       "year": 2026,
@@ -411,7 +550,12 @@
       "pricePaid": 16,
       "priceRetail": null,
       "notes": "",
-      "original": "Martin Guerre (16) 8"
+      "original": "Martin Guerre (16) 8",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 165
     },
     {
       "year": 2026,
@@ -426,7 +570,10 @@
       "priceRetail": null,
       "notes": "",
       "original": "Moonwalkers (15) 9",
-      "check": "Venue confirmed: the Royal Philharmonic playing the score live, 20 Oct."
+      "check": "Venue confirmed: the Royal Philharmonic playing the score live, 20 Oct.",
+      "tags": [
+        "jukebox"
+      ]
     },
     {
       "year": 2026,
@@ -441,7 +588,8 @@
       "priceRetail": null,
       "notes": "",
       "original": "Inala (7) 7",
-      "check": "Filed as Dance (Inala is a dance piece); change if wrong."
+      "check": "Filed as Dance (Inala is a dance piece); change if wrong.",
+      "format": "Contemporary"
     },
     {
       "year": 2026,
@@ -455,7 +603,12 @@
       "pricePaid": 30,
       "priceRetail": null,
       "notes": "",
-      "original": "Hay fever (30) 8.5"
+      "original": "Hay fever (30) 8.5",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150
     },
     {
       "year": 2026,
@@ -469,7 +622,12 @@
       "pricePaid": 35,
       "priceRetail": null,
       "notes": "",
-      "original": "Paddington (35) 10"
+      "original": "Paddington (35) 10",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165
     },
     {
       "year": 2026,
@@ -484,7 +642,12 @@
       "priceRetail": null,
       "notes": "",
       "original": "Six (",
-      "check": "Entry incomplete: no price or rating."
+      "check": "Entry incomplete: no price or rating.",
+      "format": "Musical",
+      "origin": [
+        "Fringe"
+      ],
+      "runtime": 80
     },
     {
       "year": 2026,
@@ -499,7 +662,11 @@
       "priceRetail": null,
       "notes": "",
       "original": "Anja Magliano - 8 (10.5)",
-      "check": "Venue: \"Peach Fuzz\" played Soho Theatre (Feb–Mar) and the Bloomsbury Theatre (May and July); change it if it was the Bloomsbury. Title spelling corrected from \"Anja\" (her line is kept in original)."
+      "check": "Venue: \"Peach Fuzz\" played Soho Theatre (Feb–Mar) and the Bloomsbury Theatre (May and July); change it if it was the Bloomsbury. Title spelling corrected from \"Anja\" (her line is kept in original).",
+      "format": "Stand-up",
+      "runtime": 70,
+      "performer": "Ania Magliano",
+      "tour": "Peach Fuzz"
     },
     {
       "year": 2026,
@@ -513,7 +680,10 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Phil Wang - 9 (15)"
+      "original": "Phil Wang - 9 (15)",
+      "format": "Stand-up",
+      "runtime": 120,
+      "performer": "Phil Wang"
     },
     {
       "year": 2026,
@@ -527,7 +697,10 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Romesh Ranganathan - 8.5 (15)"
+      "original": "Romesh Ranganathan - 8.5 (15)",
+      "format": "Stand-up",
+      "runtime": 120,
+      "performer": "Romesh Ranganathan"
     },
     {
       "year": 2026,
@@ -542,7 +715,10 @@
       "priceRetail": null,
       "notes": "",
       "original": "Bill Bailey (15)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Stand-up",
+      "runtime": 140,
+      "performer": "Bill Bailey"
     },
     {
       "year": 2026,
@@ -557,7 +733,10 @@
       "priceRetail": null,
       "notes": "",
       "original": "Bill Bailey (15)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Stand-up",
+      "runtime": 140,
+      "performer": "Bill Bailey"
     },
     {
       "year": 2026,
@@ -572,7 +751,11 @@
       "priceRetail": null,
       "notes": "",
       "original": "Somerset house comedy (40)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Comedy night",
+      "tags": [
+        "outdoor"
+      ]
     },
     {
       "year": 2026,
@@ -587,7 +770,10 @@
       "priceRetail": null,
       "notes": "",
       "original": "Bill Bailey @ O2 (13)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Stand-up",
+      "runtime": 140,
+      "performer": "Bill Bailey"
     },
     {
       "year": 2026,
@@ -601,7 +787,11 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Sofar sounds Peckham - 8 (15)"
+      "original": "Sofar sounds Peckham - 8 (15)",
+      "format": "Secret gig",
+      "tags": [
+        "secret venue"
+      ]
     },
     {
       "year": 2026,
@@ -616,7 +806,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Machine Gun Kelly (10)",
-      "check": "No rating. Venue: The O2 (5 Mar) was his only 2026 London date found."
+      "check": "No rating. Venue: The O2 (5 Mar) was his only 2026 London date found.",
+      "format": "Gig",
+      "performer": "Machine Gun Kelly"
     },
     {
       "year": 2026,
@@ -631,7 +823,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Trans Mission @ Wembley (15)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Gig",
+      "performer": "Trans Mission"
     },
     {
       "year": 2026,
@@ -646,7 +840,11 @@
       "priceRetail": null,
       "notes": "icons",
       "original": "Sofar sounds Denmark Hill church - icons (15)",
-      "check": "No rating. \"icons\" kept as a note."
+      "check": "No rating. \"icons\" kept as a note.",
+      "format": "Secret gig",
+      "tags": [
+        "secret venue"
+      ]
     },
     {
       "year": 2026,
@@ -661,7 +859,8 @@
       "priceRetail": null,
       "notes": "",
       "original": "Jazz Peckham SD (15)",
-      "check": "No rating. Title kept exactly as written."
+      "check": "No rating. Title kept exactly as written.",
+      "format": "Jazz"
     },
     {
       "year": 2026,
@@ -676,7 +875,8 @@
       "priceRetail": null,
       "notes": "",
       "original": "Peckham community orchestra",
-      "check": "No price or rating."
+      "check": "No price or rating.",
+      "format": "Orchestral"
     },
     {
       "year": 2026,
@@ -691,7 +891,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Joshua Radin (20)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Gig",
+      "performer": "Joshua Radin"
     },
     {
       "year": 2026,
@@ -706,7 +908,11 @@
       "priceRetail": null,
       "notes": "Stone Jets 10/10",
       "original": "Sofar sounds Clapham (15) stone Jets 10/10",
-      "check": "No overall rating; the 10/10 was for Stone Jets, so it is kept as a note."
+      "check": "No overall rating; the 10/10 was for Stone Jets, so it is kept as a note.",
+      "format": "Secret gig",
+      "tags": [
+        "secret venue"
+      ]
     },
     {
       "year": 2026,
@@ -721,7 +927,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Maisie Peters (28)",
-      "check": "No rating. Venue: KOKO (25 Mar) was her main 2026 London show; she also played Union Chapel (17 May)."
+      "check": "No rating. Venue: KOKO (25 Mar) was her main 2026 London show; she also played Union Chapel (17 May).",
+      "format": "Gig",
+      "performer": "Maisie Peters"
     },
     {
       "year": 2026,
@@ -736,7 +944,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Zach Bryan (15)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Gig",
+      "performer": "Zach Bryan"
     },
     {
       "year": 2026,
@@ -751,7 +961,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Harry Styles (13)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Gig",
+      "performer": "Harry Styles"
     },
     {
       "year": 2026,
@@ -766,7 +978,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Robyn (50)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Gig",
+      "performer": "Robyn"
     },
     {
       "year": 2026,
@@ -781,7 +995,12 @@
       "priceRetail": null,
       "notes": "",
       "original": "Mumford and Sons (15)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Festival",
+      "tags": [
+        "outdoor"
+      ],
+      "performer": "Mumford & Sons"
     },
     {
       "year": 2026,
@@ -796,7 +1015,12 @@
       "priceRetail": null,
       "notes": "",
       "original": "Lewis Capaldi (19)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Festival",
+      "tags": [
+        "outdoor"
+      ],
+      "performer": "Lewis Capaldi"
     },
     {
       "year": 2026,
@@ -811,7 +1035,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Tim Burton orchestra @ O2 (15)",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Orchestral",
+      "performer": "Danny Elfman"
     },
     {
       "year": 2026,
@@ -826,7 +1052,9 @@
       "priceRetail": null,
       "notes": "",
       "original": "Jamie T (15)",
-      "check": "No rating. Venue: Best guess: the one-off Scala show (20 Aug); he also played Circuit Kingston (15 Oct)."
+      "check": "No rating. Venue: Best guess: the one-off Scala show (20 Aug); he also played Circuit Kingston (15 Oct).",
+      "format": "Gig",
+      "performer": "Jamie T"
     },
     {
       "year": 2025,
@@ -840,7 +1068,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Why am I so single - 9 (15)"
+      "original": "Why am I so single - 9 (15)",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -855,7 +1088,15 @@
       "priceRetail": null,
       "notes": "",
       "original": "Here you come again - 8 (32)",
-      "check": "Venue: London run was at Riverside Studios (to 18 Jan); the tour then played New Wimbledon Theatre (Feb)."
+      "check": "Venue: London run was at Riverside Studios (to 18 Jan); the tour then played New Wimbledon Theatre (Feb).",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150,
+      "tags": [
+        "jukebox"
+      ]
     },
     {
       "year": 2025,
@@ -869,7 +1110,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "Ballet Shoes - 9 (10)"
+      "original": "Ballet Shoes - 9 (10)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165,
+      "ticketSource": "Rush"
     },
     {
       "year": 2025,
@@ -883,7 +1130,12 @@
       "pricePaid": 24,
       "priceRetail": null,
       "notes": "",
-      "original": "Oliver! - 5 (24)"
+      "original": "Oliver! - 5 (24)",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 165
     },
     {
       "year": 2025,
@@ -898,7 +1150,11 @@
       "priceRetail": null,
       "notes": "",
       "original": "Bill Bailey - 8 (15)",
-      "check": "Venue: Best guess: his \"Thoughtifier\" run at the Theatre Royal Haymarket."
+      "check": "Venue: Best guess: his \"Thoughtifier\" run at the Theatre Royal Haymarket.",
+      "format": "Stand-up",
+      "runtime": 140,
+      "performer": "Bill Bailey",
+      "tour": "Thoughtifier"
     },
     {
       "year": 2025,
@@ -912,7 +1168,13 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "Rami Malek",
-      "original": "Oedipus (Rami Malek) - 4 (15)"
+      "original": "Oedipus (Rami Malek) - 4 (15)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 100,
+      "cast": "Rami Malek"
     },
     {
       "year": 2025,
@@ -926,7 +1188,12 @@
       "pricePaid": 22.5,
       "priceRetail": null,
       "notes": "great acting, bad ending",
-      "original": "Little Foxes - 7.5 (22.5) great acting, bad ending"
+      "original": "Little Foxes - 7.5 (22.5) great acting, bad ending",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -941,7 +1208,12 @@
       "priceRetail": 195,
       "notes": "",
       "original": "A streetcar named desire - 8 (20) (£195 seat)",
-      "check": "\"(£195 seat)\" read as the seat's full price."
+      "check": "\"(£195 seat)\" read as the seat's full price.",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 180
     },
     {
       "year": 2025,
@@ -955,7 +1227,11 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "East is South - 6 (10)"
+      "original": "East is South - 6 (10)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -969,7 +1245,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Boys from the black stuff - 6 (15)"
+      "original": "Boys from the black stuff - 6 (15)",
+      "format": "Play",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -983,7 +1264,15 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "Jonathan Bailey v charismatic",
-      "original": "Richard II - 6.5 Jonathan Bailey v charismatic (20)"
+      "original": "Richard II - 6.5 Jonathan Bailey v charismatic (20)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "tags": [
+        "Shakespeare"
+      ],
+      "cast": "Jonathan Bailey"
     },
     {
       "year": 2025,
@@ -997,7 +1286,14 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "unhinged but fun",
-      "original": "Much ado - 7 unhinged but fun (25)"
+      "original": "Much ado - 7 unhinged but fun (25)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "tags": [
+        "Shakespeare"
+      ]
     },
     {
       "year": 2025,
@@ -1011,7 +1307,15 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "different, quite intense",
-      "original": "Weather girl - 8 (20) different, quite intense"
+      "original": "Weather girl - 8 (20) different, quite intense",
+      "format": "Play",
+      "origin": [
+        "Fringe"
+      ],
+      "runtime": 70,
+      "tags": [
+        "solo show"
+      ]
     },
     {
       "year": 2025,
@@ -1025,7 +1329,12 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "bad writing, no chemistry",
-      "original": "Unicorn - 4 (20) bad writing, no chemistry"
+      "original": "Unicorn - 4 (20) bad writing, no chemistry",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 105
     },
     {
       "year": 2025,
@@ -1039,7 +1348,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "entertaining, good set",
-      "original": "Alterations - 8 (10) entertaining, good set"
+      "original": "Alterations - 8 (10) entertaining, good set",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "ticketSource": "Rush"
     },
     {
       "year": 2025,
@@ -1053,7 +1368,15 @@
       "pricePaid": 27,
       "priceRetail": null,
       "notes": "second act far too sad",
-      "original": "Benjamin Button - 8 (27) second act far too sad"
+      "original": "Benjamin Button - 8 (27) second act far too sad",
+      "format": "Musical",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 150,
+      "tags": [
+        "tearjerker"
+      ]
     },
     {
       "year": 2025,
@@ -1067,7 +1390,12 @@
       "pricePaid": 21,
       "priceRetail": null,
       "notes": "front row, great acting, intense",
-      "original": "Backstroke - 8 (21) front row, great acting, intense"
+      "original": "Backstroke - 8 (21) front row, great acting, intense",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "seat": "Front row"
     },
     {
       "year": 2025,
@@ -1081,7 +1409,11 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "intense/emotive",
-      "original": "Manhunt - 5 - (15) intense/emotive"
+      "original": "Manhunt - 5 - (15) intense/emotive",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -1095,7 +1427,11 @@
       "pricePaid": 11.25,
       "priceRetail": null,
       "notes": "",
-      "original": "Brightening Air - 6 -  (11.25)"
+      "original": "Brightening Air - 6 -  (11.25)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -1109,7 +1445,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "Exceptional",
-      "original": "Hamilton - 10 (10) Exceptional"
+      "original": "Hamilton - 10 (10) Exceptional",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 165,
+      "ticketSource": "Lottery"
     },
     {
       "year": 2025,
@@ -1123,7 +1465,12 @@
       "pricePaid": 12.5,
       "priceRetail": null,
       "notes": "",
-      "original": "Rhinoceros - 8.5 (12.5)"
+      "original": "Rhinoceros - 8.5 (12.5)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 120
     },
     {
       "year": 2025,
@@ -1137,7 +1484,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Kyoto - 8 (15)"
+      "original": "Kyoto - 8 (15)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165
     },
     {
       "year": 2025,
@@ -1151,7 +1503,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "Here we are - 6 (10)"
+      "original": "Here we are - 6 (10)",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150,
+      "ticketSource": "Rush"
     },
     {
       "year": 2025,
@@ -1165,7 +1523,15 @@
       "pricePaid": 13.5,
       "priceRetail": null,
       "notes": "",
-      "original": "Shucked 9 (13.5)"
+      "original": "Shucked 9 (13.5)",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150,
+      "tags": [
+        "outdoor"
+      ]
     },
     {
       "year": 2025,
@@ -1179,7 +1545,15 @@
       "pricePaid": 6,
       "priceRetail": null,
       "notes": "",
-      "original": "Shucked 8 (6)"
+      "original": "Shucked 8 (6)",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150,
+      "tags": [
+        "outdoor"
+      ]
     },
     {
       "year": 2025,
@@ -1193,7 +1567,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Choir of man 7 (15)"
+      "original": "Choir of man 7 (15)",
+      "format": "Musical",
+      "origin": [
+        "Fringe"
+      ],
+      "runtime": 90
     },
     {
       "year": 2025,
@@ -1207,7 +1586,12 @@
       "pricePaid": 24,
       "priceRetail": null,
       "notes": "",
-      "original": "Starlight express 8 (24)"
+      "original": "Starlight express 8 (24)",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 135
     },
     {
       "year": 2025,
@@ -1221,7 +1605,12 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "Elephant 8.5 (25)"
+      "original": "Elephant 8.5 (25)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 110
     },
     {
       "year": 2025,
@@ -1235,7 +1624,12 @@
       "pricePaid": 27,
       "priceRetail": null,
       "notes": "",
-      "original": "Giant 8 (27)"
+      "original": "Giant 8 (27)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -1249,7 +1643,13 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "The fifth step 10 (25)"
+      "original": "The fifth step 10 (25)",
+      "format": "Play",
+      "origin": [
+        "Fringe",
+        "West End transfer"
+      ],
+      "runtime": 100
     },
     {
       "year": 2025,
@@ -1263,7 +1663,12 @@
       "pricePaid": 21,
       "priceRetail": null,
       "notes": "",
-      "original": "Stereophonic 7.5 (21)"
+      "original": "Stereophonic 7.5 (21)",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 190
     },
     {
       "year": 2025,
@@ -1277,7 +1682,14 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "",
-      "original": "Midsummer nights dream Bridge 8 (20)"
+      "original": "Midsummer nights dream Bridge 8 (20)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "tags": [
+        "Shakespeare"
+      ]
     },
     {
       "year": 2025,
@@ -1291,7 +1703,12 @@
       "pricePaid": 14,
       "priceRetail": null,
       "notes": "",
-      "original": "Retrograde 7 (14)"
+      "original": "Retrograde 7 (14)",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 95
     },
     {
       "year": 2025,
@@ -1305,7 +1722,11 @@
       "pricePaid": 13.5,
       "priceRetail": null,
       "notes": "",
-      "original": "Ministry of lesbian affairs 8.5 (13.5)"
+      "original": "Ministry of lesbian affairs 8.5 (13.5)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -1319,7 +1740,12 @@
       "pricePaid": 23,
       "priceRetail": null,
       "notes": "",
-      "original": "Evita 8 (23)"
+      "original": "Evita 8 (23)",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 135
     },
     {
       "year": 2025,
@@ -1333,7 +1759,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Clueless 7 (15)"
+      "original": "Clueless 7 (15)",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -1347,7 +1778,15 @@
       "pricePaid": 23,
       "priceRetail": null,
       "notes": "",
-      "original": "Girl from north country 8 (23)"
+      "original": "Girl from north country 8 (23)",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "tags": [
+        "jukebox"
+      ]
     },
     {
       "year": 2025,
@@ -1361,7 +1800,12 @@
       "pricePaid": 12,
       "priceRetail": null,
       "notes": "",
-      "original": "Sing street 9 (12)"
+      "original": "Sing street 9 (12)",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -1375,7 +1819,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Till the stars come down 8.5 (15)"
+      "original": "Till the stars come down 8.5 (15)",
+      "format": "Play",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 150
     },
     {
       "year": 2025,
@@ -1389,7 +1838,15 @@
       "pricePaid": 7,
       "priceRetail": null,
       "notes": "",
-      "original": "Every brilliant thing (7) 9"
+      "original": "Every brilliant thing (7) 9",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 70,
+      "tags": [
+        "solo show"
+      ]
     },
     {
       "year": 2025,
@@ -1403,7 +1860,15 @@
       "pricePaid": 35,
       "priceRetail": null,
       "notes": "for set and production",
-      "original": "My neighbour Totoro (35) 8 for set and production"
+      "original": "My neighbour Totoro (35) 8 for set and production",
+      "format": "Play",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 160,
+      "subScores": {
+        "staging": 8
+      }
     },
     {
       "year": 2025,
@@ -1417,7 +1882,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Fawlty Towers (15) 7"
+      "original": "Fawlty Towers (15) 7",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 120
     },
     {
       "year": 2025,
@@ -1431,7 +1901,12 @@
       "pricePaid": 25,
       "priceRetail": null,
       "notes": "",
-      "original": "Born with teeth 8 (25)"
+      "original": "Born with teeth 8 (25)",
+      "format": "Play",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 100
     },
     {
       "year": 2025,
@@ -1445,7 +1920,15 @@
       "pricePaid": 15.75,
       "priceRetail": null,
       "notes": "",
-      "original": "Brigadoon 7 (15.75)"
+      "original": "Brigadoon 7 (15.75)",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "tags": [
+        "outdoor"
+      ]
     },
     {
       "year": 2025,
@@ -1459,7 +1942,12 @@
       "pricePaid": 26,
       "priceRetail": null,
       "notes": "",
-      "original": "Good Night, Oscar 9 (26)"
+      "original": "Good Night, Oscar 9 (26)",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 100
     },
     {
       "year": 2025,
@@ -1473,7 +1961,15 @@
       "pricePaid": 28,
       "priceRetail": null,
       "notes": "9 for Go the Distance",
-      "original": "Hercules (28) 6, 9 for go the distance"
+      "original": "Hercules (28) 6, 9 for go the distance",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150,
+      "subScores": {
+        "music": 9
+      }
     },
     {
       "year": 2025,
@@ -1487,7 +1983,11 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "Reunion (10) 9"
+      "original": "Reunion (10) 9",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -1502,7 +2002,10 @@
       "priceRetail": null,
       "notes": "",
       "original": "Elis & John: that feels significant (10) 8",
-      "check": "Venue: The live podcast tour played the Eventim Apollo on 9 Oct 2025. Category changed to Comedy: it is the Elis James and John Robins live podcast show."
+      "check": "Venue: The live podcast tour played the Eventim Apollo on 9 Oct 2025. Category changed to Comedy: it is the Elis James and John Robins live podcast show.",
+      "format": "Live podcast",
+      "runtime": 120,
+      "performer": "Elis James & John Robins"
     },
     {
       "year": 2025,
@@ -1517,7 +2020,13 @@
       "priceRetail": null,
       "notes": "",
       "original": "Carmen 5.5 (11)",
-      "check": "Filed as Opera: it was the English National Opera production."
+      "check": "Filed as Opera: it was the English National Opera production.",
+      "format": "Opera",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 165,
+      "performer": "English National Opera"
     },
     {
       "year": 2025,
@@ -1531,7 +2040,12 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "",
-      "original": "Titanique (15) 8.5"
+      "original": "Titanique (15) 8.5",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 95
     },
     {
       "year": 2025,
@@ -1545,7 +2059,11 @@
       "pricePaid": 20,
       "priceRetail": null,
       "notes": "",
-      "original": "Hot Mess (20) 8"
+      "original": "Hot Mess (20) 8",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -1559,7 +2077,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "52nd show",
-      "original": "Ballet Shoes (10) 8 - 52nd show"
+      "original": "Ballet Shoes (10) 8 - 52nd show",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165,
+      "ticketSource": "Rush"
     },
     {
       "year": 2025,
@@ -1573,7 +2097,11 @@
       "pricePaid": 15,
       "priceRetail": null,
       "notes": "high potential with some editing",
-      "original": "Coven (15) 7 (high potential with some editing)"
+      "original": "Coven (15) 7 (high potential with some editing)",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2025,
@@ -1587,7 +2115,13 @@
       "pricePaid": 10,
       "priceRetail": null,
       "notes": "",
-      "original": "The playboy of the western world (10) 3"
+      "original": "The playboy of the western world (10) 3",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "ticketSource": "Rush"
     },
     {
       "year": 2024,
@@ -1601,7 +2135,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Backstairs Billy - 8"
+      "original": "Backstairs Billy - 8",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1615,7 +2154,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "This much I know - 6"
+      "original": "This much I know - 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2024,
@@ -1629,7 +2172,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Operation Mincemeat - 9"
+      "original": "Operation Mincemeat - 9",
+      "format": "Musical",
+      "origin": [
+        "Fringe"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1643,7 +2191,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "The Hills of California - 8"
+      "original": "The Hills of California - 8",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 180
     },
     {
       "year": 2024,
@@ -1657,7 +2210,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Double Feature - 4"
+      "original": "Double Feature - 4",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2024,
@@ -1671,7 +2228,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Standing at the sky's edge - 6"
+      "original": "Standing at the sky's edge - 6",
+      "format": "Musical",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 160
     },
     {
       "year": 2024,
@@ -1685,7 +2247,15 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Harry Clarke 9"
+      "original": "Harry Clarke 9",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 80,
+      "tags": [
+        "solo show"
+      ]
     },
     {
       "year": 2024,
@@ -1699,7 +2269,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Red Pitch - 8"
+      "original": "Red Pitch - 8",
+      "format": "Play",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 90
     },
     {
       "year": 2024,
@@ -1713,7 +2288,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Nye - 6"
+      "original": "Nye - 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165
     },
     {
       "year": 2024,
@@ -1727,7 +2307,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "Griff Rhys Jones",
-      "original": "Whodunnit unrehearsed - Gryff Rhys Jones - 6"
+      "original": "Whodunnit unrehearsed - Gryff Rhys Jones - 6",
+      "format": "Play",
+      "tags": [
+        "improv"
+      ],
+      "cast": "Griff Rhys Jones"
     },
     {
       "year": 2024,
@@ -1741,7 +2326,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Opening Night - 1"
+      "original": "Opening Night - 1",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165
     },
     {
       "year": 2024,
@@ -1755,7 +2345,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Nachtland - 8"
+      "original": "Nachtland - 8",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2024,
@@ -1769,7 +2363,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Two strangers carry a cake across New York - 10+"
+      "original": "Two strangers carry a cake across New York - 10+",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1783,7 +2382,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Minority Report - 8"
+      "original": "Minority Report - 8",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 105
     },
     {
       "year": 2024,
@@ -1797,7 +2401,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Passing strange - 8"
+      "original": "Passing strange - 8",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1811,7 +2420,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "The constituent - 6"
+      "original": "The constituent - 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2024,
@@ -1825,7 +2438,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Slave play - 5.5"
+      "original": "Slave play - 5.5",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 135
     },
     {
       "year": 2024,
@@ -1839,7 +2457,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Mnemonic - 6"
+      "original": "Mnemonic - 6",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ]
     },
     {
       "year": 2024,
@@ -1853,7 +2475,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Grud - 5.5"
+      "original": "Grud - 5.5",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2024,
@@ -1867,7 +2493,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Hello Dolly -10"
+      "original": "Hello Dolly -10",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160
     },
     {
       "year": 2024,
@@ -1881,7 +2512,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Two strangers - 10"
+      "original": "Two strangers - 10",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1895,7 +2531,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Fangirls - 8"
+      "original": "Fangirls - 8",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1909,7 +2550,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Two strangers - 10"
+      "original": "Two strangers - 10",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -1923,7 +2569,18 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "9 for atmosphere",
-      "original": "Hamlet Kenwood House - 6 (9 for atmosphere)"
+      "original": "Hamlet Kenwood House - 6 (9 for atmosphere)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "tags": [
+        "Shakespeare",
+        "outdoor"
+      ],
+      "subScores": {
+        "staging": 9
+      }
     },
     {
       "year": 2024,
@@ -1937,7 +2594,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Hello Dolly - 10"
+      "original": "Hello Dolly - 10",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160
     },
     {
       "year": 2024,
@@ -1951,7 +2613,15 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Coriolanus - 2"
+      "original": "Coriolanus - 2",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 165,
+      "tags": [
+        "Shakespeare"
+      ]
     },
     {
       "year": 2024,
@@ -1965,7 +2635,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "The real thing - 8"
+      "original": "The real thing - 8",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 165
     },
     {
       "year": 2024,
@@ -1979,7 +2654,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Pins and needles - 6"
+      "original": "Pins and needles - 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2024,
@@ -1993,7 +2672,19 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "Stephen Merchant; 8 for performance",
-      "original": "White Rabbit Red Rabbit (Stephen Merchant) - 6 (8 for performance)"
+      "original": "White Rabbit Red Rabbit (Stephen Merchant) - 6 (8 for performance)",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 70,
+      "tags": [
+        "solo show"
+      ],
+      "cast": "Stephen Merchant",
+      "subScores": {
+        "performances": 8
+      }
     },
     {
       "year": 2024,
@@ -2007,7 +2698,13 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "Mark Strong",
-      "original": "Oedipus (Mark Strong) - 8"
+      "original": "Oedipus (Mark Strong) - 8",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 120,
+      "cast": "Mark Strong"
     },
     {
       "year": 2024,
@@ -2021,7 +2718,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Hadestown - 8"
+      "original": "Hadestown - 8",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 150
     },
     {
       "year": 2024,
@@ -2035,7 +2737,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "The Importance of being Earnest - 8"
+      "original": "The Importance of being Earnest - 8",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 170
     },
     {
       "year": 2024,
@@ -2049,7 +2756,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Titanique - 9"
+      "original": "Titanique - 9",
+      "format": "Musical",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 95
     },
     {
       "year": 2024,
@@ -2063,7 +2775,13 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "John Simm",
-      "original": "A Christmas Carol (John Simm) - 8"
+      "original": "A Christmas Carol (John Simm) - 8",
+      "format": "Play",
+      "runtime": 125,
+      "tags": [
+        "Christmas"
+      ],
+      "cast": "John Simm"
     },
     {
       "year": 2023,
@@ -2077,7 +2795,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Dancing at Lughnasa - 6"
+      "original": "Dancing at Lughnasa - 6",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150
     },
     {
       "year": 2023,
@@ -2092,7 +2815,12 @@
       "priceRetail": null,
       "notes": "",
       "original": "A little life - 6",
-      "check": "Venue: Played the Harold Pinter Theatre, then moved to the Savoy Theatre in the summer."
+      "check": "Venue: Played the Harold Pinter Theatre, then moved to the Savoy Theatre in the summer.",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 220
     },
     {
       "year": 2023,
@@ -2106,7 +2834,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Dixon and Daughters - 6"
+      "original": "Dixon and Daughters - 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2023,
@@ -2121,7 +2853,12 @@
       "priceRetail": null,
       "notes": "",
       "original": "The motive and the cue - 9",
-      "check": "Venue: Played the National Theatre (Lyttelton), then transferred to the Noël Coward Theatre in December."
+      "check": "Venue: Played the National Theatre (Lyttelton), then transferred to the Noël Coward Theatre in December.",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 165
     },
     {
       "year": 2023,
@@ -2135,7 +2872,13 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Crazy for you - 8"
+      "original": "Crazy for you - 8",
+      "format": "Musical",
+      "origin": [
+        "Revival",
+        "West End transfer"
+      ],
+      "runtime": 165
     },
     {
       "year": 2023,
@@ -2149,7 +2892,13 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Accidental death of an anarchist - 9"
+      "original": "Accidental death of an anarchist - 9",
+      "format": "Play",
+      "origin": [
+        "Revival",
+        "West End transfer"
+      ],
+      "runtime": 120
     },
     {
       "year": 2023,
@@ -2163,7 +2912,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Groundhog day -10+"
+      "original": "Groundhog day -10+",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160
     },
     {
       "year": 2023,
@@ -2177,7 +2931,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Groundhog day 10+"
+      "original": "Groundhog day 10+",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 160
     },
     {
       "year": 2023,
@@ -2191,7 +2950,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Patriots - 8"
+      "original": "Patriots - 8",
+      "format": "Play",
+      "origin": [
+        "West End transfer"
+      ],
+      "runtime": 165
     },
     {
       "year": 2023,
@@ -2205,7 +2969,12 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Little Big Things - 9"
+      "original": "Little Big Things - 9",
+      "format": "Musical",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 150
     },
     {
       "year": 2023,
@@ -2219,7 +2988,15 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "The old man and the pool - 9"
+      "original": "The old man and the pool - 9",
+      "format": "Play",
+      "origin": [
+        "Broadway import"
+      ],
+      "runtime": 75,
+      "tags": [
+        "solo show"
+      ]
     },
     {
       "year": 2023,
@@ -2233,7 +3010,15 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Guys & Dolls - 6"
+      "original": "Guys & Dolls - 6",
+      "format": "Musical",
+      "origin": [
+        "Revival"
+      ],
+      "runtime": 150,
+      "tags": [
+        "immersive"
+      ]
     },
     {
       "year": 2023,
@@ -2247,7 +3032,15 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Vanya - 8"
+      "original": "Vanya - 8",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ],
+      "runtime": 115,
+      "tags": [
+        "solo show"
+      ]
     },
     {
       "year": 2023,
@@ -2261,7 +3054,11 @@
       "pricePaid": null,
       "priceRetail": null,
       "notes": "",
-      "original": "Octopolis - 6"
+      "original": "Octopolis - 6",
+      "format": "Play",
+      "origin": [
+        "New writing"
+      ]
     },
     {
       "year": 2023,
@@ -2276,7 +3073,14 @@
       "priceRetail": null,
       "notes": "",
       "original": "As you like it - The globe",
-      "check": "No rating."
+      "check": "No rating.",
+      "format": "Play",
+      "origin": [
+        "Revival"
+      ],
+      "tags": [
+        "Shakespeare"
+      ]
     }
   ]
 }

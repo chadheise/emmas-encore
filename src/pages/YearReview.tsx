@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Link2, ImageDown, Share2, Eye, Plus } from 'lucide-react'
+import { ArrowLeft, Link2, ImageDown, Share2, Eye, Plus, Sparkles } from 'lucide-react'
+import { yearsOverview } from '../lib/insights'
+import { formatAverage, ratingLabel } from '../lib/rating'
+import { money, plural } from '../lib/format'
+import { PageHeader } from '../components/ui'
 import { useStore } from '../lib/store'
 import { years as yearsOf } from '../lib/stats'
 import { buildRecap, decodeRecap, encodeRecap, type Recap } from '../lib/recap'
@@ -8,6 +12,7 @@ import { RecapView, ShareCard, possessive } from '../components/RecapView'
 import { Card, EmptyState } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { LogoMark, Wordmark } from '../components/Logo'
+import { shareElementAsImage } from '../lib/shareImage'
 
 const PREFS_KEY = 'satd:recapPrefs'
 
@@ -15,7 +20,7 @@ const PREFS_KEY = 'satd:recapPrefs'
 export function YearReview() {
   const { year: yearParam } = useParams()
   const navigate = useNavigate()
-  const { visits, settings, updateSettings } = useStore()
+  const { visits, settings } = useStore()
   const toast = useToast()
   const years = useMemo(() => yearsOf(visits), [visits])
   const year = Number(yearParam) || years[0] || new Date().getFullYear()
@@ -30,7 +35,10 @@ export function YearReview() {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
   }, [prefs])
 
-  const recap = useMemo(() => buildRecap(visits, year, { name: settings.displayName ?? '', ...prefs }), [visits, year, settings.displayName, prefs])
+  const recap = useMemo(
+    () => buildRecap(visits, year, { name: settings.displayName || 'Emma', goal: settings.goals?.[year], ...prefs }),
+    [visits, year, settings.displayName, settings.goals, prefs],
+  )
   const cardRef = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState<'link' | 'image' | null>(null)
 
@@ -66,38 +74,17 @@ export function YearReview() {
   const saveImage = async () => {
     if (!cardRef.current) return
     setBusy('image')
-    try {
-      const { toBlob } = await import('html-to-image')
-      const blob = await toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true })
-      if (!blob) throw new Error('no image')
-      const file = new File([blob], `emmas-encore-${recap.year}.png`, { type: 'image/png' })
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: `${possessive(recap.name)} ${recap.year} in the stalls` })
-          return
-        } catch (e) {
-          if ((e as Error).name === 'AbortError') return
-        }
-      }
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = file.name
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch {
-      toast({ message: 'Couldn’t make the image, sorry' })
-    } finally {
-      setBusy(null)
-    }
+    const ok = await shareElementAsImage(cardRef.current, `emmas-encore-${recap.year}.png`, `${possessive(recap.name)} ${recap.year} in the stalls`)
+    if (!ok) toast({ message: 'Couldn’t make the image, sorry' })
+    setBusy(null)
   }
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-pink-600 dark:text-pink-300">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
+        <Link to="/review" className="inline-flex items-center gap-1.5 text-sm font-semibold text-pink-600 dark:text-pink-300">
+          <ArrowLeft className="h-4 w-4" /> All years
+        </Link>
         {years.length > 1 && (
           <select aria-label="Year" className="input w-auto! py-2!" value={year} onChange={(e) => navigate(`/review/${e.target.value}`, { replace: true })}>
             {years.map((y) => (
@@ -116,12 +103,6 @@ export function YearReview() {
         <p className="mt-1 text-sm text-muted">
           The link carries just this summary (no notes, seats or full diary). Anyone with it can open the page above.
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Name on the page</span>
-            <input className="input" value={settings.displayName ?? ''} onChange={(e) => updateSettings({ displayName: e.target.value })} placeholder="Emma" />
-          </label>
-        </div>
         <div className="mt-3 space-y-2">
           <Toggle checked={prefs.includePeople} onChange={(v) => setPrefs((p) => ({ ...p, includePeople: v }))} label="Include show buddies’ names" />
           <Toggle checked={prefs.includeMoney} onChange={(v) => setPrefs((p) => ({ ...p, includeMoney: v }))} label="Include spending & savings" />
@@ -195,15 +176,63 @@ export function SharedRecap() {
         ) : recap ? (
           <>
             <RecapView recap={recap} />
-            <div className="mt-8 text-center">
-              <p className="text-muted">Keep your own theatre diary</p>
-              <Link to="/" className="btn-primary mt-3">Start your own Encore</Link>
-            </div>
           </>
         ) : (
           <p className="py-20 text-center text-muted">Raising the curtain…</p>
         )}
       </main>
+    </div>
+  )
+}
+
+/** Every year at a glance, each opening its own year in review. */
+export function YearsIndex() {
+  const { visits } = useStore()
+  const years = useMemo(() => yearsOverview(visits), [visits])
+  const thisYear = new Date().getFullYear()
+  if (!years.length)
+    return (
+      <EmptyState title="No years yet" action={<Link to="/add" className="btn-primary"><Plus className="h-5 w-5" /> Log a show</Link>}>
+        Each year gets its own review as soon as you’ve seen something.
+      </EmptyState>
+    )
+  const max = Math.max(...years.map((y) => y.count))
+  return (
+    <div className="curtain-in mx-auto max-w-3xl">
+      <PageHeader kicker="Year in review" title="Every year on stage" />
+      <ul className="space-y-3">
+        {years.map((y) => (
+          <li key={y.year}>
+            <Link to={`/review/${y.year}`} className="group block overflow-hidden rounded-3xl bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-5 text-white shadow-[0_14px_34px_-16px_rgba(184,35,90,0.9)] transition-transform active:scale-[0.99]">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-display text-5xl leading-none font-bold">{y.year}</p>
+                  <p className="mt-1 text-sm text-pink-100">{y.year === thisYear ? 'So far this year' : y.change != null ? `${y.change >= 0 ? '+' : ''}${plural(y.change, 'show')} on ${y.year - 1}` : 'Where it began'}</p>
+                </div>
+                <span className="foil flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"><Sparkles className="h-5 w-5" aria-hidden /></span>
+              </div>
+              <div className="mt-4 h-2 rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-gold-300" style={{ width: `${(y.count / max) * 100}%` }} />
+              </div>
+              <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
+                {[
+                  [String(y.count), 'shows'],
+                  [formatAverage(y.avg), 'avg'],
+                  [String(y.tenPlus), '10+'],
+                  [y.spent ? money(y.spent, true) : String(y.venues), y.spent ? 'spent' : 'venues'],
+                ].map(([v, l]) => (
+                  <div key={l} className="rounded-2xl bg-white/10 py-2">
+                    <dd className="font-display text-xl font-bold">{v}</dd>
+                    <dt className="text-[11px] text-pink-100">{l}</dt>
+                  </div>
+                ))}
+              </dl>
+              {y.top && <p className="mt-3 truncate text-sm text-pink-100">Top of the bill: <b className="text-white">{y.top.title}</b> ({ratingLabel(y.top)})</p>}
+              <p className="mt-2 text-sm font-semibold text-pink-50 group-hover:underline">Open the review →</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
