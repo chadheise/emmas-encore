@@ -215,7 +215,8 @@ Each milestone ends with a working, deployed build. Emma can start logging after
 Every milestone in §8 has been built. Where the build differs from the plan:
 
 - **Data model:** each visit stores its show title, venue and people directly, so there are no separate tables. Shows, venues and people are grouped by a normalised name (case, punctuation and a leading "The" are ignored). This keeps editing, importing and sync simple, and *Settings → Tidy up* can rename or merge them.
-- **Storage:** the app works on its own device by default (localStorage plus export and import). Supabase cloud sync is optional and turns on when a project URL and key are provided. It stores one JSON row per visit and merges devices by `updated_at`, with tombstones so deletions sync too.
+- **Storage (update):** Supabase has since been replaced by a Google Sheet with an Apps Script web app and a shared password; see the README's "Google Sheet sync".
+- **Storage (original):** the app works on its own device by default (localStorage plus export and import). Supabase cloud sync is optional and turns on when a project URL and key are provided. It stores one JSON row per visit and merges devices by `updated_at`, with tombstones so deletions sync too.
 - **Diary interactions:** tapping a ticket opens it for editing, and Delete there has an Undo toast. Swipe gestures were dropped as less discoverable.
 - **UI library:** custom accessible components built on Tailwind; Radix wasn't needed.
 - **Tests:** Vitest covers the stats, CSV, sync merge, rating picker, and a full add-a-show flow. Screens were also checked in a real browser at iPhone and desktop sizes in light and dark mode. There's no committed Playwright suite yet.
@@ -231,7 +232,7 @@ Every milestone in §8 has been built. Where the build differs from the plan:
 
 ## 14. Her history and optional dates → v1.2
 
-- `data/emma-history.json` holds her 2023–2026 lists: 158 shows with rating, ticket price, category and venue where the list gave one. Entries worth a second look carry a `check` note. It imports via Settings → Import past shows.
+- `data/emma-history.json` (since removed from the public repo; her history now lives in her Google Sheet) held her 2023–2026 lists: 158 shows with rating, ticket price, category and venue where the list gave one. Entries worth a second look carry a `check` note. It imports via Settings → Import past shows.
 - Only the show and a **year** are required. Exact date, venue and rating are optional (21 of her listed shows have no rating yet).
 - Undated shows keep their list order and sort to the end of their year. The Diary groups them under "2026 · no exact date".
 - Month charts, the calendar, streaks, busiest week and favourite night use dated shows only, and they hide when no shows have dates. Averages use rated shows only.

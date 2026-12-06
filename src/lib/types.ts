@@ -39,9 +39,10 @@ export interface Settings {
   theme: ThemePref
   /** Name shown on the shareable year in review. */
   displayName?: string
-  /** Emma's history has been loaded once on this device (so deleting it doesn't bring it back). */
-  seeded?: boolean | number
   categories: string[]
-  supabaseUrl?: string
-  supabaseAnonKey?: string
+  /** Google Sheet sync: the Apps Script web app URL (when not built in) and the sync password. */
+  sheetUrl?: string
+  sheetPassword?: string
+  /** Link to the Google Sheet itself, learned from the first sync. */
+  sheetLink?: string
 }

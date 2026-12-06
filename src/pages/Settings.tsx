@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  Palette, Cloud, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, RefreshCw, LogOut, Mail, Plus,
+  Palette, Cloud, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, RefreshCw, LogOut, Sheet, Plus,
 } from 'lucide-react'
 import { useStore, type RenameKind } from '../lib/store'
 import { Card, CardTitle, PageHeader, Segmented } from '../components/ui'
@@ -63,89 +63,74 @@ function Appearance() {
 }
 
 function SyncCard() {
-  const { sync, settings, updateSettings } = useStore()
-  const toast = useToast()
-  const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
+  const { sync } = useStore()
+  const [url, setUrl] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [setup, setSetup] = useState(false)
-  const [url, setUrl] = useState(settings.supabaseUrl ?? '')
-  const [key, setKey] = useState(settings.supabaseAnonKey ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const connected = sync.status !== 'off' && sync.status !== 'locked'
+  const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 
   return (
     <Card>
       <div id="sync" className="scroll-mt-24" />
-      <CardTitle icon={Cloud}>Cloud sync</CardTitle>
-      {!sync.configured ? (
-        <>
-          <p className="text-sm text-muted">
-            Your diary is saved on this device. Turn on cloud sync to back it up and use it on your phone and laptop. You’ll need a free Supabase project; the README explains the 5-minute setup.
-          </p>
-          {setup ? (
-            <div className="mt-3 space-y-2">
-              <input className="input" placeholder="Project URL (https://xxxx.supabase.co)" value={url} onChange={(e) => setUrl(e.target.value)} />
-              <input className="input" placeholder="Anon public key" value={key} onChange={(e) => setKey(e.target.value)} />
-              <button className="btn-primary" disabled={!url.trim() || !key.trim()} onClick={() => updateSettings({ supabaseUrl: url.trim(), supabaseAnonKey: key.trim() })}>
-                Connect
-              </button>
-            </div>
-          ) : (
-            <button className="btn-ghost mt-3" onClick={() => setSetup(true)}>
-              Set up cloud sync
-            </button>
-          )}
-        </>
-      ) : sync.email ? (
+      <CardTitle icon={Cloud}>Google Sheet sync</CardTitle>
+      {connected ? (
         <div className="space-y-3">
           <p className="text-sm">
-            Signed in as <span className="font-semibold">{sync.email}</span>.{' '}
+            Your diary is kept in a Google Sheet, so it’s backed up and the same on every device. You can edit shows here or in the sheet.{' '}
             <span className="text-muted">
-              {sync.status === 'syncing' ? 'Syncing…' : sync.status === 'offline' ? 'Offline: changes will sync when you’re back online.' : sync.lastSync ? `Last synced ${new Date(sync.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.` : ''}
+              {sync.status === 'syncing' ? 'Syncing…' : sync.status === 'offline' ? 'Offline: changes will sync when you’re back online.' : sync.lastSync ? `Last synced ${when(sync.lastSync)}.` : ''}
             </span>
           </p>
-          {sync.error && <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-800 dark:bg-pink-900/40 dark:text-pink-100">Sync problem: {sync.error}</p>}
+          {sync.error && sync.status === 'error' && <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-800 dark:bg-pink-900/40 dark:text-pink-100">Sync problem: {sync.error}</p>}
           <div className="flex flex-wrap gap-2">
             <button className="btn-ghost" onClick={() => sync.syncNow()}>
               <RefreshCw className={`h-4 w-4 ${sync.status === 'syncing' ? 'animate-spin' : ''}`} /> Sync now
             </button>
-            <button className="btn-ghost" onClick={() => sync.signOut()}>
-              <LogOut className="h-4 w-4" /> Sign out
+            {sync.sheetLink && (
+              <a className="btn-ghost" href={sync.sheetLink} target="_blank" rel="noreferrer">
+                <Sheet className="h-4 w-4" /> Open the Google Sheet
+              </a>
+            )}
+            <button className="btn-ghost" onClick={() => sync.disconnect()}>
+              <LogOut className="h-4 w-4" /> {sync.builtIn ? 'Lock this device' : 'Disconnect'}
             </button>
           </div>
+          <p className="text-xs text-muted">
+            {sync.builtIn ? 'Locking forgets the password here; your diary stays in the sheet.' : 'Disconnecting forgets the link and password here; your diary stays on this device and in the sheet.'}
+          </p>
         </div>
-      ) : sent ? (
-        <p className="rounded-2xl bg-pink-50 p-4 text-sm dark:bg-pink-900/30">
-          <Mail className="mr-1 inline h-4 w-4 text-pink-500" /> Check <span className="font-semibold">{email}</span> for a magic link. Open it on this device to sign in.
-        </p>
       ) : (
         <form
           className="space-y-2"
           onSubmit={async (e) => {
             e.preventDefault()
             setBusy(true)
+            setError(null)
             try {
-              await sync.signIn(email.trim())
-              setSent(true)
+              await sync.connect(password, url.trim() || undefined)
             } catch (err) {
-              toast({ message: err instanceof Error ? err.message : 'Couldn’t send the link' })
+              setError(err instanceof Error ? err.message : 'Couldn’t connect')
             } finally {
               setBusy(false)
             }
           }}
         >
-          <p className="text-sm text-muted">Sign in with a magic link: no password needed. Your existing diary will be merged into your account.</p>
-          <div className="flex gap-2">
-            <input type="email" required className="input" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            <button className="btn-primary shrink-0" disabled={busy}>
-              Send link
-            </button>
-          </div>
+          <p className="text-sm text-muted">
+            {sync.hasUrl
+              ? 'Enter the password to sync this device with the Google Sheet.'
+              : 'Your diary is saved on this device. Connect a Google Sheet to back it up, use it on your phone and laptop, and edit it as a spreadsheet. The README explains the 10-minute setup.'}
+          </p>
+          {!sync.hasUrl && (
+            <input className="input" placeholder="Sync link (https://script.google.com/…/exec)" value={url} onChange={(e) => setUrl(e.target.value)} />
+          )}
+          <input type="password" className="input" placeholder="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          {error && <p role="alert" className="rounded-xl bg-pink-50 p-3 text-sm text-pink-800 dark:bg-pink-900/40 dark:text-pink-100">{error}</p>}
+          <button className="btn-primary" disabled={busy || !password.trim() || (!sync.hasUrl && !url.trim())}>
+            {busy ? 'Connecting…' : 'Connect'}
+          </button>
         </form>
-      )}
-      {sync.configured && !import.meta.env.VITE_SUPABASE_URL && (
-        <button className="mt-3 text-xs text-muted underline" onClick={() => updateSettings({ supabaseUrl: '', supabaseAnonKey: '' })}>
-          Disconnect this Supabase project
-        </button>
       )}
     </Card>
   )
@@ -468,7 +453,7 @@ function DangerCard() {
   return (
     <Card className="ring-pink-200 dark:ring-pink-900">
       <CardTitle icon={Trash2}>Start over</CardTitle>
-      <p className="text-sm text-muted">Deletes every show from this device{' '}(and from the cloud, if syncing). Export a backup first!</p>
+      <p className="text-sm text-muted">Deletes every show from this device{' '}(and from the Google Sheet, if syncing). Export a backup first!</p>
       <div className="mt-3 flex gap-2">
         <input className="input" placeholder='Type "delete" to confirm' value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         <button

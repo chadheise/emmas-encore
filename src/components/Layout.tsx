@@ -1,7 +1,8 @@
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { BookOpenText, BarChart3, Settings as Cog, Plus, Cloud, CloudOff, RefreshCw, AlertCircle } from 'lucide-react'
+import { BookOpenText, BarChart3, Settings as Cog, Plus, Cloud, CloudOff, RefreshCw, AlertCircle, Lock } from 'lucide-react'
 import { LogoMark, Wordmark } from './Logo'
 import { useStore } from '../lib/store'
+import { LockScreen } from './LockScreen'
 
 const NAV = [
   { to: '/', label: 'Diary', icon: BookOpenText, end: true },
@@ -13,7 +14,7 @@ function SyncBadge() {
   const { sync } = useStore()
   if (sync.status === 'off') return null
   const map = {
-    'signed-out': { icon: CloudOff, text: 'Not syncing', cls: 'text-muted' },
+    locked: { icon: Lock, text: 'Needs password', cls: 'text-pink-700 dark:text-pink-300' },
     idle: { icon: Cloud, text: 'Synced', cls: 'text-emerald-600 dark:text-emerald-400' },
     syncing: { icon: RefreshCw, text: 'Syncing…', cls: 'text-pink-600 dark:text-pink-300 [&_svg]:animate-spin' },
     error: { icon: AlertCircle, text: 'Sync issue', cls: 'text-pink-700 dark:text-pink-300' },
@@ -31,6 +32,8 @@ function SyncBadge() {
 
 export function Layout() {
   const { pathname } = useLocation()
+  const { sync } = useStore()
+  if (sync.builtIn && sync.status === 'locked') return <LockScreen />
   const onForm = pathname.startsWith('/add') || pathname.startsWith('/visit/')
   return (
     <div className="min-h-dvh md:flex">

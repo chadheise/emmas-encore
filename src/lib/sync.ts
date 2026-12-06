@@ -1,30 +1,30 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Visit } from './types'
 
-export interface CloudConfig {
+/** Sync with a Google Sheet through its Apps Script web app (apps-script/Code.gs). */
+export interface SheetConfig {
   url: string
-  anonKey: string
+  password: string
 }
 
-export function cloudConfig(settings: { supabaseUrl?: string; supabaseAnonKey?: string }): CloudConfig | null {
-  const url = settings.supabaseUrl?.trim() || import.meta.env.VITE_SUPABASE_URL
-  const anonKey = settings.supabaseAnonKey?.trim() || import.meta.env.VITE_SUPABASE_ANON_KEY
-  return url && anonKey ? { url, anonKey } : null
+/** The sync link: baked in at build time (VITE_SHEET_URL), or pasted into Settings on this device. */
+export function sheetUrl(settings: { sheetUrl?: string }): string {
+  return settings.sheetUrl?.trim() || import.meta.env.VITE_SHEET_URL?.trim() || ''
 }
 
-const clients = new Map<string, SupabaseClient>()
-/** Supabase is loaded lazily so the app stays light when sync isn't used. */
-export async function getClient(cfg: CloudConfig): Promise<SupabaseClient> {
-  const k = cfg.url + '|' + cfg.anonKey
-  let c = clients.get(k)
-  if (!c) {
-    const { createClient } = await import('@supabase/supabase-js')
-    c = createClient(cfg.url, cfg.anonKey, {
-      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'satd:auth' },
-    })
-    clients.set(k, c)
+export function sheetConfig(settings: { sheetUrl?: string; sheetPassword?: string }): SheetConfig | null {
+  const url = sheetUrl(settings)
+  const password = settings.sheetPassword ?? ''
+  return url && password ? { url, password } : null
+}
+
+export type SyncErrorCode = 'bad-password' | 'no-password' | 'network' | 'bad-response' | 'error'
+
+export class SyncError extends Error {
+  code: SyncErrorCode
+  constructor(code: SyncErrorCode, message: string) {
+    super(message)
+    this.code = code
   }
-  return c
 }
 
 /** Last-write-wins merge by updatedAt. Tombstones (deleted) are kept so deletes propagate. */
@@ -37,35 +37,40 @@ export function mergeVisits(a: Visit[], b: Visit[]): Visit[] {
   return [...m.values()]
 }
 
-interface Row {
-  id: string
-  data: Visit
-  updated_at: string
-  deleted: boolean
+export interface SyncResult {
+  visits: Visit[]
+  /** Link to the Google Sheet itself, for an "Open in Google Sheets" button. */
+  sheetUrl?: string
 }
 
-/** Pull everything, merge, push whatever the server is missing or has older. Returns the merged set. */
-export async function syncVisits(client: SupabaseClient, local: Visit[]): Promise<Visit[]> {
-  const remote: Row[] = []
-  const PAGE = 1000
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await client.from('visits').select('id,data,updated_at,deleted').range(from, from + PAGE - 1)
-    if (error) throw error
-    remote.push(...(data as Row[]))
-    if (!data || data.length < PAGE) break
+/**
+ * Send every show to the sheet; it merges them with its own (including edits made in the sheet) and returns the result.
+ * The body is sent as text/plain so the browser makes a "simple" request, which Apps Script accepts without CORS preflight.
+ */
+export async function syncVisits(cfg: SheetConfig, local: Visit[], fetchImpl: typeof fetch = fetch): Promise<SyncResult> {
+  let res: Response
+  try {
+    res = await fetchImpl(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ password: cfg.password, visits: local }),
+      redirect: 'follow',
+    })
+  } catch {
+    throw new SyncError('network', 'Couldn’t reach the Google Sheet. Check your connection and try again.')
   }
+  let data: { ok?: boolean; code?: SyncErrorCode; error?: string; visits?: Visit[]; sheetUrl?: string }
+  try {
+    data = await res.json()
+  } catch {
+    throw new SyncError(
+      'bad-response',
+      'The sync link didn’t answer like Emma’s Encore expects. Check it’s the web app URL (ending in /exec) and that the deployment’s access is set to “Anyone”.',
+    )
+  }
+  if (!data.ok) throw new SyncError(data.code ?? 'error', data.error ?? 'The sheet couldn’t sync.')
+  if (!Array.isArray(data.visits)) throw new SyncError('bad-response', 'The sheet sent back something unexpected.')
   // Rows written by older versions may lack a year; derive it from the date.
-  const remoteVisits = remote.map((r) => ({ ...r.data, year: r.data.year ?? Number(r.data.date?.slice(0, 4)), id: r.id, deleted: r.deleted }))
-  const merged = mergeVisits(local, remoteVisits)
-  const remoteStamp = new Map(remoteVisits.map((v) => [v.id, v.updatedAt]))
-  const toPush = merged.filter((v) => {
-    const r = remoteStamp.get(v.id)
-    return !r || r < v.updatedAt
-  })
-  for (let i = 0; i < toPush.length; i += 500) {
-    const chunk = toPush.slice(i, i + 500).map((v) => ({ id: v.id, data: v, updated_at: v.updatedAt, deleted: !!v.deleted }))
-    const { error } = await client.from('visits').upsert(chunk)
-    if (error) throw error
-  }
-  return merged
+  const visits = data.visits.map((v) => ({ ...v, year: v.year ?? (Number(v.date?.slice(0, 4)) || new Date().getFullYear()) }))
+  return { visits, sheetUrl: data.sheetUrl }
 }
