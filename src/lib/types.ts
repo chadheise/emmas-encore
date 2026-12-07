@@ -83,4 +83,9 @@ export interface Settings {
   goals?: Record<string, number>
   /** Milestone ids she has already been told about. */
   seenMilestones?: string[]
+  /** Google Sheet sync: the Apps Script web app URL (when not built in) and the sync password. */
+  sheetUrl?: string
+  sheetPassword?: string
+  /** Link to the Google Sheet itself, learned from the first sync. */
+  sheetLink?: string
 }

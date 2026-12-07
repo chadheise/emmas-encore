@@ -217,7 +217,8 @@ Each milestone ends with a working, deployed build. Emma can start logging after
 Every milestone in §8 has been built. Where the build differs from the plan:
 
 - **Data model:** each visit stores its show title, venue and people directly, so there are no separate tables. Shows, venues and people are grouped by a normalised name (case, punctuation and a leading "The" are ignored). This keeps editing, importing and sync simple, and *Settings → Tidy up* can rename or merge them.
-- **Storage:** the app works on its own device by default (localStorage plus export and import). Supabase cloud sync is optional and turns on when a project URL and key are provided. It stores one JSON row per visit and merges devices by `updated_at`, with tombstones so deletions sync too.
+- **Storage (update):** Supabase has since been replaced by a Google Sheet with an Apps Script web app and a shared password; see the README's "Google Sheet sync".
+- **Storage (original):** the app works on its own device by default (localStorage plus export and import). Supabase cloud sync is optional and turns on when a project URL and key are provided. It stores one JSON row per visit and merges devices by `updated_at`, with tombstones so deletions sync too.
 - **Diary interactions:** tapping a ticket opens it for editing, and Delete there has an Undo toast. Swipe gestures were dropped as less discoverable.
 - **UI library:** custom accessible components built on Tailwind; Radix wasn't needed.
 - **Tests:** Vitest covers the stats, CSV, sync merge, rating picker, and a full add-a-show flow. Screens were also checked in a real browser at iPhone and desktop sizes in light and dark mode. There's no committed Playwright suite yet.

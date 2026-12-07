@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Settings, Visit, VisitInput } from './types'
 import { DEFAULT_CATEGORIES } from './categories'
 import { normKey, uid } from './format'
+import { mergeVisits, sheetConfig, sheetUrl, SyncError, syncVisits, type SheetConfig } from './sync'
 import { canonicalise, canonicaliseAll } from './canonical'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
@@ -12,15 +13,10 @@ import { buildCatalogue } from './catalogue'
 const VISITS_KEY = 'satd:visits'
 const SETTINGS_KEY = 'satd:settings'
 
-/** Last-write-wins merge by updatedAt, used to keep two open tabs in step. */
-export function mergeVisits(a: Visit[], b: Visit[]): Visit[] {
-  const m = new Map<string, Visit>()
-  for (const v of [...a, ...b]) {
-    const cur = m.get(v.id)
-    if (!cur || v.updatedAt > cur.updatedAt) m.set(v.id, v)
-  }
-  return [...m.values()]
-}
+const SYNC_KEY = 'satd:lastSync'
+
+/** off: no sheet set up. locked: the sheet is set up but this device has no (or a wrong) password. */
+export type SyncStatus = 'off' | 'locked' | 'idle' | 'syncing' | 'error' | 'offline'
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -47,7 +43,7 @@ function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
   }
   // v3: every show has a year; exact date, venue and rating are optional.
   if (from < 3) vs = vs.map((v) => (typeof v.year === 'number' ? v : { ...v, year: Number((v.date ?? '').slice(0, 4)) || new Date().getFullYear() }))
-  // v4: cloud sync removed; one spelling per show and venue.
+  // v4: Supabase sync removed; one spelling per show and venue.
   if (from < 4) {
     vs = canonicaliseAll(vs, stamp)
     const { supabaseUrl: _u, supabaseAnonKey: _k, syncEmail: _e, syncPaused: _p, ...rest } = st as Settings & Record<string, unknown>
@@ -87,6 +83,21 @@ interface Store {
   importVisits: (vs: VisitInput[]) => number
   rename: (kind: RenameKind, from: string, to: string) => number
   updateSettings: (patch: Partial<Settings>) => void
+  sync: {
+    status: SyncStatus
+    /** A sync link is known (built in or saved on this device). */
+    hasUrl: boolean
+    /** The sync link is built into the app, so the whole app stays locked until the password is entered. */
+    builtIn: boolean
+    lastSync: string | null
+    error: string | null
+    sheetLink: string | null
+    /** Check the password (and link) against the sheet, merge, and remember them on this device. Throws if they don't work. */
+    connect: (password: string, url?: string) => Promise<void>
+    /** Forget the password (and pasted link) on this device. The diary stays on the device. */
+    disconnect: () => void
+    syncNow: () => Promise<void>
+  }
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -213,14 +224,133 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), [])
 
+  const sync = useSheetSync(all, setAll, settings, updateSettings)
+
   const visits = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && isSeen(v))), [all])
   const plans = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && !isSeen(v))).reverse(), [all])
 
   const value = useMemo<Store>(
-    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings }),
-    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings],
+    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings, sync }),
+    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings, sync],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+function useSheetSync(
+  all: Visit[],
+  setAll: React.Dispatch<React.SetStateAction<Visit[]>>,
+  settings: Settings,
+  updateSettings: (patch: Partial<Settings>) => void,
+): Store['sync'] {
+  const cfg = sheetConfig(settings)
+  const url = sheetUrl(settings)
+  const [error, setError] = useState<string | null>(null)
+  const [rejected, setRejected] = useState(false)
+  const [busy, setBusy] = useState<'syncing' | 'offline' | 'error' | null>(null)
+  const [lastSync, setLastSync] = useState<string | null>(() => localStorage.getItem(SYNC_KEY))
+  const allRef = useRef(all)
+  allRef.current = all
+  const running = useRef(false)
+  const lastPushedRef = useRef<Visit[] | null>(null)
+  const linkRef = useRef(settings.sheetLink)
+  linkRef.current = settings.sheetLink
+
+  const run = useCallback(
+    async (c: SheetConfig) => {
+      const result = await syncVisits(c, allRef.current)
+      setAll((cur) => {
+        const next = mergeVisits(cur, result.visits)
+        lastPushedRef.current = next
+        return next
+      })
+      if (result.sheetUrl && result.sheetUrl !== linkRef.current) updateSettings({ sheetLink: result.sheetUrl })
+      const t = new Date().toISOString()
+      localStorage.setItem(SYNC_KEY, t)
+      setLastSync(t)
+      setError(null)
+      setRejected(false)
+    },
+    [setAll, updateSettings],
+  )
+
+  const syncNow = useCallback(async () => {
+    if (!cfg || rejected || running.current) return
+    if (!navigator.onLine) return setBusy('offline')
+    running.current = true
+    setBusy('syncing')
+    try {
+      await run(cfg)
+      setBusy(null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      if (e instanceof SyncError && e.code === 'bad-password') setRejected(true)
+      setBusy('error')
+    } finally {
+      running.current = false
+    }
+  }, [cfg?.url, cfg?.password, rejected, run]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const connect = useCallback(
+    async (password: string, newUrl?: string) => {
+      const c = { url: newUrl?.trim() || url, password: password.trim() }
+      if (!c.url) throw new Error('Paste the sync link first.')
+      running.current = true
+      setBusy('syncing')
+      try {
+        await run(c)
+        updateSettings({ sheetPassword: c.password, ...(newUrl?.trim() ? { sheetUrl: newUrl.trim() } : {}) })
+        setBusy(null)
+      } catch (e) {
+        setBusy(null)
+        throw e
+      } finally {
+        running.current = false
+      }
+    },
+    [url, run, updateSettings],
+  )
+
+  const disconnect = useCallback(() => {
+    updateSettings({ sheetPassword: '', sheetUrl: '', sheetLink: '' })
+    setRejected(false)
+    setError(null)
+    setBusy(null)
+  }, [updateSettings])
+
+  // Sync on start, when back online, when the app comes back into view, and every few minutes while it's open,
+  // so edits made in the sheet show up.
+  useEffect(() => {
+    if (!cfg || rejected) return
+    syncNow()
+    const onOnline = () => syncNow()
+    const onVisible = () => document.visibilityState === 'visible' && syncNow()
+    const offline = () => setBusy('offline')
+    const timer = setInterval(() => document.visibilityState === 'visible' && syncNow(), 5 * 60_000)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', offline)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', offline)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [syncNow]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Debounced push after local edits
+  useEffect(() => {
+    if (!cfg || rejected || all === lastPushedRef.current) return
+    const t = setTimeout(syncNow, 1500)
+    return () => clearTimeout(t)
+  }, [all, syncNow]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const status: SyncStatus = !url ? 'off' : !cfg || rejected ? 'locked' : busy ?? 'idle'
+  const builtIn = !!import.meta.env.VITE_SHEET_URL?.trim()
+
+  return useMemo(
+    () => ({ status, hasUrl: !!url, builtIn, lastSync, error, sheetLink: settings.sheetLink || null, connect, disconnect, syncNow }),
+    [status, url, builtIn, lastSync, error, settings.sheetLink, connect, disconnect, syncNow],
+  )
 }
 
 export function useStore(): Store {

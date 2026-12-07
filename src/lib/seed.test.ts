@@ -1,4 +1,4 @@
-import { loadSeed, refreshSeed } from './seed'
+import { loadSeed, refreshSeed, SEED_STAMP } from './seed'
 
 describe('loadSeed', () => {
   it('loads every show from Emma\'s history with a stable, unique id', async () => {
@@ -28,6 +28,23 @@ describe('refreshSeed', () => {
   it('has a venue for nearly every show', async () => {
     const seed = await loadSeed()
     expect(seed.filter((v) => v.venue).length).toBeGreaterThanOrEqual(150)
+  })
+})
+
+describe('refreshSeed stamps', () => {
+  it('stamps changed shows so the sheet sync takes them, and leaves unchanged ones alone', async () => {
+    const seed = await loadSeed()
+    const untouchedOld = { ...seed[0], venue: '' }
+    const edited = { ...seed[1], venue: '', updatedAt: '2026-05-01T00:00:00.000Z' }
+    const same = seed[2]
+    const [a, b, c] = refreshSeed([untouchedOld, edited, same], seed, 5, '2026-12-07T10:00:00.000Z')
+    expect(a.updatedAt).toBe('2026-01-01T00:00:00.005Z')
+    expect(a.updatedAt > SEED_STAMP).toBe(true)
+    expect(b.updatedAt).toBe('2026-12-07T10:00:00.000Z')
+    expect(c).toBe(same)
+    // A show refreshed by an earlier version still counts as untouched.
+    const again = refreshSeed([{ ...a, venue: '' }], seed, 6)[0]
+    expect(again).toMatchObject({ venue: seed[0].venue, updatedAt: '2026-01-01T00:00:00.006Z' })
   })
 })
 
