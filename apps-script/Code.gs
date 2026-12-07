@@ -26,8 +26,10 @@ var COLUMNS = [
   { key: 'date', header: 'Date', width: 105, format: 'd mmm yyyy' },
   { key: 'year', header: 'Year', width: 60, format: '0' },
   { key: 'title', header: 'Show', width: 240, format: '@' },
+  { key: 'status', header: 'Status', width: 95, format: '@' },
   { key: 'venue', header: 'Venue', width: 200, format: '@' },
   { key: 'category', header: 'Category', width: 100, format: '@' },
+  { key: 'format', header: 'Format', width: 100, format: '@' },
   { key: 'rating', header: 'Rating', width: 70, format: '@' },
   { key: 'favourite', header: 'Favourite', width: 80 },
   { key: 'people', header: 'With', width: 170, format: '@' },
@@ -35,6 +37,8 @@ var COLUMNS = [
   { key: 'priceRetail', header: 'Face value (£)', width: 105, format: '£#,##0.00' },
   { key: 'seat', header: 'Seat', width: 90, format: '@' },
   { key: 'time', header: 'Time', width: 90, format: '@' },
+  { key: 'ticketSource', header: 'Ticket', width: 100, format: '@' },
+  { key: 'tags', header: 'Tags', width: 150, format: '@' },
   { key: 'notes', header: 'Notes', width: 320, format: '@' },
   { key: 'updatedAt', header: 'Last changed', width: 140, format: 'd mmm yyyy h:mm' },
   { key: 'seq', header: 'Order', width: 60, format: '0', hidden: true },
@@ -42,9 +46,13 @@ var COLUMNS = [
 ]
 
 /** Fields that live in the sheet. Everything else about a show (createdAt…) is kept in "_sync". */
-var FIELDS = ['date', 'year', 'title', 'venue', 'category', 'rating', 'favourite', 'people', 'pricePaid', 'priceRetail', 'seat', 'time', 'notes', 'seq']
+var FIELDS = ['date', 'year', 'title', 'status', 'venue', 'category', 'format', 'rating', 'favourite', 'people', 'pricePaid', 'priceRetail', 'seat', 'time', 'ticketSource', 'tags', 'notes', 'seq']
 
 var CATEGORIES = ['Theatre', 'Comedy', 'Music', 'Dance', 'Opera', 'Other']
+var FORMATS = ['Musical', 'Play', 'Panto', 'Immersive', 'Cabaret', 'Improv', 'Stand-up', 'Comedy night', 'Sketch', 'Live podcast', 'Gig', 'Festival', 'Orchestral', 'Jazz', 'Ballet', 'Contemporary', 'Opera']
+var TICKET_SOURCES = ['Full price', 'Rush', 'Lottery', 'TodayTix', 'Day seat', 'Discount', 'Members', 'Comp', 'Resale']
+/** Status as stored in the app → as shown in the sheet. A blank status cell means Seen. */
+var STATUS_LABELS = { seen: 'Seen', booked: 'Coming up', wishlist: 'Wishlist' }
 var RATINGS = ['10+', '10', '9.5', '9', '8.5', '8', '7.5', '7', '6.5', '6', '5.5', '5', '4.5', '4', '3.5', '3', '2.5', '2', '1.5', '1']
 
 // ─── Web app ────────────────────────────────────────────────────────────────
@@ -255,8 +263,10 @@ function fieldsOf(v) {
     date: v.date || '',
     year: v.year || (v.date ? Number(String(v.date).slice(0, 4)) : ''),
     title: str(v.title),
+    status: v.status === 'booked' || v.status === 'wishlist' ? v.status : 'seen',
     venue: str(v.venue),
     category: str(v.category),
+    format: str(v.format),
     rating: v.tenPlus ? '10+' : v.rating === null || v.rating === undefined ? '' : String(v.rating),
     favourite: !!v.favourite,
     people: (v.people || []).map(str).filter(Boolean).join(', '),
@@ -264,6 +274,8 @@ function fieldsOf(v) {
     priceRetail: num(v.priceRetail),
     seat: str(v.seat),
     time: v.time || '',
+    ticketSource: str(v.ticketSource),
+    tags: (v.tags || []).map(str).filter(Boolean).join(', '),
     notes: str(v.notes),
     seq: typeof v.seq === 'number' ? v.seq : '',
   }
@@ -296,16 +308,26 @@ function applyFields(base, f, env) {
   v.priceRetail = f.priceRetail === '' ? null : f.priceRetail
   v.seat = f.seat
   v.notes = f.notes
+  if (f.status !== 'seen' || base.status) v.status = f.status
+  setOptional(v, 'format', f.format)
+  setOptional(v, 'ticketSource', f.ticketSource)
+  if (f.tags) v.tags = f.tags.split(', ')
+  else if (v.tags) v.tags = []
   if (f.seq === '') delete v.seq
   else v.seq = f.seq
   return v
+}
+
+/** Optional text fields the app may leave out: only set them when there's something to say (or to clear). */
+function setOptional(v, key, val) {
+  if (val || v[key]) v[key] = val
 }
 
 /** Fills `values` (a whole row) with the show, leaving columns the script doesn't own untouched. */
 function visitToCells(v, cols, values) {
   var f = fieldsOf(v)
   var set = function (key, val) { if (cols[key] >= 0) values[cols[key]] = val }
-  FIELDS.forEach(function (k) { set(k, f[k]) })
+  FIELDS.forEach(function (k) { set(k, k === 'status' ? STATUS_LABELS[f[k]] : f[k]) })
   set('id', v.id)
   set('updatedAt', v.updatedAt ? new Date(v.updatedAt) : '')
   return values
@@ -321,7 +343,12 @@ function cellToField(key, v, env) {
     }
     case 'rating': return parseRating(v)
     case 'favourite': return v === true || /^(y|yes|true|x|✓|✔|♥|❤|1)$/i.test(String(v).trim())
-    case 'people': return String(v).split(/[,;]/).map(str).filter(Boolean).join(', ')
+    case 'people':
+    case 'tags': return String(v).split(/[,;]/).map(str).filter(Boolean).join(', ')
+    case 'status': {
+      var st = String(v).trim().toLowerCase()
+      return /^(coming|booked|upcoming)/.test(st) ? 'booked' : /^wish/.test(st) ? 'wishlist' : 'seen'
+    }
     case 'pricePaid':
     case 'priceRetail': return parseMoney(v)
     case 'time': {
@@ -485,6 +512,9 @@ function styleShows_(sh, cols) {
   var dv = function (key, rule) { if (cols[key] >= 0) sh.getRange(2, cols[key] + 1, rows, 1).setDataValidation(rule) }
   dv('rating', SpreadsheetApp.newDataValidation().requireValueInList(RATINGS, true).setAllowInvalid(true).build())
   dv('category', SpreadsheetApp.newDataValidation().requireValueInList(CATEGORIES, true).setAllowInvalid(true).build())
+  dv('status', SpreadsheetApp.newDataValidation().requireValueInList(['Seen', 'Coming up', 'Wishlist'], true).setAllowInvalid(true).build())
+  dv('format', SpreadsheetApp.newDataValidation().requireValueInList(FORMATS, true).setAllowInvalid(true).build())
+  dv('ticketSource', SpreadsheetApp.newDataValidation().requireValueInList(TICKET_SOURCES, true).setAllowInvalid(true).build())
   dv('time', SpreadsheetApp.newDataValidation().requireValueInList(['matinee', 'evening'], true).setAllowInvalid(true).build())
   dv('date', SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true).build())
   dv('favourite', SpreadsheetApp.newDataValidation().requireCheckbox().build())

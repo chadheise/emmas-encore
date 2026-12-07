@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Ticket, Star, Sparkles, Wallet, PiggyBank, MapPin, CalendarDays, BarChart3, PieChart, Users, Trophy, Repeat, Flame, CalendarHeart, User, Crown, Gem, Receipt,
 } from 'lucide-react'
@@ -17,15 +17,43 @@ import { AvgLine, BarList, SimpleBars } from '../components/charts'
 import { Heatmap } from '../components/Heatmap'
 import { RatingBadge } from '../components/RatingBadge'
 import { CategoryDot } from '../components/CategoryPill'
+import { Fact, MoneyFact, RankList, RatingAvg } from './stats/shared'
+import { Patterns } from './stats/Patterns'
+import { Money } from './stats/Money'
+import { OverTime } from './stats/OverTime'
+import { Milestones } from './stats/Milestones'
+import { Segmented } from '../components/ui'
+
+type Tab = 'overview' | 'patterns' | 'money' | 'time' | 'milestones'
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'patterns', label: 'Patterns' },
+  { value: 'money', label: 'Money' },
+  { value: 'time', label: 'Over time' },
+  { value: 'milestones', label: 'Milestones' },
+]
+type Medium = 'all' | 'live' | 'recorded'
 
 const enc = encodeURIComponent
 
 export function Stats() {
-  const { visits } = useStore()
+  const { visits, plans } = useStore()
+  const [params, setParams] = useSearchParams()
+  const tab = (TABS.find((t) => t.value === params.get('tab'))?.value ?? 'overview') as Tab
   const allYears = useMemo(() => years(visits), [visits])
   const [filter, setFilter] = useState<StatsFilter>(() => ({ year: 'all', category: 'all' }))
+  const [medium, setMedium] = useState<Medium>('all')
+  const hasScreenings = visits.some((v) => v.recorded)
   const categories = useMemo(() => byCategory(visits).map((c) => c.name), [visits])
-  const vs = useMemo(() => filterVisits(visits, filter), [visits, filter])
+  const vs = useMemo(
+    () => filterVisits(visits, filter).filter((v) => medium === 'all' || (medium === 'recorded') === !!v.recorded),
+    [visits, filter, medium],
+  )
+  // "Over time" and milestones look across every year; they still respect the category and live/screening filters.
+  const allYearsVs = useMemo(
+    () => filterVisits(visits, { ...filter, year: 'all' }).filter((v) => medium === 'all' || (medium === 'recorded') === !!v.recorded),
+    [visits, filter, medium],
+  )
 
   const s = useMemo(() => summary(vs), [vs])
   const hasDates = s.datedCount > 0
@@ -75,6 +103,19 @@ export function Stats() {
             <option key={c}>{c}</option>
           ))}
         </select>
+        {hasScreenings && (
+          <select aria-label="Live or screenings" className="input w-auto! min-w-36" value={medium} onChange={(e) => setMedium(e.target.value as Medium)}>
+            <option value="all">Live & screenings</option>
+            <option value="live">Live only</option>
+            <option value="recorded">Screenings only</option>
+          </select>
+        )}
+      </div>
+
+      <div className="no-scrollbar -mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="min-w-[30rem]">
+          <Segmented<Tab> size="lg" label="Stats section" value={tab} onChange={(t) => setParams(t === 'overview' ? {} : { tab: t }, { replace: true })} options={TABS} />
+        </div>
       </div>
 
       {allYears.length > 0 && (
@@ -93,8 +134,16 @@ export function Stats() {
         </Link>
       )}
 
-      {vs.length === 0 ? (
+      {tab === 'time' ? (
+        <OverTime vs={allYearsVs} />
+      ) : tab === 'milestones' ? (
+        <Milestones vs={visits} />
+      ) : vs.length === 0 ? (
         <p className="py-16 text-center text-muted">Nothing logged for that combination.</p>
+      ) : tab === 'patterns' ? (
+        <Patterns vs={vs} category={filter.category} />
+      ) : tab === 'money' ? (
+        <Money vs={vs} plans={plans} label={yearLabel} />
       ) : (
         <div className="space-y-5">
           {/* 1. Headlines */}
@@ -280,7 +329,7 @@ export function Stats() {
             {fame.length === 0 ? (
               <p className="text-sm text-pink-100/80">No 10+ nights yet. Something special is out there.</p>
             ) : (
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {fame.map((v) => (
                   <li key={v.id}>
                     <Link to={`/visit/${v.id}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-gold-500/30 transition-colors hover:bg-white/10">
@@ -315,54 +364,6 @@ export function Stats() {
         </div>
       )}
     </div>
-  )
-}
-
-function Fact({ icon: Icon, label, children }: { icon: typeof Flame; label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-44 shrink-0 rounded-2xl bg-surface-2 p-3 ring-1 ring-line/70">
-      <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted uppercase">
-        <Icon className="h-3.5 w-3.5 text-pink-500" aria-hidden /> {label}
-      </p>
-      <p className="mt-1 font-semibold">{children}</p>
-    </div>
-  )
-}
-
-function MoneyFact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl bg-surface-2 p-3 ring-1 ring-line/70">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="font-display text-xl font-bold tabular-nums">{value}</dd>
-    </div>
-  )
-}
-
-function RatingAvg({ avg, big }: { avg: number | null; big?: boolean }) {
-  const gold = avg != null && avg > 10
-  return (
-    <span className={`font-display font-bold tabular-nums ${big ? 'text-xl' : 'text-sm'} ${gold ? 'text-gold-600 dark:text-gold-300' : 'text-pink-700 dark:text-pink-300'}`}>
-      {formatAverage(avg)}
-    </span>
-  )
-}
-
-function RankList({ items }: { items: { key: string; name: string; href: string; meta: string; right: ReactNode }[] }) {
-  return (
-    <ol className="space-y-1">
-      {items.map((x, i) => (
-        <li key={x.key}>
-          <Link to={x.href} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-pink-50 dark:hover:bg-plum-700">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display font-bold ${i === 0 ? 'foil' : 'bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-100'}`}>{i + 1}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold">{x.name}</span>
-              <span className="block truncate text-xs text-muted">{x.meta}</span>
-            </span>
-            {x.right}
-          </Link>
-        </li>
-      ))}
-    </ol>
   )
 }
 

@@ -1,11 +1,17 @@
-import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import { BookOpenText, BarChart3, Settings as Cog, Plus, Cloud, CloudOff, RefreshCw, AlertCircle, Lock } from 'lucide-react'
+import { useEffect, useMemo } from 'react'
+import { NavLink, Outlet, useLocation, Link, useNavigate } from 'react-router-dom'
+import confetti from 'canvas-confetti'
+import { BookOpenText, BarChart3, Settings as Cog, Plus, CalendarClock, Cloud, CloudOff, RefreshCw, AlertCircle, Lock } from 'lucide-react'
 import { LogoMark, Wordmark } from './Logo'
 import { useStore } from '../lib/store'
+import { useToast } from './Toast'
+import { milestones } from '../lib/milestones'
+import { dueToRate } from '../lib/plans'
 import { LockScreen } from './LockScreen'
 
 const NAV = [
   { to: '/', label: 'Diary', icon: BookOpenText, end: true },
+  { to: '/plans', label: 'Plans', icon: CalendarClock },
   { to: '/stats', label: 'Stats', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Cog },
 ]
@@ -30,13 +36,60 @@ function SyncBadge() {
   )
 }
 
-export function Layout() {
+/** Celebrates milestones as they're unlocked. The first run on a device just records what's already done. */
+function MilestoneWatcher() {
+  const { visits, settings, updateSettings } = useStore()
+  const toast = useToast()
+  const ids = useMemo(() => milestones(visits).filter((m) => m.at), [visits])
+  useEffect(() => {
+    const known = settings.seenMilestones
+    const now = ids.map((m) => m.id)
+    if (!known) {
+      if (visits.length) updateSettings({ seenMilestones: now })
+      return
+    }
+    const fresh = ids.filter((m) => !known.includes(m.id))
+    if (!fresh.length) return
+    updateSettings({ seenMilestones: [...new Set([...known, ...now])] })
+    const m = fresh[0]
+    toast({ message: `${m.emoji} Milestone unlocked: ${m.title}!${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`, action: { label: 'See all', onClick: () => (location.hash = '#/stats?tab=milestones') }, duration: 8000 })
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 70, spread: 70, origin: { y: 0.8 }, colors: ['#E8457A', '#D4A73C', '#F3D98F', '#ffffff'], disableForReducedMotion: true })
+  }, [ids]) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
+const TONIGHT_KEY = 'satd:tonightShown'
+
+/** "Tonight" mode: opening the app after curtain down goes straight to rating the show (once per show). */
+function TonightRedirect() {
+  const { plans } = useStore()
+  const navigate = useNavigate()
   const { pathname } = useLocation()
+  useEffect(() => {
+    if (pathname !== '/') return
+    const due = dueToRate(plans).at(-1)
+    if (!due) return
+    const shown = sessionStorage.getItem(TONIGHT_KEY)?.split(',') ?? []
+    if (shown.includes(due.id)) return
+    sessionStorage.setItem(TONIGHT_KEY, [...shown, due.id].join(','))
+    navigate(`/rate/${due.id}`)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
+export function Layout() {
   const { sync } = useStore()
   if (sync.builtIn && sync.status === 'locked') return <LockScreen />
-  const onForm = pathname.startsWith('/add') || pathname.startsWith('/visit/')
+  return <Unlocked />
+}
+
+function Unlocked() {
+  const { pathname } = useLocation()
+  const onForm = pathname.startsWith('/add') || pathname.startsWith('/visit/') || pathname.startsWith('/rate/')
   return (
     <div className="min-h-dvh md:flex">
+      <MilestoneWatcher />
+      <TonightRedirect />
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-2 border-r border-line/70 bg-surface/60 p-5 backdrop-blur md:flex">
         <Link to="/" className="mb-6 flex items-center gap-3">
@@ -85,8 +138,8 @@ export function Layout() {
       {/* Mobile bottom nav */}
       {!onForm && (
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/60 bg-surface/90 backdrop-blur-lg md:hidden" aria-label="Main">
-          <div className="relative mx-auto grid h-16 max-w-md grid-cols-4 items-center">
-            {[NAV[0], null, NAV[1], NAV[2]].map((item, i) =>
+          <div className="relative mx-auto grid h-16 max-w-md grid-cols-5 items-center">
+            {[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((item, i) =>
               item ? (
                 <NavLink
                   key={item.to}

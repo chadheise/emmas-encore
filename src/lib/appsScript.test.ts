@@ -144,6 +144,26 @@ describe('Google Sheet sync (apps-script/Code.gs)', () => {
     expect(sheet.get(0, 'id')).toBe('a')
   })
 
+  it('shows plans as Coming up / Wishlist, and keeps fields the sheet has no column for', () => {
+    const sheet = new FakeSheet()
+    const plan = visit({ id: 'p', title: 'Oliver!', status: 'wishlist', rating: null, closingDate: '2027-01-10' })
+    const seen = visit({ id: 's', title: 'Hadestown', format: 'Musical', tags: ['cried'], ticketSource: 'Rush', subScores: { music: 9 }, cast: 'Grace Hodgett Young' })
+    let app = sheet.sync([plan, seen])
+    const row = (id: string) => sheet.rows.findIndex((r) => r[cols.id] === id)
+    expect(sheet.get(row('p'), 'status')).toBe('Wishlist')
+    expect(sheet.get(row('s'), 'status')).toBe('Seen')
+    expect(sheet.get(row('s'), 'tags')).toBe('cried')
+    sheet.sync(app)
+    expect(sheet.lastPlan.rowWrites).toHaveLength(0)
+
+    sheet.cell(row('p'), 'status', 'Coming up', '2026-05-30T10:00:00.000Z')
+    sheet.cell(row('s'), 'tags', 'cried, Tony winner', '2026-05-30T10:00:00.000Z')
+    app = sheet.sync(app)
+    expect(app.find((v) => v.id === 'p')).toMatchObject({ status: 'booked', closingDate: '2027-01-10' })
+    expect(app.find((v) => v.id === 's')).toMatchObject({ tags: ['cried', 'Tony winner'], subScores: { music: 9 }, cast: 'Grace Hodgett Young', format: 'Musical', ticketSource: 'Rush' })
+    expect(app.find((v) => v.id === 's')!.status).toBeUndefined()
+  })
+
   it('reads ratings and dates the way people type them', () => {
     const e = env()
     expect(['10+', '11', '7½', '7,5', '8/10', '8.3', '0', 'meh', ''].map(gs.parseRating)).toEqual(['10+', '10+', '7.5', '7.5', '8', '8.5', '1', '', ''])

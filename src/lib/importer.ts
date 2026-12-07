@@ -22,7 +22,7 @@ function fromJSON(text: string): ImportResult {
 
 /** Same as importing a JSON file, for data that is already parsed. */
 export function fromParsed(parsed: unknown): ImportResult {
-  // Accepts this app's backup ({ visits }) and the history file format ({ shows: [...] }, one entry per show).
+  // Accepts this app's backup ({ visits }) and the history file format ({ shows }, see data/emma-history.json).
   const obj = parsed as { visits?: unknown; shows?: unknown }
   const arr = (Array.isArray(parsed) ? parsed : (obj?.visits ?? obj?.shows)) as (Partial<Visit> & { order?: number })[] | undefined
   if (!Array.isArray(arr)) return { visits: [], errors: ['No shows found in that file.'] }
@@ -54,9 +54,38 @@ export function fromParsed(parsed: unknown): ImportResult {
       people: v.people ?? [],
       notes: v.notes ?? '',
       favourite: !!v.favourite,
+      ...extras(v),
     })
   })
   return { visits, errors }
+}
+
+/** The optional fields (status, format, tags, sub-scores…), copied only when present and well-formed. */
+export const EXTRA_FIELDS = [
+  'status', 'closingDate', 'format', 'origin', 'tags', 'ticketSource', 'subScores', 'runtime',
+  'performer', 'tour', 'support', 'cast', 'understudy', 'wip', 'setlist', 'recorded',
+] as const
+
+function extras(v: Partial<Visit>): Partial<VisitInput> {
+  const out: Record<string, unknown> = {}
+  const str = (x: unknown) => typeof x === 'string' && x.trim() !== ''
+  for (const f of EXTRA_FIELDS) {
+    const x = v[f]
+    if (x == null) continue
+    if (f === 'origin' || f === 'tags') {
+      if (Array.isArray(x) && x.length) out[f] = x.filter(str)
+    } else if (f === 'subScores') {
+      const entries = Object.entries(x as object).filter(([, n]) => typeof n === 'number' && isValidRating(n))
+      if (entries.length) out[f] = Object.fromEntries(entries)
+    } else if (f === 'runtime') {
+      if (typeof x === 'number' && x > 0) out[f] = x
+    } else if (f === 'understudy' || f === 'wip' || f === 'recorded') {
+      if (x === true) out[f] = true
+    } else if (f === 'status') {
+      if (x === 'booked' || x === 'wishlist') out[f] = x
+    } else if (str(x)) out[f] = x
+  }
+  return out as Partial<VisitInput>
 }
 
 /** Identity for de-duplicating imports: when (date, or year + list position), show and venue. */

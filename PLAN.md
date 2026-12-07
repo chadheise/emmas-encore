@@ -1,5 +1,7 @@
 # Scores on the Doors: Build Plan
 
+> Historical plan. Cloud sync (Supabase) was later removed: the app now keeps the diary on the device, with JSON backup and import.
+
 A mobile-first web app for Emma to log every show she sees in London (theatre, comedy, music and more), rate it, and look back at her stats.
 
 ---
@@ -232,7 +234,7 @@ Every milestone in §8 has been built. Where the build differs from the plan:
 
 ## 14. Her history and optional dates → v1.2
 
-- `data/emma-history.json` (since removed from the public repo; her history now lives in her Google Sheet) held her 2023–2026 lists: 158 shows with rating, ticket price, category and venue where the list gave one. Entries worth a second look carry a `check` note. It imports via Settings → Import past shows.
+- `data/emma-history.json` holds her 2023–2026 lists: 158 shows with rating, ticket price, category and venue where the list gave one. Entries worth a second look carry a `check` note. It imports via Settings → Import past shows.
 - Only the show and a **year** are required. Exact date, venue and rating are optional (21 of her listed shows have no rating yet).
 - Undated shows keep their list order and sort to the end of their year. The Diary groups them under "2026 · no exact date".
 - Month charts, the calendar, streaks, busiest week and favourite night use dated shows only, and they hide when no shows have dates. Averages use rated shows only.

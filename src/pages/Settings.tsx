@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  Palette, Cloud, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, RefreshCw, LogOut, Sheet, Plus,
+  Palette, Database, Download, Upload, Tags, Pencil, Check, X, Trash2, Smartphone, Sun, Moon, Monitor, Plus, Wand2, Cloud, RefreshCw, LogOut, Sheet,
 } from 'lucide-react'
 import { useStore, type RenameKind } from '../lib/store'
 import { Card, CardTitle, PageHeader, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { toCSV, type ImportResult } from '../lib/csv'
 import { parseImport, visitKey } from '../lib/importer'
+import { fillAllMissing } from '../lib/catalogue'
 import { ratingLabel } from '../lib/rating'
 import { byPerson, byShow, byVenue } from '../lib/stats'
 import { categoryColour } from '../lib/categories'
@@ -37,7 +38,9 @@ export function Settings() {
       <DataCard />
       <ManageCard />
       <InstallCard />
-      <DangerCard />
+      <p className="pt-2 text-center text-xs text-muted">
+        <Link to="/">Emma’s Encore</Link> · See it. Save it. Score it. · made with 💗 for Emma
+      </p>
     </div>
   )
 }
@@ -137,8 +140,10 @@ function SyncCard() {
 }
 
 function DataCard() {
-  const { visits } = useStore()
+  const { visits, updateVisit } = useStore()
+  const toast = useToast()
   const [importing, setImporting] = useState(false)
+  const gaps = useMemo(() => fillAllMissing(visits), [visits])
 
   return (
     <Card>
@@ -161,6 +166,27 @@ function DataCard() {
         )}
       </div>
       {importing && <ImportPanel onDone={() => setImporting(false)} />}
+      <div className="mt-4 rounded-2xl bg-surface-2 p-4 ring-1 ring-line">
+        <p className="flex items-center gap-2 font-semibold">
+          <Wand2 className="h-4 w-4 text-pink-500" /> Fill in missing details
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          {gaps.size
+            ? `${plural(gaps.size, 'show')} can borrow a venue, format, running time or origin from another visit to the same show, or from the built-in list of London shows. Nothing you’ve entered is changed.`
+            : 'Nothing to fill in right now. New shows are filled in as you type the title.'}
+        </p>
+        {gaps.size > 0 && (
+          <button
+            className="btn-ghost mt-3"
+            onClick={() => {
+              for (const [id, patch] of gaps) updateVisit(id, patch)
+              toast({ message: `Filled in details for ${plural(gaps.size, 'show')} ✨` })
+            }}
+          >
+            Fill in {plural(gaps.size, 'show')}
+          </button>
+        )}
+      </div>
     </Card>
   )
 }
@@ -328,6 +354,11 @@ function ManageCard() {
     if (tab === 'venue') return byVenue(visits).map((g) => ({ name: g.name, count: g.count }))
     if (tab === 'person') return byPerson(visits).map((g) => ({ name: g.name, count: g.count }))
     if (tab === 'title') return byShow(visits).map((g) => ({ name: g.name, count: g.count }))
+    if (tab === 'tag' || tab === 'format') {
+      const counts = new Map<string, number>()
+      for (const v of visits) for (const x of tab === 'tag' ? (v.tags ?? []) : v.format ? [v.format] : []) counts.set(x, (counts.get(x) ?? 0) + 1)
+      return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }))
+    }
     const counts = new Map<string, number>()
     for (const v of visits) counts.set(v.category, (counts.get(v.category) ?? 0) + 1)
     return [...new Set([...settings.categories, ...counts.keys()])].map((c) => ({ name: c, count: counts.get(c) ?? 0 }))
@@ -347,6 +378,8 @@ function ManageCard() {
             { value: 'venue', label: 'Venues' },
             { value: 'person', label: 'People' },
             { value: 'title', label: 'Shows' },
+            { value: 'format', label: 'Formats' },
+            { value: 'tag', label: 'Tags' },
           ]}
         />
       </div>
@@ -440,37 +473,7 @@ function InstallCard() {
         <li><b className="text-ink">iPhone (Safari):</b> tap Share, then “Add to Home Screen”.</li>
         <li><b className="text-ink">Android (Chrome):</b> tap ⋮, then “Install app”.</li>
       </ul>
-      <p className="mt-2 text-sm text-muted">It opens full-screen like an app and works with no signal, handy for theatre basements.</p>
-    </Card>
-  )
-}
-
-function DangerCard() {
-  const { visits, deleteAll } = useStore()
-  const toast = useToast()
-  const [confirm, setConfirm] = useState('')
-  if (!visits.length) return null
-  return (
-    <Card className="ring-pink-200 dark:ring-pink-900">
-      <CardTitle icon={Trash2}>Start over</CardTitle>
-      <p className="text-sm text-muted">Deletes every show from this device{' '}(and from the Google Sheet, if syncing). Export a backup first!</p>
-      <div className="mt-3 flex gap-2">
-        <input className="input" placeholder='Type "delete" to confirm' value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-        <button
-          className="btn-danger shrink-0"
-          disabled={confirm.toLowerCase() !== 'delete'}
-          onClick={() => {
-            deleteAll()
-            setConfirm('')
-            toast({ message: 'Diary cleared' })
-          }}
-        >
-          Delete all
-        </button>
-      </div>
-      <p className="mt-4 text-center text-xs text-muted">
-        <Link to="/">Emma’s Encore</Link> · See it. Save it. Score it. · made with 💗 for Emma
-      </p>
+      <p className="mt-2 text-sm text-muted">It opens full-screen like an app and works with no signal, handy for theatre basements. Changes made offline sync when you’re back online.</p>
     </Card>
   )
 }
