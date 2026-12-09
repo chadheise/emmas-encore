@@ -74,32 +74,44 @@ function motifSvg(m: Motif, id: string, fill: string, accent: string, bg: string
     case 'masks':
       return `<g transform="translate(-2 4) scale(0.63)">${masksSvg(id, { comedy: fill, tragedy: accent, halo: bg })}</g>`
     case 'star':
-      return `<path d="${starPath(50, 50, 44)}" fill="${fill}"/><path d="${starPath(50, 52, 18)}" fill="${accent}"/>` +
+      return (
+        `<path d="${starPath(50, 50, 44)}" fill="${fill}"/><path d="${starPath(50, 52, 18)}" fill="${accent}"/>` +
         `<path d="M86 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="${accent}"/><path d="M12 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${accent}"/>`
+      )
     case 'mic':
-      return `<rect x="36" y="6" width="28" height="44" rx="14" fill="${fill}"/>` +
+      return (
+        `<rect x="36" y="6" width="28" height="44" rx="14" fill="${fill}"/>` +
         `<path d="M40 20H60M40 28H60M40 36H60" stroke="${bg}" stroke-width="2.4" stroke-linecap="round"/>` +
         `<path d="M26 40Q26 66 50 66Q74 66 74 40" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>` +
         `<path d="M50 66V86M34 90H66" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>`
+      )
     case 'notes':
-      return `<path d="M42 30L84 20V30L42 40Z" fill="${accent}"/>` +
+      return (
+        `<path d="M42 30L84 20V30L42 40Z" fill="${accent}"/>` +
         `<path d="M42 30V78M84 20V68" stroke="${fill}" stroke-width="5"/>` +
         `<ellipse cx="32" cy="80" rx="12" ry="9" transform="rotate(-20 32 80)" fill="${fill}"/>` +
         `<ellipse cx="74" cy="70" rx="12" ry="9" transform="rotate(-20 74 70)" fill="${fill}"/>` +
         `<path d="M12 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${accent}"/>`
+      )
     case 'ribbon':
-      return `<path d="M14 88C24 30 66 6 70 34S32 76 52 82S88 52 90 20" fill="none" stroke="${fill}" stroke-width="7" stroke-linecap="round"/>` +
+      return (
+        `<path d="M14 88C24 30 66 6 70 34S32 76 52 82S88 52 90 20" fill="none" stroke="${fill}" stroke-width="7" stroke-linecap="round"/>` +
         `<path d="M14 88C24 30 66 6 70 34" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>` +
         `<circle cx="90" cy="20" r="5" fill="${accent}"/>`
+      )
     case 'crown':
-      return `<path d="M10 74L16 26L34 50L50 16L66 50L84 26L90 74Z" fill="${fill}"/>` +
+      return (
+        `<path d="M10 74L16 26L34 50L50 16L66 50L84 26L90 74Z" fill="${fill}"/>` +
         `<rect x="10" y="78" width="80" height="12" rx="3" fill="${accent}"/>` +
         `<circle cx="16" cy="24" r="5" fill="${accent}"/><circle cx="50" cy="14" r="6" fill="${accent}"/><circle cx="84" cy="24" r="5" fill="${accent}"/>` +
         `<circle cx="50" cy="58" r="7" fill="${bg}"/>`
+      )
     case 'ticket':
-      return `<path d="M6 28H94V43A7 7 0 0 0 94 57V72H6V57A7 7 0 0 0 6 43Z" fill="${fill}"/>` +
+      return (
+        `<path d="M6 28H94V43A7 7 0 0 0 94 57V72H6V57A7 7 0 0 0 6 43Z" fill="${fill}"/>` +
         `<path d="M70 32V68" stroke="${bg}" stroke-width="2" stroke-dasharray="4 4"/>` +
         `<path d="${starPath(38, 50, 14)}" fill="${accent}"/>`
+      )
   }
 }
 
@@ -127,7 +139,8 @@ type Layout = 'sunburst' | 'spotlight' | 'arches' | 'stripes'
 const LAYOUTS: Layout[] = ['sunburst', 'spotlight', 'arches', 'stripes']
 
 function background(layout: Layout, p: Palette, id: string, cy: number): string {
-  const base = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient></defs>` +
+  const base =
+    `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient></defs>` +
     `<rect width="${W}" height="${H}" fill="url(#${id}g)"/>`
   switch (layout) {
     case 'sunburst': {
@@ -140,18 +153,26 @@ function background(layout: Layout, p: Palette, id: string, cy: number): string 
       return base + `<path d="${rays}" fill="${p.pattern}" opacity="0.13"/>`
     }
     case 'spotlight':
-      return base +
+      return (
+        base +
         `<path d="M78 0H122L190 ${cy + 70}H10Z" fill="${p.pattern}" opacity="0.14"/>` +
         `<ellipse cx="100" cy="${cy + 66}" rx="86" ry="14" fill="${p.pattern}" opacity="0.18"/>`
+      )
     case 'arches':
-      return base + Array.from({ length: 6 }, (_, i) => {
-        const r = 30 + i * 22
-        return `<path d="M${100 - r} ${H}V${cy + 30}A${r} ${r} 0 0 1 ${100 + r} ${cy + 30}V${H}" fill="none" stroke="${p.pattern}" stroke-width="6" opacity="${(0.22 - i * 0.025).toFixed(3)}"/>`
-      }).join('')
+      return (
+        base +
+        Array.from({ length: 6 }, (_, i) => {
+          const r = 30 + i * 22
+          return `<path d="M${100 - r} ${H}V${cy + 30}A${r} ${r} 0 0 1 ${100 + r} ${cy + 30}V${H}" fill="none" stroke="${p.pattern}" stroke-width="6" opacity="${(0.22 - i * 0.025).toFixed(3)}"/>`
+        }).join('')
+      )
     case 'stripes':
-      return base + `<g opacity="0.12" fill="${p.pattern}">` +
+      return (
+        base +
+        `<g opacity="0.12" fill="${p.pattern}">` +
         Array.from({ length: 14 }, (_, i) => `<path d="M${-120 + i * 34} ${H}L${-60 + i * 34} 0H${-46 + i * 34}L${-106 + i * 34} ${H}Z"/>`).join('') +
         `</g>`
+      )
   }
 }
 
@@ -184,7 +205,10 @@ function titleBlock(title: string, ink: string, accent: string): { svg: string; 
   const lineH = size * 1.08
   const top = 30 + size * 0.8
   const text = lines
-    .map((l, i) => `<text x="100" y="${(top + i * lineH).toFixed(1)}" text-anchor="middle" font-size="${size}" textLength="${Math.min(176, l.length * size * 0.66).toFixed(0)}" lengthAdjust="spacingAndGlyphs">${esc(l)}</text>`)
+    .map(
+      (l, i) =>
+        `<text x="100" y="${(top + i * lineH).toFixed(1)}" text-anchor="middle" font-size="${size}" textLength="${Math.min(176, l.length * size * 0.66).toFixed(0)}" lengthAdjust="spacingAndGlyphs">${esc(l)}</text>`,
+    )
     .join('')
   const rule = top + (lines.length - 1) * lineH + 12
   return {
@@ -234,9 +258,7 @@ export function posterSvg(show: PosterInput, size: PosterSize = 'full', id = 'p'
     `<rect x="7" y="7" width="${W - 14}" height="${H - 14}" fill="none" stroke="${pal.accent}" stroke-width="1.5" opacity="0.8"/>` +
     title.svg +
     `<g transform="translate(${100 - motifSize / 2} ${motifTop}) scale(${motifSize / 100})">${motifSvg(motif, uid + 'm', pal.fill, pal.accent, pal.bg)}</g>` +
-    (footer
-      ? footerText(footer.toUpperCase(), pal.ink)
-      : '') +
+    (footer ? footerText(footer.toUpperCase(), pal.ink) : '') +
     `</svg>`
   )
 }

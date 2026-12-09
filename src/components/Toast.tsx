@@ -22,7 +22,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 md:bottom-8" aria-live="polite">
         {toast && (
-          <div key={toast.id} className="sheet-in pointer-events-auto flex max-w-md items-center gap-4 rounded-2xl bg-plum-800 py-3 pr-3 pl-5 text-sm text-white shadow-2xl dark:bg-pink-50 dark:text-plum-900">
+          <div
+            key={toast.id}
+            className="sheet-in pointer-events-auto flex max-w-md items-center gap-4 rounded-2xl bg-plum-800 py-3 pr-3 pl-5 text-sm text-white shadow-2xl dark:bg-pink-50 dark:text-plum-900"
+          >
             <span>{toast.message}</span>
             {toast.action && (
               <button

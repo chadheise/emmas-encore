@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { visit } from '../test/fixtures'
 import {
-  busiestWeek, byCategory, sortByDateDesc, byMonth, byPerson, byShow, byVenue, byYear, filterVisits, hallOfFame, longestWeekStreak, moneyStats, ratingDistribution, soloCount, summary, years,
+  busiestWeek,
+  byCategory,
+  sortByDateDesc,
+  byMonth,
+  byPerson,
+  byShow,
+  byVenue,
+  byYear,
+  filterVisits,
+  hallOfFame,
+  longestWeekStreak,
+  moneyStats,
+  ratingDistribution,
+  soloCount,
+  summary,
+  years,
 } from './stats'
 import { formatAverage, parseRating, ratingLabel, score } from './rating'
 
@@ -74,7 +89,10 @@ describe('stats', () => {
 
   it('groups by year, month, venue, show, person, category', () => {
     const live = filterVisits(vs, { year: 'all', category: 'all' })
-    expect(byYear(live).map((y) => [y.year, y.count])).toEqual([['2025', 1], ['2026', 2]])
+    expect(byYear(live).map((y) => [y.year, y.count])).toEqual([
+      ['2025', 1],
+      ['2026', 2],
+    ])
     expect(byMonth(live)[0].count).toBe(2)
     expect(byMonth(live)[10].count).toBe(1)
     const venues = byVenue(live)

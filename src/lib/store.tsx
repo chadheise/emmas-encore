@@ -1,8 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Settings, Visit, VisitInput } from './types'
-import { DEFAULT_CATEGORIES } from './categories'
 import { normKey, uid } from './format'
-import { mergeVisits, sheetConfig, sheetUrl, SyncError, syncVisits, type SheetConfig } from './sync'
+import { mergeVisits } from './sync'
 import { canonicalise, canonicaliseAll } from './canonical'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
@@ -10,63 +9,11 @@ import { loadSeed, refreshSeed, SEED_VERSION } from './seed'
 import { isSeen } from './kinds'
 import { buildCatalogue } from './catalogue'
 import { KEYS } from './storage'
+import { initialSettings, initialVisits, saveSettings, saveVisits } from './saved'
+import { SyncProvider, useSheetSync } from './sheetSync'
 
-const VISITS_KEY = KEYS.visits
-const SETTINGS_KEY = KEYS.settings
-const SYNC_KEY = KEYS.lastSync
-
-/** off: no sheet set up. locked: the sheet is set up but this device has no (or a wrong) password. */
-export type SyncStatus = 'off' | 'locked' | 'idle' | 'syncing' | 'error' | 'offline'
-
-function load<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? (JSON.parse(raw) as T) : fallback
-  } catch {
-    return fallback
-  }
-}
-
-const SETTINGS_VERSION = 4
-const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, theme: 'system', categories: DEFAULT_CATEGORIES, displayName: 'Emma' }
-
-function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
-  const from = settings.version ?? 1
-  if (from >= SETTINGS_VERSION) return [visits, settings]
-  let vs = visits
-  let st = settings
-  const stamp = new Date().toISOString()
-  // v2: musicals are now logged under Theatre.
-  if (from < 2) {
-    vs = vs.map((v) => (v.category === 'Musical' ? { ...v, category: 'Theatre', updatedAt: stamp } : v))
-    st = { ...st, categories: st.categories.filter((c) => c !== 'Musical') }
-  }
-  // v3: every show has a year; exact date, venue and rating are optional.
-  if (from < 3) vs = vs.map((v) => (typeof v.year === 'number' ? v : { ...v, year: Number((v.date ?? '').slice(0, 4)) || new Date().getFullYear() }))
-  // v4: Supabase sync removed; one spelling per show and venue.
-  if (from < 4) {
-    vs = canonicaliseAll(vs, stamp)
-    const { supabaseUrl: _u, supabaseAnonKey: _k, syncEmail: _e, syncPaused: _p, ...rest } = st as Settings & Record<string, unknown>
-    st = rest as Settings
-    localStorage.removeItem(SYNC_KEY)
-  }
-  return [vs, { ...st, version: SETTINGS_VERSION }]
-}
-
-// Read + migrate once per provider mount (StrictMode may call initialisers twice; the result is the same).
-let boot: [Visit[], Settings] | null = null
-function bootState(): [Visit[], Settings] {
-  if (!boot) {
-    const stored = load<Partial<Settings>>(SETTINGS_KEY, {})
-    // Brand-new installs start on the current version; existing ones without a version are v1.
-    const base: Settings = { ...DEFAULT_SETTINGS, version: localStorage.getItem(SETTINGS_KEY) ? 1 : SETTINGS_VERSION, ...stored }
-    boot = migrate(load<Visit[]>(VISITS_KEY, []), base)
-    queueMicrotask(() => (boot = null))
-  }
-  return boot
-}
-const initialVisits = () => bootState()[0]
-const initialSettings = () => bootState()[1]
+export type { SyncStatus } from './sheetSync'
+export { useSync } from './sheetSync'
 
 export type RenameKind = 'venue' | 'person' | 'category' | 'title' | 'format' | 'tag'
 
@@ -83,21 +30,6 @@ interface Store {
   importVisits: (vs: VisitInput[]) => number
   rename: (kind: RenameKind, from: string, to: string) => number
   updateSettings: (patch: Partial<Settings>) => void
-  sync: {
-    status: SyncStatus
-    /** A sync link is known (built in or saved on this device). */
-    hasUrl: boolean
-    /** The sync link is built into the app, so the whole app stays locked until the password is entered. */
-    builtIn: boolean
-    lastSync: string | null
-    error: string | null
-    sheetLink: string | null
-    /** Check the password (and link) against the sheet, merge, and remember them on this device. Throws if they don't work. */
-    connect: (password: string, url?: string) => Promise<void>
-    /** Forget the password (and pasted link) on this device. The diary stays on the device. */
-    disconnect: () => void
-    syncNow: () => Promise<void>
-  }
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -109,16 +41,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => initialSettings())
 
   useEffect(() => {
-    localStorage.setItem(VISITS_KEY, JSON.stringify(all))
+    saveVisits(all)
   }, [all])
   useEffect(() => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+    saveSettings(settings)
   }, [settings])
 
   // First visit on a device: load Emma's history. Runs once; after that the diary is hers to edit or clear.
   useEffect(() => {
     // `seeded` was `true` before the history was versioned; that counts as version 1.
-    const loaded = settings.seeded === true ? 1 : (settings.seeded || 0)
+    const loaded = settings.seeded === true ? 1 : settings.seeded || 0
     if (loaded >= SEED_VERSION || import.meta.env.MODE === 'test') return
     let alive = true
     loadSeed()
@@ -141,7 +73,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Keep tabs in sync with each other.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === VISITS_KEY && e.newValue) setAll((cur) => mergeVisits(cur, JSON.parse(e.newValue!)))
+      if (e.key === KEYS.visits && e.newValue) setAll((cur) => mergeVisits(cur, JSON.parse(e.newValue!)))
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -178,8 +110,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setAll((cur) => cur.map((v) => (v.id === id ? { ...v, deleted: false, updatedAt: now() } : v)))
   }, [])
 
+  // importVisits and rename read the latest diary through this ref, so they can stay stable callbacks.
   const allRef = useRef(all)
-  allRef.current = all
+  useLayoutEffect(() => {
+    allRef.current = all
+  })
 
   const importVisits = useCallback((inputs: VisitInput[]) => {
     const stamp = now()
@@ -213,12 +148,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return null
     }
     const n = allRef.current.filter((v) => renamed(v)).length
-    setAll((cur) => cur.map((v) => {
-      const r = renamed(v)
-      return r ? { ...r, updatedAt: stamp } : v
-    }))
-    if (kind === 'category')
-      setSettings((s) => ({ ...s, categories: [...new Set(s.categories.map((c) => (c === from ? target : c)))] }))
+    setAll((cur) =>
+      cur.map((v) => {
+        const r = renamed(v)
+        return r ? { ...r, updatedAt: stamp } : v
+      }),
+    )
+    if (kind === 'category') setSettings((s) => ({ ...s, categories: [...new Set(s.categories.map((c) => (c === from ? target : c)))] }))
     return n
   }, [])
 
@@ -230,126 +166,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const plans = useMemo(() => sortByDateDesc(all.filter((v) => !v.deleted && !isSeen(v))).reverse(), [all])
 
   const value = useMemo<Store>(
-    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings, sync }),
-    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings, sync],
+    () => ({ visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings }),
+    [visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit, importVisits, rename, updateSettings],
   )
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
-}
-
-function useSheetSync(
-  all: Visit[],
-  setAll: React.Dispatch<React.SetStateAction<Visit[]>>,
-  settings: Settings,
-  updateSettings: (patch: Partial<Settings>) => void,
-): Store['sync'] {
-  const cfg = sheetConfig(settings)
-  const url = sheetUrl(settings)
-  const [error, setError] = useState<string | null>(null)
-  const [rejected, setRejected] = useState(false)
-  const [busy, setBusy] = useState<'syncing' | 'offline' | 'error' | null>(null)
-  const [lastSync, setLastSync] = useState<string | null>(() => localStorage.getItem(SYNC_KEY))
-  const allRef = useRef(all)
-  allRef.current = all
-  const running = useRef(false)
-  const lastPushedRef = useRef<Visit[] | null>(null)
-  const linkRef = useRef(settings.sheetLink)
-  linkRef.current = settings.sheetLink
-
-  const run = useCallback(
-    async (c: SheetConfig) => {
-      const result = await syncVisits(c, allRef.current)
-      setAll((cur) => {
-        const next = mergeVisits(cur, result.visits)
-        lastPushedRef.current = next
-        return next
-      })
-      if (result.sheetUrl && result.sheetUrl !== linkRef.current) updateSettings({ sheetLink: result.sheetUrl })
-      const t = new Date().toISOString()
-      localStorage.setItem(SYNC_KEY, t)
-      setLastSync(t)
-      setError(null)
-      setRejected(false)
-    },
-    [setAll, updateSettings],
-  )
-
-  const syncNow = useCallback(async () => {
-    if (!cfg || rejected || running.current) return
-    if (!navigator.onLine) return setBusy('offline')
-    running.current = true
-    setBusy('syncing')
-    try {
-      await run(cfg)
-      setBusy(null)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      if (e instanceof SyncError && e.code === 'bad-password') setRejected(true)
-      setBusy('error')
-    } finally {
-      running.current = false
-    }
-  }, [cfg?.url, cfg?.password, rejected, run]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const connect = useCallback(
-    async (password: string, newUrl?: string) => {
-      const c = { url: newUrl?.trim() || url, password: password.trim() }
-      if (!c.url) throw new Error('Paste the sync link first.')
-      running.current = true
-      setBusy('syncing')
-      try {
-        await run(c)
-        updateSettings({ sheetPassword: c.password, ...(newUrl?.trim() ? { sheetUrl: newUrl.trim() } : {}) })
-        setBusy(null)
-      } catch (e) {
-        setBusy(null)
-        throw e
-      } finally {
-        running.current = false
-      }
-    },
-    [url, run, updateSettings],
-  )
-
-  const disconnect = useCallback(() => {
-    updateSettings({ sheetPassword: '', sheetUrl: '', sheetLink: '' })
-    setRejected(false)
-    setError(null)
-    setBusy(null)
-  }, [updateSettings])
-
-  // Sync on start, when back online, when the app comes back into view, and every few minutes while it's open,
-  // so edits made in the sheet show up.
-  useEffect(() => {
-    if (!cfg || rejected) return
-    syncNow()
-    const onOnline = () => syncNow()
-    const onVisible = () => document.visibilityState === 'visible' && syncNow()
-    const offline = () => setBusy('offline')
-    const timer = setInterval(() => document.visibilityState === 'visible' && syncNow(), 5 * 60_000)
-    window.addEventListener('online', onOnline)
-    window.addEventListener('offline', offline)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('online', onOnline)
-      window.removeEventListener('offline', offline)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [syncNow]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Debounced push after local edits
-  useEffect(() => {
-    if (!cfg || rejected || all === lastPushedRef.current) return
-    const t = setTimeout(syncNow, 1500)
-    return () => clearTimeout(t)
-  }, [all, syncNow]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const status: SyncStatus = !url ? 'off' : !cfg || rejected ? 'locked' : busy ?? 'idle'
-  const builtIn = !!import.meta.env.VITE_SHEET_URL?.trim()
-
-  return useMemo(
-    () => ({ status, hasUrl: !!url, builtIn, lastSync, error, sheetLink: settings.sheetLink || null, connect, disconnect, syncNow }),
-    [status, url, builtIn, lastSync, error, settings.sheetLink, connect, disconnect, syncNow],
+  return (
+    <Ctx.Provider value={value}>
+      <SyncProvider value={sync}>{children}</SyncProvider>
+    </Ctx.Provider>
   )
 }
 

@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { NavLink, Outlet, useLocation, Link, useNavigate } from 'react-router-dom'
 import confetti from 'canvas-confetti'
 import { BookOpenText, BarChart3, Settings as Cog, Plus, CalendarClock, Cloud, CloudOff, RefreshCw, AlertCircle, Lock } from 'lucide-react'
 import { LogoMark, Wordmark } from './Logo'
-import { useStore } from '../lib/store'
+import { useStore, useSync } from '../lib/store'
 import { useToast } from './Toast'
 import { milestones } from '../lib/milestones'
 import { dueToRate } from '../lib/plans'
@@ -18,7 +18,7 @@ const NAV = [
 ]
 
 function SyncBadge() {
-  const { sync } = useStore()
+  const sync = useSync()
   if (sync.status === 'off') return null
   const map = {
     locked: { icon: Lock, text: 'Needs password', cls: 'text-pink-700 dark:text-pink-300' },
@@ -30,7 +30,11 @@ function SyncBadge() {
   const s = map[sync.status]
   const Icon = s.icon
   return (
-    <Link to="/settings#sync" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`} title={sync.error ?? s.text}>
+    <Link
+      to="/settings#sync"
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`}
+      title={sync.error ?? s.text}
+    >
       <Icon className="h-4 w-4" aria-hidden />
       <span>{s.text}</span>
     </Link>
@@ -53,9 +57,20 @@ function MilestoneWatcher() {
     if (!fresh.length) return
     updateSettings({ seenMilestones: [...new Set([...known, ...now])] })
     const m = fresh[0]
-    toast({ message: `${m.emoji} Milestone unlocked: ${m.title}!${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`, action: { label: 'See all', onClick: () => (location.hash = '#/stats?tab=milestones') }, duration: 8000 })
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 70, spread: 70, origin: { y: 0.8 }, colors: ['#E8457A', '#D4A73C', '#F3D98F', '#ffffff'], disableForReducedMotion: true })
-  }, [ids]) // eslint-disable-line react-hooks/exhaustive-deps
+    toast({
+      message: `${m.emoji} Milestone unlocked: ${m.title}!${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`,
+      action: { label: 'See all', onClick: () => (location.hash = '#/stats?tab=milestones') },
+      duration: 8000,
+    })
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      confetti({
+        particleCount: 70,
+        spread: 70,
+        origin: { y: 0.8 },
+        colors: ['#E8457A', '#D4A73C', '#F3D98F', '#ffffff'],
+        disableForReducedMotion: true,
+      })
+  }, [ids, settings.seenMilestones, visits.length, updateSettings, toast])
   return null
 }
 
@@ -66,7 +81,11 @@ function TonightRedirect() {
   const { plans } = useStore()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  // Only when the app is opened, not whenever the plans change later (a sync could otherwise jump her to a rating screen).
+  const checked = useRef(false)
   useEffect(() => {
+    if (checked.current) return
+    checked.current = true
     if (pathname !== '/') return
     const due = dueToRate(plans).at(-1)
     if (!due) return
@@ -74,12 +93,12 @@ function TonightRedirect() {
     if (shown.includes(due.id)) return
     sessionStorage.setItem(TONIGHT_KEY, [...shown, due.id].join(','))
     navigate(`/rate/${due.id}`)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pathname, plans, navigate])
   return null
 }
 
 export function Layout() {
-  const { sync } = useStore()
+  const sync = useSync()
   if (sync.builtIn && sync.status === 'locked') return <LockScreen />
   return <Unlocked />
 }

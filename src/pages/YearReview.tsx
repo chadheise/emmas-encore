@@ -45,7 +45,14 @@ export function YearReview() {
 
   if (!recap)
     return (
-      <EmptyState title={`Nothing logged in ${year} yet`} action={<Link to="/add" className="btn-primary"><Plus className="h-5 w-5" /> Log a show</Link>}>
+      <EmptyState
+        title={`Nothing logged in ${year} yet`}
+        action={
+          <Link to="/add" className="btn-primary">
+            <Plus className="h-5 w-5" /> Log a show
+          </Link>
+        }
+      >
         Your year in review appears as soon as you’ve seen something.
       </EmptyState>
     )
@@ -87,7 +94,12 @@ export function YearReview() {
           <ArrowLeft className="h-4 w-4" /> All years
         </Link>
         {years.length > 1 && (
-          <select aria-label="Year" className="input w-auto! py-2!" value={year} onChange={(e) => navigate(`/review/${e.target.value}`, { replace: true })}>
+          <select
+            aria-label="Year"
+            className="input w-auto! py-2!"
+            value={year}
+            onChange={(e) => navigate(`/review/${e.target.value}`, { replace: true })}
+          >
             {years.map((y) => (
               <option key={y}>{y}</option>
             ))}
@@ -193,7 +205,14 @@ export function YearsIndex() {
   const thisYear = new Date().getFullYear()
   if (!years.length)
     return (
-      <EmptyState title="No years yet" action={<Link to="/add" className="btn-primary"><Plus className="h-5 w-5" /> Log a show</Link>}>
+      <EmptyState
+        title="No years yet"
+        action={
+          <Link to="/add" className="btn-primary">
+            <Plus className="h-5 w-5" /> Log a show
+          </Link>
+        }
+      >
         Each year gets its own review as soon as you’ve seen something.
       </EmptyState>
     )
@@ -204,13 +223,24 @@ export function YearsIndex() {
       <ul className="space-y-3">
         {years.map((y) => (
           <li key={y.year}>
-            <Link to={`/review/${y.year}`} className="group block overflow-hidden rounded-3xl bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-5 text-white shadow-[0_14px_34px_-16px_rgba(184,35,90,0.9)] transition-transform active:scale-[0.99]">
+            <Link
+              to={`/review/${y.year}`}
+              className="group block overflow-hidden rounded-3xl bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-5 text-white shadow-[0_14px_34px_-16px_rgba(184,35,90,0.9)] transition-transform active:scale-[0.99]"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-5xl leading-none font-bold">{y.year}</p>
-                  <p className="mt-1 text-sm text-pink-100">{y.year === thisYear ? 'So far this year' : y.change != null ? `${y.change >= 0 ? '+' : ''}${plural(y.change, 'show')} on ${y.year - 1}` : 'Where it began'}</p>
+                  <p className="mt-1 text-sm text-pink-100">
+                    {y.year === thisYear
+                      ? 'So far this year'
+                      : y.change != null
+                        ? `${y.change >= 0 ? '+' : ''}${plural(y.change, 'show')} on ${y.year - 1}`
+                        : 'Where it began'}
+                  </p>
                 </div>
-                <span className="foil flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"><Sparkles className="h-5 w-5" aria-hidden /></span>
+                <span className="foil flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
+                  <Sparkles className="h-5 w-5" aria-hidden />
+                </span>
               </div>
               <div className="mt-4 h-2 rounded-full bg-white/15">
                 <div className="h-full rounded-full bg-gold-300" style={{ width: `${(y.count / max) * 100}%` }} />
@@ -228,7 +258,11 @@ export function YearsIndex() {
                   </div>
                 ))}
               </dl>
-              {y.top && <p className="mt-3 truncate text-sm text-pink-100">Top of the bill: <b className="text-white">{y.top.title}</b> ({ratingLabel(y.top)})</p>}
+              {y.top && (
+                <p className="mt-3 truncate text-sm text-pink-100">
+                  Top of the bill: <b className="text-white">{y.top.title}</b> ({ratingLabel(y.top)})
+                </p>
+              )}
               <p className="mt-2 text-sm font-semibold text-pink-50 group-hover:underline">Open the review →</p>
             </Link>
           </li>

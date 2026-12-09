@@ -37,7 +37,11 @@ export function isValidRating(n: number): boolean {
  * Values are rounded to the nearest half point.
  */
 export function parseRating(raw: string): { rating: number; tenPlus: boolean } | null {
-  const s = raw.trim().replace(/\s*\/\s*10$/, '').replace(',', '.').replace('½', '.5')
+  const s = raw
+    .trim()
+    .replace(/\s*\/\s*10$/, '')
+    .replace(',', '.')
+    .replace('½', '.5')
   if (/^10\s*\++$/.test(s) || s === '11') return { rating: 10, tenPlus: true }
   if (!/^\d+(\.\d+)?$/.test(s)) return null
   const r = Math.round(Number(s) * 2) / 2

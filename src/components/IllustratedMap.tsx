@@ -38,7 +38,11 @@ interface Pin {
  * is gathered into one bubble that zooms in when tapped.
  */
 export function IllustratedMap({
-  venues, zoom, onZoom, selected, onSelect,
+  venues,
+  zoom,
+  onZoom,
+  selected,
+  onSelect,
 }: {
   venues: MapVenue[]
   zoom: MapZoom
@@ -49,11 +53,15 @@ export function IllustratedMap({
   const { pins, bounds } = useMemo(() => {
     const tenPlus = (v: MapVenue) => v.visits.some((x) => x.tenPlus)
     if (zoom === 'theatreland') {
-      const pins: Pin[] = venues.filter((v) => inside(THEATRELAND, v.at)).map((v) => ({ key: v.key, name: v.name, count: v.count, at: v.at, hasTenPlus: tenPlus(v) }))
+      const pins: Pin[] = venues
+        .filter((v) => inside(THEATRELAND, v.at))
+        .map((v) => ({ key: v.key, name: v.name, count: v.count, at: v.at, hasTenPlus: tenPlus(v) }))
       return { pins, bounds: THEATRELAND }
     }
     const inTown = venues.filter((v) => inside(THEATRELAND, v.at))
-    const pins: Pin[] = venues.filter((v) => !inside(THEATRELAND, v.at)).map((v) => ({ key: v.key, name: v.name, count: v.count, at: v.at, hasTenPlus: tenPlus(v) }))
+    const pins: Pin[] = venues
+      .filter((v) => !inside(THEATRELAND, v.at))
+      .map((v) => ({ key: v.key, name: v.name, count: v.count, at: v.at, hasTenPlus: tenPlus(v) }))
     if (inTown.length)
       pins.push({
         key: '__theatreland',
@@ -72,7 +80,8 @@ export function IllustratedMap({
   const river = useMemo(() => smooth(THAMES.map(project)), [project])
   const riverWidth = Math.min(22, Math.max(3, scale * 0.0024))
   const maxCount = Math.max(1, ...pins.map((p) => p.count))
-  const radius = (p: Pin) => (p.cluster ? 18 + 6 * Math.sqrt(p.count / maxCount) : 4 + (zoom === 'theatreland' ? 7 : 6) * Math.sqrt(p.count / maxCount))
+  const radius = (p: Pin) =>
+    p.cluster ? 18 + 6 * Math.sqrt(p.count / maxCount) : 4 + (zoom === 'theatreland' ? 7 : 6) * Math.sqrt(p.count / maxCount)
   // Biggest first, so small pins sit on top and stay tappable.
   const ordered = [...pins].sort((a, b) => b.count - a.count)
 
@@ -95,7 +104,12 @@ export function IllustratedMap({
   const sel = pins.find((p) => p.key === selected)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full touch-manipulation select-none" role="group" aria-label={zoom === 'theatreland' ? 'Map of Theatreland' : 'Map of London'}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="block h-auto w-full touch-manipulation select-none"
+      role="group"
+      aria-label={zoom === 'theatreland' ? 'Map of Theatreland' : 'Map of London'}
+    >
       <defs>
         <pattern id="map-dots" width="10" height="10" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.8" className="fill-pink-200 dark:fill-plum-700" />
@@ -114,14 +128,30 @@ export function IllustratedMap({
           <g key={p.name}>
             <ellipse cx={x} cy={y} rx={rx} ry={ry} className="fill-[#cfe3c6] dark:fill-[#2f4230]" />
             {p.label && rx > 22 && (
-              <text x={x} y={y + 3} textAnchor="middle" className="fill-[#5d7a52] text-[8px] font-semibold italic dark:fill-[#9cbc8f]">{p.name}</text>
+              <text x={x} y={y + 3} textAnchor="middle" className="fill-[#5d7a52] text-[8px] font-semibold italic dark:fill-[#9cbc8f]">
+                {p.name}
+              </text>
             )}
           </g>
         )
       })}
 
-      <path d={river} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={riverWidth} className="stroke-[#bcd3ee] dark:stroke-[#33476b]" />
-      <path d={river} fill="none" strokeLinecap="round" strokeWidth={Math.max(0.6, riverWidth * 0.08)} strokeDasharray="6 8" className="stroke-white/70 dark:stroke-white/20" />
+      <path
+        d={river}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={riverWidth}
+        className="stroke-[#bcd3ee] dark:stroke-[#33476b]"
+      />
+      <path
+        d={river}
+        fill="none"
+        strokeLinecap="round"
+        strokeWidth={Math.max(0.6, riverWidth * 0.08)}
+        strokeDasharray="6 8"
+        className="stroke-white/70 dark:stroke-white/20"
+      />
 
       {labels.map((a) => {
         const [x, y] = project(a.at)
@@ -172,18 +202,29 @@ export function IllustratedMap({
         )
       })}
 
-      {sel && !sel.cluster && (() => {
-        const [x, y] = project(sel.at)
-        const r = radius(sel)
-        const above = y - r - 8 > 14
-        const ty = above ? y - r - 7 : y + r + 14
-        const anchor = x < 80 ? 'start' : x > W - 80 ? 'end' : 'middle'
-        return (
-          <text x={x} y={ty} textAnchor={anchor} className="pointer-events-none fill-ink text-[11px] font-bold" paintOrder="stroke" stroke="var(--bg)" strokeWidth={4} strokeLinejoin="round">
-            {sel.name}
-          </text>
-        )
-      })()}
+      {sel &&
+        !sel.cluster &&
+        (() => {
+          const [x, y] = project(sel.at)
+          const r = radius(sel)
+          const above = y - r - 8 > 14
+          const ty = above ? y - r - 7 : y + r + 14
+          const anchor = x < 80 ? 'start' : x > W - 80 ? 'end' : 'middle'
+          return (
+            <text
+              x={x}
+              y={ty}
+              textAnchor={anchor}
+              className="pointer-events-none fill-ink text-[11px] font-bold"
+              paintOrder="stroke"
+              stroke="var(--bg)"
+              strokeWidth={4}
+              strokeLinejoin="round"
+            >
+              {sel.name}
+            </text>
+          )
+        })()}
     </svg>
   )
 }

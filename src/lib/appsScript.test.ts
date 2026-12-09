@@ -6,8 +6,18 @@ import { describe, expect, it } from 'vitest'
 import type { Visit } from './types'
 import { visit } from '../test/fixtures'
 
-interface Row { rowNum: number; id: string; stamp: string; fields: Record<string, unknown> }
-interface Plan { visits: Visit[]; rowWrites: { rowNum: number; visit: Visit }[]; appends: Visit[]; deletes: number[] }
+interface Row {
+  rowNum: number
+  id: string
+  stamp: string
+  fields: Record<string, unknown>
+}
+interface Plan {
+  visits: Visit[]
+  rowWrites: { rowNum: number; visit: Visit }[]
+  appends: Visit[]
+  deletes: number[]
+}
 interface Gs {
   COLUMNS: { key: string; header: string }[]
   headerMap(h: string[]): Record<string, number>
@@ -17,7 +27,11 @@ interface Gs {
   parseRating(v: unknown): string
   parseDate(v: unknown, env: Env): string
 }
-interface Env { now: string; newId(): string; fmtDate(d: Date): string }
+interface Env {
+  now: string
+  newId(): string
+  fmtDate(d: Date): string
+}
 
 const ctx = vm.createContext({})
 vm.runInContext(readFileSync(resolve(process.cwd(), 'apps-script/Code.gs'), 'utf8') + '\n;this.COLUMNS = COLUMNS', ctx)
@@ -43,7 +57,14 @@ class FakeSheet {
     const read = this.rows.map((values, i) => gs.readRow(values, cols, e, i + 2))
     const plan = gs.syncCore(read, this.known, client, e)
     for (const w of plan.rowWrites) gs.visitToCells(w.visit, cols, this.rows[w.rowNum - 2])
-    for (const v of plan.appends) this.rows.push(gs.visitToCells(v, cols, HEADER.map(() => '')))
+    for (const v of plan.appends)
+      this.rows.push(
+        gs.visitToCells(
+          v,
+          cols,
+          HEADER.map(() => ''),
+        ),
+      )
     for (const r of [...plan.deletes].sort((a, b) => b - a)) this.rows.splice(r - 2, 1)
     this.rows = this.rows.map((r) => r.map((c, i) => (i === cols.date && typeof c === 'string' && c ? new GsDate(c + 'T00:00:00Z') : c)))
     this.known = JSON.parse(JSON.stringify(plan.visits))
@@ -147,7 +168,15 @@ describe('Google Sheet sync (apps-script/Code.gs)', () => {
   it('shows plans as Coming up / Wishlist, and keeps fields the sheet has no column for', () => {
     const sheet = new FakeSheet()
     const plan = visit({ id: 'p', title: 'Oliver!', status: 'wishlist', rating: null, closingDate: '2027-01-10' })
-    const seen = visit({ id: 's', title: 'Hadestown', format: 'Musical', tags: ['cried'], ticketSource: 'Rush', subScores: { music: 9 }, cast: 'Grace Hodgett Young' })
+    const seen = visit({
+      id: 's',
+      title: 'Hadestown',
+      format: 'Musical',
+      tags: ['cried'],
+      ticketSource: 'Rush',
+      subScores: { music: 9 },
+      cast: 'Grace Hodgett Young',
+    })
     let app = sheet.sync([plan, seen])
     const row = (id: string) => sheet.rows.findIndex((r) => r[cols.id] === id)
     expect(sheet.get(row('p'), 'status')).toBe('Wishlist')
@@ -160,13 +189,29 @@ describe('Google Sheet sync (apps-script/Code.gs)', () => {
     sheet.cell(row('s'), 'tags', 'cried, Tony winner', '2026-05-30T10:00:00.000Z')
     app = sheet.sync(app)
     expect(app.find((v) => v.id === 'p')).toMatchObject({ status: 'booked', closingDate: '2027-01-10' })
-    expect(app.find((v) => v.id === 's')).toMatchObject({ tags: ['cried', 'Tony winner'], subScores: { music: 9 }, cast: 'Grace Hodgett Young', format: 'Musical', ticketSource: 'Rush' })
+    expect(app.find((v) => v.id === 's')).toMatchObject({
+      tags: ['cried', 'Tony winner'],
+      subScores: { music: 9 },
+      cast: 'Grace Hodgett Young',
+      format: 'Musical',
+      ticketSource: 'Rush',
+    })
     expect(app.find((v) => v.id === 's')!.status).toBeUndefined()
   })
 
   it('reads ratings and dates the way people type them', () => {
     const e = env()
-    expect(['10+', '11', '7½', '7,5', '8/10', '8.3', '0', 'meh', ''].map(gs.parseRating)).toEqual(['10+', '10+', '7.5', '7.5', '8', '8.5', '1', '', ''])
+    expect(['10+', '11', '7½', '7,5', '8/10', '8.3', '0', 'meh', ''].map(gs.parseRating)).toEqual([
+      '10+',
+      '10+',
+      '7.5',
+      '7.5',
+      '8',
+      '8.5',
+      '1',
+      '',
+      '',
+    ])
     expect(['2026-3-4', '04/03/2026', '4.3.26', 'soon'].map((d) => gs.parseDate(d, e))).toEqual(['2026-03-04', '2026-03-04', '2026-03-04', ''])
   })
 })

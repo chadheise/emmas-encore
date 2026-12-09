@@ -25,7 +25,9 @@ export function GroupDetail({ kind }: { kind: Kind }) {
     return (
       <div className="py-20 text-center">
         <p className="text-muted">Nothing here yet.</p>
-        <Link to="/" className="btn-primary mt-6">Back to diary</Link>
+        <Link to="/" className="btn-primary mt-6">
+          Back to diary
+        </Link>
       </div>
     )
 
@@ -42,7 +44,13 @@ export function GroupDetail({ kind }: { kind: Kind }) {
       <div className={kind === 'show' ? 'mb-6 flex flex-col gap-5 sm:flex-row sm:items-start' : ''}>
         {kind === 'show' && (
           <Poster
-            show={{ title: group.name, category: group.visits[0].category, format: group.visits.find((v) => v.format)?.format, venue: second.length === 1 ? second[0].name : undefined, year: group.visits[0].year }}
+            show={{
+              title: group.name,
+              category: group.visits[0].category,
+              format: group.visits.find((v) => v.format)?.format,
+              venue: second.length === 1 ? second[0].name : undefined,
+              year: group.visits[0].year,
+            }}
             className="mx-auto w-44 shrink-0 rounded-2xl shadow-[0_18px_40px_-18px_rgba(45,27,46,0.7)] ring-1 ring-black/5 sm:mx-0 sm:w-48"
           />
         )}
@@ -71,7 +79,11 @@ export function GroupDetail({ kind }: { kind: Kind }) {
               </Link>
             ))}
           {companions.slice(0, 8).map((p) => (
-            <Link key={p.key} to={`/person/${encodeURIComponent(p.key)}`} className="inline-flex items-center gap-1.5 rounded-full bg-pink-100 px-3 py-1.5 text-pink-800 hover:bg-pink-200 dark:bg-pink-900/50 dark:text-pink-100">
+            <Link
+              key={p.key}
+              to={`/person/${encodeURIComponent(p.key)}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-pink-100 px-3 py-1.5 text-pink-800 hover:bg-pink-200 dark:bg-pink-900/50 dark:text-pink-100"
+            >
               <Users className="h-3.5 w-3.5" />
               {p.name} <span className="opacity-70">×{p.count}</span>
             </Link>

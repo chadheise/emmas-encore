@@ -36,7 +36,10 @@ describe('venue locations', () => {
       visit({ venue: '' }),
     ]
     const { placed, unplaced } = mapVenues(vs)
-    expect(placed.map((p) => [p.name, p.count])).toEqual([['Young Vic', 2], ['The Old Vic', 1]])
+    expect(placed.map((p) => [p.name, p.count])).toEqual([
+      ['Young Vic', 2],
+      ['The Old Vic', 1],
+    ])
     expect(unplaced.map((p) => p.name)).toEqual(['A pub somewhere'])
   })
 })
@@ -55,7 +58,13 @@ describe('map geometry', () => {
     const [x2, y2] = project([THEATRELAND.south, THEATRELAND.east])
     expect(x1).toBeLessThan(x2)
     expect(y1).toBeLessThan(y2)
-    for (const v of [x1, x2]) expect(v).toBeGreaterThanOrEqual(-0.001), expect(v).toBeLessThanOrEqual(400.001)
-    for (const v of [y1, y2]) expect(v).toBeGreaterThanOrEqual(-0.001), expect(v).toBeLessThanOrEqual(300.001)
+    for (const v of [x1, x2]) {
+      expect(v).toBeGreaterThanOrEqual(-0.001)
+      expect(v).toBeLessThanOrEqual(400.001)
+    }
+    for (const v of [y1, y2]) {
+      expect(v).toBeGreaterThanOrEqual(-0.001)
+      expect(v).toBeLessThanOrEqual(300.001)
+    }
   })
 })

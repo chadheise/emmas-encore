@@ -6,17 +6,9 @@
 /** Mask outline in a 100×110 box: broad brow, pointed chin. */
 const FACE = 'M8 14C30 2 70 2 92 14C97 52 80 92 50 107C20 92 3 52 8 14Z'
 /** Comedy: laughing crescent eyes and a wide grin. */
-const COMEDY = [
-  'M20 44Q31 27 43 44Q31 36 20 44Z',
-  'M57 44Q69 27 80 44Q69 36 57 44Z',
-  'M22 61Q50 98 78 61Q50 77 22 61Z',
-]
+const COMEDY = ['M20 44Q31 27 43 44Q31 36 20 44Z', 'M57 44Q69 27 80 44Q69 36 57 44Z', 'M22 61Q50 98 78 61Q50 77 22 61Z']
 /** Tragedy: drooping eyes, raised brows and a frown. */
-const TRAGEDY = [
-  'M19 36L43 45Q34 56 23 48Z',
-  'M81 36L57 45Q66 56 77 48Z',
-  'M27 88Q50 61 73 88Q50 76 27 88Z',
-]
+const TRAGEDY = ['M19 36L43 45Q34 56 23 48Z', 'M81 36L57 45Q66 56 77 48Z', 'M27 88Q50 61 73 88Q50 76 27 88Z']
 
 function face(id: string, features: string[], fill: string, transform: string): string {
   return (

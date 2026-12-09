@@ -8,12 +8,14 @@ A pink, mobile-first PWA where Emma logs and rates the shows she sees in London.
 npm install
 npm run dev         # http://localhost:5173
 npm test            # Vitest, jsdom
-npm run e2e         # Playwright: e2e/, iPhone (WebKit) and desktop (Chromium); starts its own dev server
+npm run e2e         # Playwright: e2e/, Android (Pixel, Chromium), iPhone (WebKit) and desktop; starts its own dev servers
 npm run typecheck   # tsc -b
+npm run lint        # ESLint (including the React hooks rules)
+npm run format      # Prettier; CI runs format:check
 npm run build       # tsc -b && vite build → dist/
 ```
 
-CI (`.github/workflows/deploy.yml`) runs the unit tests, the browser tests and the build on every PR and push, and deploys `main` to GitHub Pages: https://chadheise.github.io/emmas-encore/
+CI (`.github/workflows/deploy.yml`) runs lint, the format check, the unit tests, the browser tests and the build on every PR and push, and deploys `main` to GitHub Pages: https://chadheise.github.io/emmas-encore/
 
 ## How it fits together
 
@@ -26,11 +28,11 @@ CI (`.github/workflows/deploy.yml`) runs the unit tests, the browser tests and t
 - **Stats** are pure functions in `src/lib/stats.ts`, `insights.ts`, `milestones.ts` and `recap.ts`, each with tests.
 - **Venue map** (Stats → Map, `src/pages/stats/VenueMap.tsx`): venue coordinates live in `src/lib/places.ts` (approximate, from memory: fix any that are off). A venue added to `LONDON_VENUES` needs coordinates there too; a test checks it. Two styles: `IllustratedMap` (SVG, offline) and `StreetMap` (Leaflet with OpenStreetMap tiles, lazy-loaded, needs a connection; please keep OSM's attribution).
 - **Posters:** `src/lib/poster.ts` draws a deterministic SVG per show from a hash of its normalised title, so nothing is stored or synced. `components/Poster.tsx` renders it; Settings can turn them off on tickets.
-- **Calendar reminders:** `src/lib/calendar.ts` builds `.ics` files (Europe/London times, alarms) that her phone's calendar imports. There are no push notifications, because there's no server.
+- **Calendar reminders:** `src/lib/calendar.ts` makes Google Calendar links (`action=TEMPLATE`, `ctz=Europe/London`) for Android, whose Google Calendar can't import files, and `.ics` files (with alarms) for Apple, Samsung and Outlook. `components/CalendarSheet.tsx` offers both. A Google link can't carry an alert, so the closing reminder is an event on the nudge day instead. There are no push notifications, because there's no server.
 
 ## Rules that are easy to get wrong
 
-- **Ratings:** 1–10 in half points, plus `tenPlus`. A 10+ counts as **11** when sorting and averaging (`score()` in `src/lib/rating.ts`) but is always *shown* as "10+", never 11.
+- **Ratings:** 1–10 in half points, plus `tenPlus`. A 10+ counts as **11** when sorting and averaging (`score()` in `src/lib/rating.ts`) but is always _shown_ as "10+", never 11.
 - **Dates:** only the title and `year` are required. `date`, venue and rating are optional. Undated shows sort to the end of their year, and stats that need a day (months, calendar, streaks, weekdays) use dated shows only. Averages use rated shows only.
 - **Categories:** Theatre, Comedy, Music, Dance, Opera, Other, and she can add her own. Musicals are Theatre with format "Musical"; there's no Musical category.
 - **Routes** are hash-based (`/#/stats`), so any static host works.
@@ -43,7 +45,10 @@ CI (`.github/workflows/deploy.yml`) runs the unit tests, the browser tests and t
 - Icons and artwork are generated from `src/lib/art.ts`. After changing them, run `node scripts/make-icons.mts`.
 - Keep `README.md` and `docs/google-sheet-setup.md` up to date when features or the sheet change. Don't repeat the guide in the README.
 
-## Things to check on her iPhone
+## Things to check on her phone
 
-- Calendar files: Safari should offer *Add to Calendar*. If it doesn't from the home-screen app, opening the site in Safari works.
+Emma uses an **Android phone with Chrome**, so design and test for that first (the `android` Playwright project); iPhone should still work.
+
+- Calendar: _Google Calendar_ should open the Calendar app (or calendar.google.com) with the show filled in, ready to save.
+- Install: Settings shows _Install the app_ once Chrome offers it (`src/lib/install.ts` keeps Chrome's `beforeinstallprompt`).
 - The street map's dark mode uses a CSS filter on the tiles; headless WebKit screenshots don't show it.

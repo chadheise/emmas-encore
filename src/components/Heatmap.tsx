@@ -50,13 +50,17 @@ export function Heatmap({ year, days }: { year: number; days: Map<string, Visit[
         <div className="inline-flex flex-col gap-1">
           <div className="flex gap-[3px] pl-7 text-[10px] text-muted">
             {monthStarts.map((m, i) => (
-              <span key={i} className="w-3 overflow-visible whitespace-nowrap">{m}</span>
+              <span key={i} className="w-3 overflow-visible whitespace-nowrap">
+                {m}
+              </span>
             ))}
           </div>
           <div className="flex gap-[3px]">
             <div className="flex w-6 flex-col gap-[3px] text-[10px] leading-3 text-muted">
               {['M', '', 'W', '', 'F', '', 'S'].map((l, i) => (
-                <span key={i} className="h-3">{l}</span>
+                <span key={i} className="h-3">
+                  {l}
+                </span>
               ))}
             </div>
             {weeks.map((w, i) => (

@@ -32,13 +32,13 @@ export function TicketCard({ visit, showDate = true }: { visit: Visit; showDate?
         {stub && (
           <div className="flex w-14 shrink-0 flex-col items-center justify-center pl-2 text-center">
             <>
-                <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">
-                  {d!.toLocaleDateString('en-GB', { weekday: 'short' })}
-                </span>
-                <span className="font-display text-2xl leading-none font-bold">{d!.getDate()}</span>
-                <span className="text-[11px] font-semibold tracking-wider text-pink-600 uppercase dark:text-pink-300">
-                  {d!.toLocaleDateString('en-GB', { month: 'short' })}
-                </span>
+              <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">
+                {d!.toLocaleDateString('en-GB', { weekday: 'short' })}
+              </span>
+              <span className="font-display text-2xl leading-none font-bold">{d!.getDate()}</span>
+              <span className="text-[11px] font-semibold tracking-wider text-pink-600 uppercase dark:text-pink-300">
+                {d!.toLocaleDateString('en-GB', { month: 'short' })}
+              </span>
             </>
           </div>
         )}

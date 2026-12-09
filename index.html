@@ -14,9 +14,8 @@
     <script>
       // Apply theme before first paint to avoid a flash.
       try {
-        var t = JSON.parse((localStorage.getItem('encore:settings') || localStorage.getItem('satd:settings')) || '{}').theme || 'system';
-        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
-          document.documentElement.classList.add('dark');
+        var t = JSON.parse(localStorage.getItem('encore:settings') || localStorage.getItem('satd:settings') || '{}').theme || 'system'
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
       } catch (e) {}
     </script>
   </head>

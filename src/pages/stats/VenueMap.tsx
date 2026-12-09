@@ -92,7 +92,8 @@ export function VenueMap({ vs }: { vs: Visit[] }) {
         </div>
 
         <p className="mt-2 text-xs text-muted">
-          {plural(shown.length, 'venue')} · {plural(visitsShown, 'visit')}. Bigger pins mean more visits; a gold ring means a 10+ night there. Tap a pin for details.
+          {plural(shown.length, 'venue')} · {plural(visitsShown, 'visit')}. Bigger pins mean more visits; a gold ring means a 10+ night there. Tap a
+          pin for details.
         </p>
       </Card>
 
@@ -105,7 +106,8 @@ export function VenueMap({ vs }: { vs: Visit[] }) {
                 {plural(chosen.count, 'visit')}
                 {chosen.avg != null && (
                   <>
-                    {' '}· <Star className="inline h-3.5 w-3.5 -translate-y-px" aria-hidden /> avg {formatAverage(chosen.avg)}
+                    {' '}
+                    · <Star className="inline h-3.5 w-3.5 -translate-y-px" aria-hidden /> avg {formatAverage(chosen.avg)}
                   </>
                 )}
                 {chosen.approximate && ' · placed by neighbourhood'}
@@ -118,7 +120,9 @@ export function VenueMap({ vs }: { vs: Visit[] }) {
           <ul className="mt-3 space-y-1 text-sm">
             {chosen.visits.slice(0, 5).map((v) => (
               <li key={v.id} className="flex justify-between gap-3">
-                <Link to={`/visit/${v.id}`} className="truncate font-semibold hover:text-pink-600 dark:hover:text-pink-300">{v.title}</Link>
+                <Link to={`/visit/${v.id}`} className="truncate font-semibold hover:text-pink-600 dark:hover:text-pink-300">
+                  {v.title}
+                </Link>
                 <span className="shrink-0 text-muted">{v.date ? v.date.slice(0, 4) : v.year}</span>
               </li>
             ))}
@@ -133,7 +137,9 @@ export function VenueMap({ vs }: { vs: Visit[] }) {
           {unplaced.map((g, i) => (
             <span key={g.key}>
               {i > 0 && ', '}
-              <Link to={`/venue/${encodeURIComponent(g.key)}`} className="underline decoration-line underline-offset-2">{g.name}</Link>
+              <Link to={`/venue/${encodeURIComponent(g.key)}`} className="underline decoration-line underline-offset-2">
+                {g.name}
+              </Link>
             </span>
           ))}
           .

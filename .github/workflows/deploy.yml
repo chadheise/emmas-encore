@@ -11,8 +11,9 @@ permissions:
   pages: write
   id-token: write
 
+# A newer push to the same branch or PR replaces an older run. Deploys have their own group (below), so a PR never cancels one.
 concurrency:
-  group: pages
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       # Ask Pages for the live site path, so a renamed repo (or a re-run of an old run) still builds for the right URL.
       - id: pages
@@ -39,7 +42,8 @@ jobs:
         with:
           path: dist
 
-  # Browser tests (Playwright): log a show, the venue map and calendar reminders, on an iPhone (WebKit) and a desktop.
+  # Browser tests (Playwright): logging a show, the venue map, calendar reminders, the password screen and offline use,
+  # on an Android phone (Chromium, what Emma uses), an iPhone (WebKit) and a desktop.
   e2e:
     runs-on: ubuntu-latest
     steps:
@@ -62,6 +66,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: [build, e2e]
     runs-on: ubuntu-latest
+    # One deploy at a time, and never cancel one halfway.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

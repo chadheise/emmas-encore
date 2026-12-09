@@ -89,9 +89,7 @@ export function RatingPicker({ rating, tenPlus, onChange }: Props) {
             celebrate(plusRef.current)
           }}
           className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl font-display text-xl font-bold transition-all active:scale-[0.98] ${
-            tenPlus
-              ? 'foil shadow-[0_8px_24px_-8px_rgba(212,167,60,0.9)]'
-              : 'bg-surface-2 ring-1 ring-gold-400/60 hover:ring-gold-500'
+            tenPlus ? 'foil shadow-[0_8px_24px_-8px_rgba(212,167,60,0.9)]' : 'bg-surface-2 ring-1 ring-gold-400/60 hover:ring-gold-500'
           }`}
         >
           <Sparkles className={`h-5 w-5 ${tenPlus ? '' : 'text-gold-500'}`} aria-hidden />

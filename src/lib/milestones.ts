@@ -36,7 +36,15 @@ export function milestones(all: Visit[]): Milestone[] {
   const out: Milestone[] = []
   const nth = (n: number) => vs[n - 1] ?? null
 
-  for (const [n, title, emoji] of COUNTS) out.push({ id: `count-${n}`, title, emoji, detail: n === 1 ? 'Your first show in the diary' : `${n} shows seen`, at: nth(n), progress: [Math.min(vs.length, n), n] })
+  for (const [n, title, emoji] of COUNTS)
+    out.push({
+      id: `count-${n}`,
+      title,
+      emoji,
+      detail: n === 1 ? 'Your first show in the diary' : `${n} shows seen`,
+      at: nth(n),
+      progress: [Math.min(vs.length, n), n],
+    })
 
   const firstOf = (id: string, title: string, emoji: string, detail: string, test: (v: Visit) => boolean) =>
     out.push({ id, title, emoji, detail, at: vs.find(test) ?? null })
@@ -69,7 +77,14 @@ export function milestones(all: Visit[]): Milestone[] {
   running('west-end-10', 'West End wanderer', '🎠', '10 West End theatres', 10, westEnd)
   running('west-end-20', 'West End regular', '🏙️', '20 West End theatres', 20, westEnd)
   running('west-end-all', 'Full house', '🏆', `All ${WEST_END_THEATRES.length} West End theatres`, WEST_END_THEATRES.length, westEnd)
-  running('nt-all', 'National treasure', '🎡', 'All three National Theatre stages', NT_STAGES.length, (v) => NT_STAGES.find((t) => sameVenue(t, v.venue)) ?? null)
+  running(
+    'nt-all',
+    'National treasure',
+    '🎡',
+    'All three National Theatre stages',
+    NT_STAGES.length,
+    (v) => NT_STAGES.find((t) => sameVenue(t, v.venue)) ?? null,
+  )
 
   const countWhere = (id: string, title: string, emoji: string, detail: string, target: number, test: (v: Visit) => boolean) => {
     const hits = vs.filter(test)
@@ -82,18 +97,49 @@ export function milestones(all: Visit[]): Milestone[] {
   // Same title seen again.
   const titles = new Map<string, Visit[]>()
   for (const v of vs) titles.set(normKey(v.title), [...(titles.get(normKey(v.title)) ?? []), v])
-  out.push({ id: 'rewatch', title: 'Encore!', emoji: '🔁', detail: 'Went back to see a show again', at: [...titles.values()].filter((g) => g.length > 1).map((g) => g[1]).sort(byOrder(vs))[0] ?? null })
+  out.push({
+    id: 'rewatch',
+    title: 'Encore!',
+    emoji: '🔁',
+    detail: 'Went back to see a show again',
+    at:
+      [...titles.values()]
+        .filter((g) => g.length > 1)
+        .map((g) => g[1])
+        .sort(byOrder(vs))[0] ?? null,
+  })
 
   // Two shows in one day.
   const days = new Map<string, Visit[]>()
   for (const v of vs) if (v.date) days.set(v.date, [...(days.get(v.date) ?? []), v])
-  out.push({ id: 'double-header', title: 'Double bill', emoji: '🎬', detail: 'Two shows in one day', at: [...days.values()].filter((g) => g.length > 1).map((g) => g[1]).sort(byOrder(vs))[0] ?? null })
+  out.push({
+    id: 'double-header',
+    title: 'Double bill',
+    emoji: '🎬',
+    detail: 'Two shows in one day',
+    at:
+      [...days.values()]
+        .filter((g) => g.length > 1)
+        .map((g) => g[1])
+        .sort(byOrder(vs))[0] ?? null,
+  })
 
   // A big year.
   const years = new Map<number, Visit[]>()
   for (const v of vs) years.set(v.year, [...(years.get(v.year) ?? []), v])
-  const big = [...years.values()].filter((g) => g.length >= 50).map((g) => g[49]).sort(byOrder(vs))[0] ?? null
-  out.push({ id: 'year-50', title: 'Fifty in a year', emoji: '📆', detail: '50 shows in a single year', at: big, progress: [Math.min(50, Math.max(0, ...[...years.values()].map((g) => g.length))), 50] })
+  const big =
+    [...years.values()]
+      .filter((g) => g.length >= 50)
+      .map((g) => g[49])
+      .sort(byOrder(vs))[0] ?? null
+  out.push({
+    id: 'year-50',
+    title: 'Fifty in a year',
+    emoji: '📆',
+    detail: '50 shows in a single year',
+    at: big,
+    progress: [Math.min(50, Math.max(0, ...[...years.values()].map((g) => g.length))), 50],
+  })
 
   // Superfan: a show or performer seen three or more times.
   const fans = new Map<string, { name: string; vs: Visit[] }>()
@@ -105,7 +151,8 @@ export function milestones(all: Visit[]): Milestone[] {
     fans.set(k, f)
   }
   for (const [k, f] of fans)
-    if (f.vs.length >= 3) out.push({ id: `superfan:${k}`, title: `${f.name} superfan`, emoji: '💖', detail: `Seen ${f.vs.length} times`, at: f.vs[2] })
+    if (f.vs.length >= 3)
+      out.push({ id: `superfan:${k}`, title: `${f.name} superfan`, emoji: '💖', detail: `Seen ${f.vs.length} times`, at: f.vs[2] })
 
   return out
 }

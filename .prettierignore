@@ -1,0 +1,8 @@
+dist
+dev-dist
+public
+data
+package-lock.json
+test-results
+playwright-report
+apps-script

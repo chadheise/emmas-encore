@@ -55,7 +55,12 @@ export function Diary() {
         (!person || v.people.some((p) => normKey(p) === person)) &&
         (!minRating || (score(v) ?? 0) >= minRating) &&
         (!fav || v.favourite) &&
-        (!nq || normKey([v.title, v.venue, v.notes, v.seat, ...v.people, v.format ?? '', ...(v.tags ?? []), v.cast ?? '', v.performer ?? '', v.tour ?? ''].join(' ')).includes(nq)),
+        (!nq ||
+          normKey(
+            [v.title, v.venue, v.notes, v.seat, ...v.people, v.format ?? '', ...(v.tags ?? []), v.cast ?? '', v.performer ?? '', v.tour ?? ''].join(
+              ' ',
+            ),
+          ).includes(nq)),
     )
   }, [visits, q, cat, year, venue, person, minRating, fav])
 
@@ -216,7 +221,10 @@ export function Diary() {
             {plural(filtered.length, 'show')} found
             {filtered.length > 0 && <> · avg {formatAverage(summary(filtered).avgScore)}</>}
           </span>
-          <button className="inline-flex items-center gap-1 font-semibold text-pink-600 dark:text-pink-300" onClick={() => setParams({}, { replace: true })}>
+          <button
+            className="inline-flex items-center gap-1 font-semibold text-pink-600 dark:text-pink-300"
+            onClick={() => setParams({}, { replace: true })}
+          >
             <X className="h-4 w-4" /> Clear
           </button>
         </div>
@@ -264,8 +272,14 @@ function UpNext() {
   return (
     <div className="mb-5 space-y-3">
       {due.map((v) => (
-        <Link key={v.id} to={`/rate/${v.id}`} className="flex min-h-16 items-center gap-3 rounded-3xl bg-surface p-4 ring-2 ring-pink-400 active:scale-[0.99]">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink-500 text-white"><Star className="h-6 w-6" /></span>
+        <Link
+          key={v.id}
+          to={`/rate/${v.id}`}
+          className="flex min-h-16 items-center gap-3 rounded-3xl bg-surface p-4 ring-2 ring-pink-400 active:scale-[0.99]"
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink-500 text-white">
+            <Star className="h-6 w-6" />
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold tracking-wider text-pink-600 uppercase dark:text-pink-300">Curtain down</span>
             <span className="block truncate font-display text-lg font-bold">How was {v.title}?</span>
@@ -274,14 +288,22 @@ function UpNext() {
         </Link>
       ))}
       {now.map((v) => (
-        <Link key={v.id} to={`/visit/${v.id}`} className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-gold-300/40 to-surface p-4 ring-1 ring-gold-400/60">
+        <Link
+          key={v.id}
+          to={`/visit/${v.id}`}
+          className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-gold-300/40 to-surface p-4 ring-1 ring-gold-400/60"
+        >
           <CalendarClock className="h-7 w-7 shrink-0 text-gold-600" aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold tracking-wider text-gold-700 uppercase dark:text-gold-300">{v.time === 'matinee' ? 'This afternoon' : 'Tonight'}</span>
+            <span className="block text-xs font-semibold tracking-wider text-gold-700 uppercase dark:text-gold-300">
+              {v.time === 'matinee' ? 'This afternoon' : 'Tonight'}
+            </span>
             <span className="block truncate font-display text-lg font-bold">{v.title}</span>
             <span className="block truncate text-sm text-muted">{[v.venue, v.seat].filter(Boolean).join(' · ')}</span>
           </span>
-          <span className="text-2xl" aria-hidden>🎭</span>
+          <span className="text-2xl" aria-hidden>
+            🎭
+          </span>
         </Link>
       ))}
       {closing.length > 0 && (
@@ -299,7 +321,10 @@ function UpNext() {
           <History className="h-6 w-6 shrink-0 text-pink-500" aria-hidden />
           <span className="min-w-0 flex-1 text-sm">
             <span className="block text-xs font-semibold tracking-wider text-muted uppercase">On this day, {memories[0].year}</span>
-            <b>{memories[0].title}</b> <span className="text-muted">{[memories[0].venue, ratingLabel(memories[0]) !== '–' ? `rated ${ratingLabel(memories[0])}` : null].filter(Boolean).join(' · ')}</span>
+            <b>{memories[0].title}</b>{' '}
+            <span className="text-muted">
+              {[memories[0].venue, ratingLabel(memories[0]) !== '–' ? `rated ${ratingLabel(memories[0])}` : null].filter(Boolean).join(' · ')}
+            </span>
             {memories.length > 1 && <span className="text-muted"> · and {memories.length - 1} more</span>}
           </span>
         </Link>

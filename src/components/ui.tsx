@@ -14,7 +14,13 @@ export function PageHeader({ title, kicker, children }: { title: ReactNode; kick
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`min-w-0 rounded-3xl bg-surface p-4 shadow-[0_8px_30px_-12px_rgba(184,35,90,0.18)] ring-1 ring-line/70 sm:p-5 dark:shadow-none ${className}`}>{children}</section>
+  return (
+    <section
+      className={`min-w-0 rounded-3xl bg-surface p-4 shadow-[0_8px_30px_-12px_rgba(184,35,90,0.18)] ring-1 ring-line/70 sm:p-5 dark:shadow-none ${className}`}
+    >
+      {children}
+    </section>
+  )
 }
 
 export function CardTitle({ children, icon: Icon, right }: { children: ReactNode; icon?: LucideIcon; right?: ReactNode }) {
@@ -29,9 +35,23 @@ export function CardTitle({ children, icon: Icon, right }: { children: ReactNode
   )
 }
 
-export function StatTile({ label, value, sub, icon: Icon, gold }: { label: string; value: ReactNode; sub?: ReactNode; icon?: LucideIcon; gold?: boolean }) {
+export function StatTile({
+  label,
+  value,
+  sub,
+  icon: Icon,
+  gold,
+}: {
+  label: string
+  value: ReactNode
+  sub?: ReactNode
+  icon?: LucideIcon
+  gold?: boolean
+}) {
   return (
-    <div className={`relative overflow-hidden rounded-3xl p-4 ring-1 ${gold ? 'bg-gradient-to-br from-gold-300/40 to-surface ring-gold-400/50' : 'bg-surface ring-line/70'}`}>
+    <div
+      className={`relative overflow-hidden rounded-3xl p-4 ring-1 ${gold ? 'bg-gradient-to-br from-gold-300/40 to-surface ring-gold-400/50' : 'bg-surface ring-line/70'}`}
+    >
       {Icon && <Icon className={`absolute top-3 right-3 h-5 w-5 ${gold ? 'text-gold-600' : 'text-pink-400'}`} aria-hidden />}
       <p className="text-xs font-semibold tracking-wider text-muted uppercase">{label}</p>
       <p className={`mt-1 font-display text-3xl font-bold tabular-nums ${gold ? 'text-gold-700 dark:text-gold-300' : ''}`}>{value}</p>
@@ -40,7 +60,19 @@ export function StatTile({ label, value, sub, icon: Icon, gold }: { label: strin
   )
 }
 
-export function Field({ label, htmlFor, children, hint, required }: { label: string; htmlFor?: string; children: ReactNode; hint?: ReactNode; required?: boolean }) {
+export function Field({
+  label,
+  htmlFor,
+  children,
+  hint,
+  required,
+}: {
+  label: string
+  htmlFor?: string
+  children: ReactNode
+  hint?: ReactNode
+  required?: boolean
+}) {
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold">
@@ -54,11 +86,25 @@ export function Field({ label, htmlFor, children, hint, required }: { label: str
 }
 
 export function Segmented<T extends string>({
-  value, options, onChange, label, size = 'md',
-}: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; label: string; size?: 'md' | 'lg' }) {
+  value,
+  options,
+  onChange,
+  label,
+  size = 'md',
+}: {
+  value: T
+  options: { value: T; label: ReactNode }[]
+  onChange: (v: T) => void
+  label: string
+  size?: 'md' | 'lg'
+}) {
   const lg = size === 'lg'
   return (
-    <div role="radiogroup" aria-label={label} className={`${lg ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex'} rounded-2xl bg-surface-2 p-1 ring-1 ring-line`}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={`${lg ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex'} rounded-2xl bg-surface-2 p-1 ring-1 ring-line`}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -75,7 +121,19 @@ export function Segmented<T extends string>({
   )
 }
 
-export function Chip({ active, onClick, children, color, big }: { active: boolean; onClick: () => void; children: ReactNode; color?: string; big?: boolean }) {
+export function Chip({
+  active,
+  onClick,
+  children,
+  color,
+  big,
+}: {
+  active: boolean
+  onClick: () => void
+  children: ReactNode
+  color?: string
+  big?: boolean
+}) {
   return (
     <button
       type="button"
@@ -124,5 +182,19 @@ function Curtain() {
       <path d="M10 22q15 10 30 0t30 0 30 0 30 0 30 0 30 0" fill="#D4A73C" />
       <path d="M92 94l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1z" fill="#D4A73C" />
     </svg>
+  )
+}
+
+/** An on/off switch with a label and optional hint. */
+export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  return (
+    <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 ring-1 ring-line">
+      <span>
+        <span className="block text-sm font-semibold">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+      <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="relative h-7 w-12 shrink-0 rounded-full bg-[var(--grid)] transition-colors peer-checked:bg-pink-500 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-500 after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
+    </label>
   )
 }

@@ -27,14 +27,44 @@ describe('logging a show', () => {
     expect(within(card).getByText('Sophie')).toBeInTheDocument()
 
     const saved = JSON.parse(localStorage.getItem('encore:visits')!)
-    expect(saved[0]).toMatchObject({ title: 'Hamlet', venue: 'The Old Vic', rating: 10, tenPlus: true, pricePaid: 25, priceRetail: 85, people: ['Sophie'] })
+    expect(saved[0]).toMatchObject({
+      title: 'Hamlet',
+      venue: 'The Old Vic',
+      rating: 10,
+      tenPlus: true,
+      pricePaid: 25,
+      priceRetail: 85,
+      people: ['Sophie'],
+    })
   })
 })
 
 describe('migration', () => {
   it('moves old Musical entries under Theatre', async () => {
     localStorage.setItem('encore:settings', JSON.stringify({ theme: 'light', categories: ['Theatre', 'Musical', 'Comedy'] }))
-    localStorage.setItem('encore:visits', JSON.stringify([{ id: 'a', title: 'Wicked', category: 'Musical', venue: 'Apollo Victoria Theatre', date: '2026-01-01', time: null, rating: 9, tenPlus: false, pricePaid: null, priceRetail: null, seat: '', people: [], notes: '', favourite: false, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }]))
+    localStorage.setItem(
+      'encore:visits',
+      JSON.stringify([
+        {
+          id: 'a',
+          title: 'Wicked',
+          category: 'Musical',
+          venue: 'Apollo Victoria Theatre',
+          date: '2026-01-01',
+          time: null,
+          rating: 9,
+          tenPlus: false,
+          pricePaid: null,
+          priceRetail: null,
+          seat: '',
+          people: [],
+          notes: '',
+          favourite: false,
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        },
+      ]),
+    )
     window.location.hash = '#/'
     render(<App />)
     expect(await screen.findByRole('link', { name: /Wicked/ })).toHaveTextContent('Theatre')
@@ -118,12 +148,33 @@ describe('date shortcuts', () => {
 
 describe('canonical names', () => {
   it('merges spellings when upgrading, and drops the old sync settings', async () => {
-    localStorage.setItem('encore:settings', JSON.stringify({ version: 3, theme: 'light', categories: ['Theatre'], supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'k' }))
-    const base = { category: 'Theatre', year: 2026, date: null, time: null, rating: 8, tenPlus: false, pricePaid: null, priceRetail: null, seat: '', people: [], notes: '', favourite: false, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
-    localStorage.setItem('encore:visits', JSON.stringify([
-      { ...base, id: 'a', title: 'two strangers', venue: 'criterion theatre' },
-      { ...base, id: 'b', title: 'Hello Dolly', venue: 'Palladium' },
-    ]))
+    localStorage.setItem(
+      'encore:settings',
+      JSON.stringify({ version: 3, theme: 'light', categories: ['Theatre'], supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'k' }),
+    )
+    const base = {
+      category: 'Theatre',
+      year: 2026,
+      date: null,
+      time: null,
+      rating: 8,
+      tenPlus: false,
+      pricePaid: null,
+      priceRetail: null,
+      seat: '',
+      people: [],
+      notes: '',
+      favourite: false,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    }
+    localStorage.setItem(
+      'encore:visits',
+      JSON.stringify([
+        { ...base, id: 'a', title: 'two strangers', venue: 'criterion theatre' },
+        { ...base, id: 'b', title: 'Hello Dolly', venue: 'Palladium' },
+      ]),
+    )
     window.location.hash = '#/'
     render(<App />)
     expect(await screen.findByRole('link', { name: /Two Strangers \(Carry a Cake Across New York\)/ })).toHaveTextContent('Criterion Theatre')

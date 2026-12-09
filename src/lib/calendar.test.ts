@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarFile, closingEvent, fold, icsText, showEvent } from './calendar'
+import { calendarFile, closingEvent, fold, googleClosingLink, googleShowLink, icsText, nudgeDay, showEvent } from './calendar'
 import { visit } from '../test/fixtures'
 
 const NOW = new Date('2026-12-08T10:00:00Z')
@@ -7,7 +7,10 @@ const lines = (ics: string) => ics.replace(/\r\n /g, '').split('\r\n')
 
 describe('calendar reminders', () => {
   it('puts an evening show at 7.30pm London time, ending after its running time', () => {
-    const e = showEvent(visit({ id: 'a', title: 'Hamlet', date: '2026-12-12', time: 'evening', runtime: 195, venue: 'The Old Vic', status: 'booked' }), NOW)!
+    const e = showEvent(
+      visit({ id: 'a', title: 'Hamlet', date: '2026-12-12', time: 'evening', runtime: 195, venue: 'The Old Vic', status: 'booked' }),
+      NOW,
+    )!
     expect(e).toContain('DTSTART;TZID=Europe/London:20261212T193000')
     expect(e).toContain('DTEND;TZID=Europe/London:20261212T224500')
     expect(e).toContain('LOCATION:The Old Vic')
@@ -58,5 +61,37 @@ describe('calendar reminders', () => {
     expect(ls).toContain('TZID:Europe/London')
     expect(ls.filter((l) => l === 'BEGIN:VEVENT')).toHaveLength(1)
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true)
+  })
+})
+
+describe('Google Calendar links (Android)', () => {
+  const params = (url: string | null) => new URL(url!).searchParams
+
+  it('fills in an evening show in London time', () => {
+    const q = params(googleShowLink(visit({ title: 'Hamlet', date: '2027-01-15', time: 'evening', venue: 'Young Vic', seat: 'B12', runtime: 180 })))
+    expect(q.get('action')).toBe('TEMPLATE')
+    expect(q.get('text')).toBe('🎭 Hamlet')
+    expect(q.get('dates')).toBe('20270115T193000/20270115T223000')
+    expect(q.get('ctz')).toBe('Europe/London')
+    expect(q.get('location')).toBe('Young Vic')
+    expect(q.get('details')).toBe('Seat: B12')
+  })
+
+  it('makes an all-day event when the time isn’t known, and nothing without a date', () => {
+    expect(params(googleShowLink(visit({ date: '2027-03-31', time: undefined }))).get('dates')).toBe('20270331/20270401')
+    expect(googleShowLink(visit({ date: undefined }))).toBeNull()
+  })
+
+  it('puts the closing reminder two weeks ahead, or on the last day when that has passed', () => {
+    expect(nudgeDay('2027-02-20', '2026-12-08')).toBe('2027-02-06')
+    expect(nudgeDay('2026-12-15', '2026-12-08')).toBe('2026-12-15')
+    const q = params(googleClosingLink(visit({ title: 'Cats', closingDate: '2027-02-20' }), '2026-12-08'))
+    expect(q.get('dates')).toBe('20270206/20270207')
+    expect(q.get('text')).toBe('Cats closes in two weeks')
+    expect(q.get('details')).toBe('It closes on Saturday 20 February. Time to book?')
+    expect(params(googleClosingLink(visit({ title: 'Cats', closingDate: '2026-12-15' }), '2026-12-08')).get('text')).toBe(
+      'Last chance: Cats closes today',
+    )
+    expect(googleClosingLink(visit({ closingDate: undefined }), '2026-12-08')).toBeNull()
   })
 })

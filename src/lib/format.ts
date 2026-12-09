@@ -39,8 +39,21 @@ export function plural(n: number, one: string, many = one + 's'): string {
 }
 
 /** Case/space-insensitive key used to group show titles, venues and people. */
+/**
+ * A name reduced for comparing: case, accents, apostrophes, punctuation and a leading "The" are ignored,
+ * so "The Duke of York’s", "duke of yorks" and "Duke of York's Theatre"'s first words all match.
+ * The one place names are compared; use it rather than a local version.
+ */
 export function normKey(s: string): string {
-  return s.trim().toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’'`]/g, '')
+    .trim()
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 export function uid(): string {

@@ -13,7 +13,7 @@ Do parts 1 and 2 signed in to the Google account that owns the sheet. Emma's is 
 
 ## 1. Add the script to the sheet
 
-1. Open the Google Sheet. (Any new, empty sheet works. Name it something like *Emma's Encore*.)
+1. Open the Google Sheet. (Any new, empty sheet works. Name it something like _Emma's Encore_.)
 2. Choose **Extensions → Apps Script**.
 3. Delete everything in `Code.gs`. Paste in the whole of [`apps-script/Code.gs`](../apps-script/Code.gs) and click **Save** (💾).
 4. In the function menu next to **Run**, choose **setup**, then click **Run**.
@@ -21,25 +21,28 @@ Do parts 1 and 2 signed in to the Google account that owns the sheet. Emma's is 
    1. Click **Review permissions** and choose the account.
    2. Click **Advanced**, then **Go to … (unsafe)**, then **Allow**.
 
-   It says "unsafe" only because the script is your own and isn't published by Google. The permission should read *"View and manage spreadsheets that this application has been installed in"*, which covers only this one sheet. If it asks for **all** your spreadsheets instead, the pasted code is out of date: paste in the current `Code.gs`, which starts with an `@OnlyCurrentDoc` line.
+   It says "unsafe" only because the script is your own and isn't published by Google. The permission should read _"View and manage spreadsheets that this application has been installed in"_, which covers only this one sheet. If it asks for **all** your spreadsheets instead, the pasted code is out of date: paste in the current `Code.gs`, which starts with an `@OnlyCurrentDoc` line.
+
 6. Go back to the sheet's tab and **reload** it. You should now see:
    - a **Shows** tab with headings, dropdowns and checkboxes
-   - an **Encore** menu next to *Help*
+   - an **Encore** menu next to _Help_
 
-   There is also a hidden **_sync** tab. Leave it alone.
+   There is also a hidden **\_sync** tab. Leave it alone.
+
 7. Choose **Encore → Set sync password…** and choose a password of at least 8 characters. A short phrase is easy to remember.
 
 ## 2. Publish it as a web app
 
 1. In the Apps Script tab, choose **Deploy → New deployment**.
-2. Click the ⚙️ gear next to *Select type* and choose **Web app**.
+2. Click the ⚙️ gear next to _Select type_ and choose **Web app**.
 3. Set:
    - **Execute as:** Me
    - **Who has access:** Anyone
 
-   "Anyone" means anyone with the link can *call* the script. The script returns nothing without the password, and the sheet stays private.
+   "Anyone" means anyone with the link can _call_ the script. The script returns nothing without the password, and the sheet stays private.
+
 4. Click **Deploy**. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/…/exec`. This is the **sync link**.
-5. Optional check: open the sync link in a browser. It should say *"Emma's Encore sync is running."*
+5. Optional check: open the sync link in a browser. It should say _"Emma's Encore sync is running."_
 
 ## 3. Deploy the app
 
@@ -65,14 +68,14 @@ With the sync link built in, the site opens on a password screen until it's unlo
    - Change a rating in the sheet, then tap **Sync now** in the app (**Settings → Google Sheet sync**). The new rating should appear.
    - Log a show in the app. A new row should appear at the bottom of the sheet within a few seconds.
 
-On iPhone, add the site to the home screen (Share → *Add to Home Screen*) so it opens like an app.
+On an Android phone, open the site in Chrome and choose _Install the app_ in Settings (or ⋮ → _Add to home screen_) so it opens like an app. On an iPhone, use Safari's Share → _Add to Home Screen_.
 
 ## Everyday use
 
 - **Edit in either place.** The app syncs when it's opened, when it comes back to the front, every 5 minutes while it's open, and a moment after each change.
 - **In the sheet:**
-  - Edit any cell in the Shows tab. Status, rating, category, format, ticket and time have dropdowns, and favourite is a checkbox. *With* and *Tags* are comma-separated. Ratings can be typed as `7.5`, `7½` or `10+`, and dates as `14/03/2026`.
-  - Add a show by filling in a new row. Only *Show* is needed. Give it a *Date* or *Year*. A blank *Status* means Seen.
+  - Edit any cell in the Shows tab. Status, rating, category, format, ticket and time have dropdowns, and favourite is a checkbox. _With_ and _Tags_ are comma-separated. Ratings can be typed as `7.5`, `7½` or `10+`, and dates as `14/03/2026`.
+  - Add a show by filling in a new row. Only _Show_ is needed. Give it a _Date_ or _Year_. A blank _Status_ means Seen.
   - Delete a show by deleting its row.
   - Copying a row is fine, for example to log a second visit. The copy gets its own ID.
   - **Encore → Sort by date** tidies the order. Syncs never re-sort the sheet, so shows logged in the app are added at the bottom.
@@ -81,20 +84,20 @@ On iPhone, add the site to the home screen (Share → *Add to Home Screen*) so i
 
 ## Looking after it
 
-| Task | How |
-|---|---|
-| Change the password | In the sheet: **Encore → Set sync password…**. Each device then asks for the new one. |
-| Lock a device (e.g. a lost phone) | Change the password. To lock one device you still have, use **Settings → Google Sheet sync → Lock this device**. |
-| Undo a mistake in the sheet | **File → Version history → See version history**, then restore an earlier version. |
-| Install a newer `Code.gs` | Paste in the new code and **Save**. Then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The sync link stays the same. **Don't** use *New deployment* for an update: it makes a new link, and the app stops syncing until `VITE_SHEET_URL` is set to that link and the site is rebuilt. |
-| Find the sync link | It's the `VITE_SHEET_URL` repository variable on GitHub, and it's listed in Apps Script under **Deploy → Manage deployments**. |
-| Repair the sheet's columns | **Encore → Set up / repair sheet** puts back missing headings, dropdowns and checkboxes. |
+| Task                              | How                                                                                                                                                                                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Change the password               | In the sheet: **Encore → Set sync password…**. Each device then asks for the new one.                                                                                                                                                                                                                         |
+| Lock a device (e.g. a lost phone) | Change the password. To lock one device you still have, use **Settings → Google Sheet sync → Lock this device**.                                                                                                                                                                                              |
+| Undo a mistake in the sheet       | **File → Version history → See version history**, then restore an earlier version.                                                                                                                                                                                                                            |
+| Install a newer `Code.gs`         | Paste in the new code and **Save**. Then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The sync link stays the same. **Don't** use _New deployment_ for an update: it makes a new link, and the app stops syncing until `VITE_SHEET_URL` is set to that link and the site is rebuilt. |
+| Find the sync link                | It's the `VITE_SHEET_URL` repository variable on GitHub, and it's listed in Apps Script under **Deploy → Manage deployments**.                                                                                                                                                                                |
+| Repair the sheet's columns        | **Encore → Set up / repair sheet** puts back missing headings, dropdowns and checkboxes.                                                                                                                                                                                                                      |
 
 **Please don't:**
 
 - rename the column headings
 - delete the hidden **ID** column
-- edit the hidden **_sync** tab
+- edit the hidden **\_sync** tab
 
 Reordering columns and adding your own columns is fine; the script leaves your own columns alone.
 
@@ -102,21 +105,21 @@ Clearing the whole Shows tab deletes every show from every device at their next 
 
 ## Troubleshooting
 
-| What you see | What to do |
-|---|---|
-| "That password isn't right." | Check the password. To reset it, use **Encore → Set sync password…** in the sheet. |
-| "No sync password has been set yet." | In the sheet, choose **Encore → Set sync password…**. |
+| What you see                                              | What to do                                                                                                                        |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| "That password isn't right."                              | Check the password. To reset it, use **Encore → Set sync password…** in the sheet.                                                |
+| "No sync password has been set yet."                      | In the sheet, choose **Encore → Set sync password…**.                                                                             |
 | "The sync link didn't answer like Emma's Encore expects." | The link must be the **Web app URL** ending in `/exec`, not the sheet's own address. Check the deployment's access is **Anyone**. |
-| "The sheet is missing its 'ID' column" (or 'Show') | A heading was renamed or deleted. Choose **Encore → Set up / repair sheet**. |
-| No **Encore** menu in the sheet | Reload the sheet. If it's still missing, run **setup** again from Apps Script. |
-| The site doesn't ask for a password | The build doesn't include the sync link. Check the `VITE_SHEET_URL` variable, then re-run **Actions → Test & deploy**. |
-| Edits in the sheet don't show in the app | Tap **Sync now**. If the badge at the top says *Sync issue*, tap it to see the message. |
+| "The sheet is missing its 'ID' column" (or 'Show')        | A heading was renamed or deleted. Choose **Encore → Set up / repair sheet**.                                                      |
+| No **Encore** menu in the sheet                           | Reload the sheet. If it's still missing, run **setup** again from Apps Script.                                                    |
+| The site doesn't ask for a password                       | The build doesn't include the sync link. Check the `VITE_SHEET_URL` variable, then re-run **Actions → Test & deploy**.            |
+| Edits in the sheet don't show in the app                  | Tap **Sync now**. If the badge at the top says _Sync issue_, tap it to see the message.                                           |
 
 ## How it works
 
 [`apps-script/Code.gs`](../apps-script/Code.gs) is attached to the sheet and published as a web app. When the app syncs, it sends the password and its shows. The script merges them with the sheet and returns the merged diary.
 
-- The hidden **_sync** tab is a snapshot of every show as of the last sync. Comparing the **Shows** tab with that snapshot tells the script what changed in the sheet:
+- The hidden **\_sync** tab is a snapshot of every show as of the last sync. Comparing the **Shows** tab with that snapshot tells the script what changed in the sheet:
   - a row that differs was edited
   - a row with no ID is new
   - a show that's missing was deleted

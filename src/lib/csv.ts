@@ -4,8 +4,26 @@ import { toISO } from './format'
 import { normaliseCategory } from './categories'
 
 const COLUMNS = [
-  'year', 'date', 'title', 'category', 'venue', 'rating', 'time', 'price_paid', 'price_retail', 'seat', 'with', 'notes', 'favourite',
-  'format', 'origin', 'tags', 'ticket_source', 'runtime', 'performer', 'cast',
+  'year',
+  'date',
+  'title',
+  'category',
+  'venue',
+  'rating',
+  'time',
+  'price_paid',
+  'price_retail',
+  'seat',
+  'with',
+  'notes',
+  'favourite',
+  'format',
+  'origin',
+  'tags',
+  'ticket_source',
+  'runtime',
+  'performer',
+  'cast',
 ] as const
 
 function esc(v: string): string {
@@ -15,10 +33,29 @@ function esc(v: string): string {
 export function toCSV(visits: Visit[]): string {
   const rows = visits.map((v) =>
     [
-      v.year, v.date ?? '', v.title, v.category, v.venue, v.tenPlus || v.rating != null ? ratingLabel(v) : '', v.time ?? '',
-      v.pricePaid?.toFixed(2) ?? '', v.priceRetail?.toFixed(2) ?? '', v.seat, v.people.join('; '), v.notes, v.favourite ? 'yes' : '',
-      v.format ?? '', (v.origin ?? []).join('; '), (v.tags ?? []).join('; '), v.ticketSource ?? '', v.runtime ?? '', v.performer ?? '', v.cast ?? '',
-    ].map((x) => esc(String(x))).join(','),
+      v.year,
+      v.date ?? '',
+      v.title,
+      v.category,
+      v.venue,
+      v.tenPlus || v.rating != null ? ratingLabel(v) : '',
+      v.time ?? '',
+      v.pricePaid?.toFixed(2) ?? '',
+      v.priceRetail?.toFixed(2) ?? '',
+      v.seat,
+      v.people.join('; '),
+      v.notes,
+      v.favourite ? 'yes' : '',
+      v.format ?? '',
+      (v.origin ?? []).join('; '),
+      (v.tags ?? []).join('; '),
+      v.ticketSource ?? '',
+      v.runtime ?? '',
+      v.performer ?? '',
+      v.cast ?? '',
+    ]
+      .map((x) => esc(String(x)))
+      .join(','),
   )
   return [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n'
 }
@@ -37,21 +74,32 @@ export function parseCSV(text: string, delimiter = detectDelimiter(text)): strin
   let row: string[] = []
   let field = ''
   let quoted = false
-  const src = text.replace(/^﻿/, '')
+  const src = text.replace(/^\uFEFF/, '')
   for (let i = 0; i < src.length; i++) {
     const c = src[i]
     if (quoted) {
       if (c === '"') {
-        if (src[i + 1] === '"') { field += '"'; i++ } else quoted = false
+        if (src[i + 1] === '"') {
+          field += '"'
+          i++
+        } else quoted = false
       } else field += c
     } else if (c === '"') quoted = true
-    else if (c === delimiter) { row.push(field); field = '' }
-    else if (c === '\n' || c === '\r') {
+    else if (c === delimiter) {
+      row.push(field)
+      field = ''
+    } else if (c === '\n' || c === '\r') {
       if (c === '\r' && src[i + 1] === '\n') i++
-      row.push(field); rows.push(row); row = []; field = ''
+      row.push(field)
+      rows.push(row)
+      row = []
+      field = ''
     } else field += c
   }
-  if (field !== '' || row.length) { row.push(field); rows.push(row) }
+  if (field !== '' || row.length) {
+    row.push(field)
+    rows.push(row)
+  }
   return rows.filter((r) => r.some((x) => x.trim() !== ''))
 }
 
@@ -87,7 +135,12 @@ function valid(y: number, m: number, d: number): string | null {
 
 /** Dates as people actually type them: 2026-03-14, 14/03/2026, 14.3.26, 14 Mar 2026, Saturday 14th March 2026, March 14, 2026. */
 export function parseDateCell(s: string): string | null {
-  const t = s.trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/,/g, ' ').replace(/\s+/g, ' ')
+  const t = s
+    .trim()
+    .toLowerCase()
+    .replace(/(\d)(st|nd|rd|th)\b/g, '$1')
+    .replace(/,/g, ' ')
+    .replace(/\s+/g, ' ')
   if (!t) return null
   let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
   if (m) return valid(+m[1], +m[2], +m[3])
@@ -111,7 +164,11 @@ function parseMoney(s: string): number | null {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null
 }
 
-const list = (s: string) => s.split(/[;|,]/).map((x) => x.trim()).filter(Boolean)
+const list = (s: string) =>
+  s
+    .split(/[;|,]/)
+    .map((x) => x.trim())
+    .filter(Boolean)
 
 /** Drop empty optional fields so imported rows look like hand-entered ones. */
 function optional(o: Partial<VisitInput>): Partial<VisitInput> {
@@ -170,7 +227,10 @@ export function fromCSV(text: string, defaultCategory = 'Theatre'): ImportResult
       pricePaid: parseMoney(get('price_paid')),
       priceRetail: parseMoney(get('price_retail')),
       seat: get('seat'),
-      people: get('with').split(/[;|]|,(?=\s*\S)/).map((p) => p.trim()).filter(Boolean),
+      people: get('with')
+        .split(/[;|]|,(?=\s*\S)/)
+        .map((p) => p.trim())
+        .filter(Boolean),
       notes: get('notes'),
       favourite: /^(y|yes|true|1|★|\*)$/i.test(get('favourite')),
       ...optional({

@@ -31,7 +31,11 @@ export function SubScorePicker({
           <li key={key} className="flex min-h-12 items-center gap-3 rounded-2xl bg-surface-2 px-3 ring-1 ring-line">
             <span className="w-28 shrink-0 text-sm font-semibold">{label}</span>
             {n == null ? (
-              <button type="button" className="flex-1 py-3 text-left text-sm font-semibold text-pink-600 dark:text-pink-300" onClick={() => set(key, Math.min(10, Math.max(1, Math.round(start))))}>
+              <button
+                type="button"
+                className="flex-1 py-3 text-left text-sm font-semibold text-pink-600 dark:text-pink-300"
+                onClick={() => set(key, Math.min(10, Math.max(1, Math.round(start))))}
+              >
                 + Score it
               </button>
             ) : (
@@ -47,7 +51,12 @@ export function SubScorePicker({
                   className="h-10 flex-1 accent-pink-500"
                 />
                 <span className="w-8 text-right font-display text-lg font-bold tabular-nums">{formatRating(n)}</span>
-                <button type="button" aria-label={`Clear ${label} score`} onClick={() => set(key, null)} className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:text-pink-600">
+                <button
+                  type="button"
+                  aria-label={`Clear ${label} score`}
+                  onClick={() => set(key, null)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:text-pink-600"
+                >
                   <X className="h-4 w-4" />
                 </button>
               </>

@@ -11,13 +11,23 @@ const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">Op
  * A real, zoomable street map (Leaflet), with a pin per venue sized by visits. Needs an internet
  * connection for the map tiles; loaded only when she switches to it.
  */
-export default function StreetMap({ venues, selected, onSelect }: { venues: MapVenue[]; selected: string | null; onSelect: (key: string | null) => void }) {
+export default function StreetMap({
+  venues,
+  selected,
+  onSelect,
+}: {
+  venues: MapVenue[]
+  selected: string | null
+  onSelect: (key: string | null) => void
+}) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const markers = useRef(new Map<string, L.CircleMarker>())
   const [online, setOnline] = useState(() => navigator.onLine)
   const pick = useRef(onSelect)
-  pick.current = onSelect
+  useEffect(() => {
+    pick.current = onSelect
+  })
 
   useEffect(() => {
     const up = () => setOnline(true)
@@ -86,7 +96,12 @@ export default function StreetMap({ venues, selected, onSelect }: { venues: MapV
 
   return (
     <div className="relative">
-      <div ref={box} className="street-map z-0 h-[22rem] w-full overflow-hidden rounded-2xl sm:h-[28rem]" role="application" aria-label="Street map of the venues" />
+      <div
+        ref={box}
+        className="street-map z-0 h-[22rem] w-full overflow-hidden rounded-2xl sm:h-[28rem]"
+        role="application"
+        aria-label="Street map of the venues"
+      />
       {!online && (
         <p className="absolute inset-x-3 top-3 z-[500] rounded-xl bg-surface/95 p-3 text-sm shadow ring-1 ring-line">
           You’re offline, so the street map can’t load. The illustrated map works without a connection.

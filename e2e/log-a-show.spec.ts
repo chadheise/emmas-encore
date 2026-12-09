@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 test('log a show, see it in the diary, then on the stats map', async ({ page }) => {
   await page.goto('#/add')
@@ -24,20 +24,85 @@ test('log a show, see it in the diary, then on the stats map', async ({ page }) 
   await expect(page.getByRole('link', { name: 'A Very Testy Evening' })).toBeVisible()
 })
 
-test('a booked show can be added to the phone’s calendar', async ({ page }) => {
+/** Adds a booked show a week from now, and returns its date. */
+async function bookShow(page: Page, title: string) {
   const soon = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)
   await page.goto('#/add?status=booked')
-  await page.getByLabel('Show', { exact: false }).first().fill('Calendar Test Show')
+  await page.getByLabel('Show', { exact: false }).first().fill(title)
   await page.locator('#f-date').fill(soon)
+  // The form guesses the time from the clock, so choose it to keep the test the same at any hour.
+  await page.getByRole('radiogroup', { name: 'Performance time' }).getByRole('radio', { name: 'Evening' }).click()
   await page.getByRole('button', { name: /^Add/ }).last().click()
-
   await page.goto('#/plans')
-  const download = page.waitForEvent('download')
+  return soon
+}
+
+test('a booked show goes into Google Calendar (Android) with its time in London', async ({ page }) => {
+  const soon = await bookShow(page, 'Calendar Test Show')
   await page.getByRole('button', { name: 'Add Calendar Test Show to my calendar' }).click()
+  const sheet = page.getByRole('dialog', { name: /Add Calendar Test Show to your calendar/ })
+  await expect(sheet).toBeVisible()
+  const google = sheet.getByRole('link', { name: /Google Calendar/ })
+  const href = new URL((await google.getAttribute('href'))!)
+  expect(href.host).toBe('calendar.google.com')
+  expect(href.searchParams.get('text')).toBe('🎭 Calendar Test Show')
+  expect(href.searchParams.get('dates')).toBe(`${soon.replace(/-/g, '')}T193000/${soon.replace(/-/g, '')}T220000`)
+  expect(href.searchParams.get('ctz')).toBe('Europe/London')
+  expect(await google.getAttribute('target')).toBe('_blank')
+
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  await expect(sheet).toBeHidden()
+})
+
+test('a booked show can be saved as a calendar file for other calendar apps', async ({ page }) => {
+  const soon = await bookShow(page, 'Calendar Test Show')
+  await page.getByRole('button', { name: 'Add Calendar Test Show to my calendar' }).click()
+  const download = page.waitForEvent('download')
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Calendar file/ })
+    .click()
   const file = await download
   expect(file.suggestedFilename()).toBe('calendar-test-show.ics')
   const text = await (await file.createReadStream()).toArray()
   const ics = Buffer.concat(text).toString('utf8')
   expect(ics).toContain('SUMMARY:🎭 Calendar Test Show')
   expect(ics).toContain(`DTSTART;TZID=Europe/London:${soon.replace(/-/g, '')}T193000`)
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('“Add all” lists each show for Google Calendar, and offers them all in one file', async ({ page }) => {
+  await bookShow(page, 'First Booked Show')
+  await bookShow(page, 'Second Booked Show')
+  await page.getByRole('button', { name: 'Add all to my calendar' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add your shows to your calendar' })
+  for (const title of ['First Booked Show', 'Second Booked Show']) {
+    const add = sheet.getByRole('link', { name: `Add ${title} to Google Calendar` })
+    await expect(add).toHaveAttribute('href', /calendar\.google\.com/)
+  }
+  await expect(sheet.getByRole('button', { name: /All in one calendar file/ })).toBeVisible()
+})
+
+test('works offline: log a show, and the illustrated map still shows it', async ({ page, context }) => {
+  // Visit the map once while online so the dev server has sent every part of the app.
+  await page.goto('#/stats?tab=map')
+  await page.getByRole('radio', { name: 'Street map' }).click()
+  await expect(page.locator('.street-map')).toBeVisible()
+  await page.getByRole('radio', { name: 'Illustrated' }).click()
+
+  await context.setOffline(true)
+  // Move around without reloading, as the installed app does.
+  await page.evaluate(() => (location.hash = '#/add'))
+  await page.getByLabel('Show', { exact: false }).first().fill('An Offline Evening')
+  const venue = page.getByLabel('Venue')
+  await venue.fill('Young Vic')
+  await venue.press('Escape')
+  await page.getByRole('button', { name: 'Add to diary' }).click()
+  await expect(page.getByRole('link', { name: /An Offline Evening/ })).toBeVisible()
+
+  await page.evaluate(() => (location.hash = '#/stats?tab=map'))
+  const map = page.getByRole('group', { name: /Map of (Theatreland|London)/ })
+  await expect(map.getByRole('button', { name: /^Young Vic:/ })).toBeVisible()
+  await page.getByRole('radio', { name: 'Street map' }).click()
+  await expect(page.getByText('You’re offline, so the street map can’t load.')).toBeVisible()
 })

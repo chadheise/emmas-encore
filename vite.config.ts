@@ -36,6 +36,24 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries get their own files, which stay cached in the browser when only the app's code changes.
+        codeSplitting: {
+          groups: [
+            // React first (higher priority), or it would be pulled into the charts file along with Recharts.
+            { name: 'react', priority: 2, test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/ },
+            {
+              name: 'charts',
+              priority: 1,
+              test: /node_modules[\\/](recharts|d3-[a-z]+|victory-vendor|@reduxjs|redux|reselect|immer|es-toolkit|decimal\.js-light)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

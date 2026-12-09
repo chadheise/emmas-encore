@@ -4,7 +4,13 @@ import { Tagline, Wordmark } from './Logo'
 
 /** London skyline silhouette, coloured with the text colour. */
 export function Skyline({ className = '' }: { className?: string }) {
-  return <div className={`pointer-events-none [&>svg]:h-full [&>svg]:w-full ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: SKYLINE }} />
+  return (
+    <div
+      className={`pointer-events-none [&>svg]:h-full [&>svg]:w-full ${className}`}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: SKYLINE }}
+    />
+  )
 }
 
 /** Comedy and tragedy masks. `halo` should match the background behind them. */

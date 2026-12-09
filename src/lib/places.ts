@@ -3,6 +3,7 @@
  * which is plenty for a map of where she's been. Venues not listed here are shown as "not on the map".
  */
 import { byVenue, type Grouped } from './stats'
+import { normKey } from './format'
 import type { Visit } from './types'
 
 export type LatLng = [lat: number, lng: number]
@@ -91,7 +92,7 @@ const VENUES: Record<string, LatLng> = {
   'Charing Cross Theatre': [51.5077, -0.1236],
   'Arts Theatre': [51.5116, -0.1282],
   'Troubadour Wembley Park Theatre': [51.5585, -0.284],
-  'Lightroom': [51.5352, -0.1235],
+  Lightroom: [51.5352, -0.1235],
   'Kenwood House': [51.5713, -0.1675],
   'Somerset House': [51.511, -0.1172],
   // Music and comedy
@@ -109,8 +110,8 @@ const VENUES: Record<string, LatLng> = {
   'Eventim Apollo': [51.491, -0.2247],
   'O2 Academy Brixton': [51.4651, -0.1149],
   'O2 Shepherd’s Bush Empire': [51.5034, -0.2241],
-  'Roundhouse': [51.5432, -0.1519],
-  'KOKO': [51.535, -0.1381],
+  Roundhouse: [51.5432, -0.1519],
+  KOKO: [51.535, -0.1381],
   'Alexandra Palace': [51.5942, -0.13],
   'Union Chapel': [51.544, -0.1025],
   'Ronnie Scott’s': [51.5134, -0.1317],
@@ -120,9 +121,9 @@ const VENUES: Record<string, LatLng> = {
   'The Bill Murray': [51.5366, -0.0965],
   'Leicester Square Theatre': [51.5109, -0.1295],
   'Bloomsbury Theatre': [51.5247, -0.1335],
-  'Troxy': [51.5127, -0.0465],
+  Troxy: [51.5127, -0.0465],
   'Electric Ballroom': [51.5395, -0.1428],
-  'Scala': [51.5307, -0.1197],
+  Scala: [51.5307, -0.1197],
   'The Clapham Grand': [51.4614, -0.1645],
   'Bush Hall': [51.5058, -0.229],
   'BST Hyde Park': [51.5072, -0.163],
@@ -166,12 +167,8 @@ const AREAS: Record<string, LatLng> = {
   Kilburn: [51.5472, -0.1914],
 }
 
-function simple(s: string): string {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/^the\s+/, '').replace(/[^a-z0-9@]+/g, ' ').trim()
-}
-
-const VENUE_INDEX = new Map(Object.entries(VENUES).map(([name, at]) => [simple(name), at]))
-const AREA_INDEX = Object.entries(AREAS).map(([name, at]) => [simple(name), at] as const)
+const VENUE_INDEX = new Map(Object.entries(VENUES).map(([name, at]) => [normKey(name), at]))
+const AREA_INDEX = Object.entries(AREAS).map(([name, at]) => [normKey(name), at] as const)
 
 export interface Place {
   at: LatLng
@@ -181,7 +178,7 @@ export interface Place {
 
 /** Where a venue is, or null if it isn't known. */
 export function locate(venue: string): Place | null {
-  const k = simple(venue)
+  const k = normKey(venue)
   if (!k) return null
   const exact = VENUE_INDEX.get(k)
   if (exact) return { at: exact, approximate: false }
@@ -217,7 +214,10 @@ export interface Bounds {
 /** The box around some points, padded by a fraction of its size, and never smaller than `minSpan` degrees of latitude. */
 export function boundsOf(points: LatLng[], pad = 0.12, minSpan = 0.012): Bounds | null {
   if (!points.length) return null
-  let south = Infinity, north = -Infinity, west = Infinity, east = -Infinity
+  let south = Infinity,
+    north = -Infinity,
+    west = Infinity,
+    east = -Infinity
   for (const [lat, lng] of points) {
     south = Math.min(south, lat)
     north = Math.max(north, lat)
@@ -245,10 +245,9 @@ export const inside = (b: Bounds, [lat, lng]: LatLng) => lat >= b.south && lat <
  */
 export function projector(b: Bounds, width: number, height: number) {
   const k = Math.cos((((b.south + b.north) / 2) * Math.PI) / 180)
-  let latSpan = b.north - b.south
-  let lngSpan = (b.east - b.west) * k
-  if (lngSpan / latSpan > width / height) latSpan = (lngSpan * height) / width
-  else lngSpan = (latSpan * width) / height
+  const latSpan = b.north - b.south
+  // Widen the box if it's taller than the drawing; the scale then comes from its width.
+  const lngSpan = Math.max((b.east - b.west) * k, (latSpan * width) / height)
   const midLat = (b.south + b.north) / 2
   const midLng = (b.west + b.east) / 2
   const scale = width / lngSpan
@@ -264,14 +263,52 @@ export function projector(b: Bounds, width: number, height: number) {
  * parks are drawn as soft ovals.
  */
 export const THAMES: LatLng[] = [
-  [51.4036, -0.3378], [51.4115, -0.308], [51.429, -0.322], [51.445, -0.325], [51.459, -0.307], [51.4705, -0.296],
-  [51.487, -0.288], [51.481, -0.273], [51.468, -0.265], [51.472, -0.253], [51.487, -0.247], [51.4882, -0.2302],
-  [51.475, -0.222], [51.4668, -0.2131], [51.4654, -0.1882], [51.473, -0.18], [51.4818, -0.1716], [51.4827, -0.1665],
-  [51.4846, -0.1497], [51.484, -0.144], [51.4881, -0.1271], [51.4944, -0.1236], [51.5008, -0.1219], [51.506, -0.12],
-  [51.5088, -0.1168], [51.5098, -0.1043], [51.5096, -0.0985], [51.5087, -0.0941], [51.5079, -0.0877], [51.5055, -0.0754],
-  [51.505, -0.064], [51.504, -0.055], [51.5055, -0.045], [51.5085, -0.035], [51.505, -0.028], [51.495, -0.026],
-  [51.487, -0.02], [51.485, -0.01], [51.488, -0.002], [51.497, -0.003], [51.5075, -0.006], [51.508, 0.004],
-  [51.498, 0.015], [51.492, 0.02], [51.495, 0.06], [51.505, 0.11],
+  [51.4036, -0.3378],
+  [51.4115, -0.308],
+  [51.429, -0.322],
+  [51.445, -0.325],
+  [51.459, -0.307],
+  [51.4705, -0.296],
+  [51.487, -0.288],
+  [51.481, -0.273],
+  [51.468, -0.265],
+  [51.472, -0.253],
+  [51.487, -0.247],
+  [51.4882, -0.2302],
+  [51.475, -0.222],
+  [51.4668, -0.2131],
+  [51.4654, -0.1882],
+  [51.473, -0.18],
+  [51.4818, -0.1716],
+  [51.4827, -0.1665],
+  [51.4846, -0.1497],
+  [51.484, -0.144],
+  [51.4881, -0.1271],
+  [51.4944, -0.1236],
+  [51.5008, -0.1219],
+  [51.506, -0.12],
+  [51.5088, -0.1168],
+  [51.5098, -0.1043],
+  [51.5096, -0.0985],
+  [51.5087, -0.0941],
+  [51.5079, -0.0877],
+  [51.5055, -0.0754],
+  [51.505, -0.064],
+  [51.504, -0.055],
+  [51.5055, -0.045],
+  [51.5085, -0.035],
+  [51.505, -0.028],
+  [51.495, -0.026],
+  [51.487, -0.02],
+  [51.485, -0.01],
+  [51.488, -0.002],
+  [51.497, -0.003],
+  [51.5075, -0.006],
+  [51.508, 0.004],
+  [51.498, 0.015],
+  [51.492, 0.02],
+  [51.495, 0.06],
+  [51.505, 0.11],
 ]
 
 export const PARKS: { name: string; at: LatLng; rx: number; ry: number; label?: boolean }[] = [
