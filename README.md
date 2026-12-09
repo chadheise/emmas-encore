@@ -71,6 +71,8 @@ The diary lives in a Google Sheet, one row per show. A small Apps Script attache
 
 ### Setting up the Google Sheet
 
+**Full step-by-step guide, with everyday use and troubleshooting: [docs/google-sheet-setup.md](docs/google-sheet-setup.md).** The short version:
+
 Do this signed in to **Emma's** Google account, so she owns her data. (Or make it in yours and share it with her as an editor.)
 
 1. Create a new, empty Google Sheet and name it, e.g. *Emma's Encore*.

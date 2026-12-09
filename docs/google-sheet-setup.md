@@ -1,0 +1,127 @@
+# Setting up the Google Sheet backend
+
+This guide connects Emma's Encore to a Google Sheet. After setup, the diary lives in the sheet, every device stays in step, edits can be made in the app or in the sheet, and the site asks for a password. It takes about 15 minutes, and nothing needs to be installed.
+
+There are four parts:
+
+1. [Add the script to the sheet](#1-add-the-script-to-the-sheet)
+2. [Publish it as a web app](#2-publish-it-as-a-web-app)
+3. [Deploy the app](#3-deploy-the-app)
+4. [Unlock each device](#4-unlock-each-device)
+
+Do parts 1 and 2 signed in to the Google account that owns the sheet (ideally Emma's, so she owns her data).
+
+## 1. Add the script to the sheet
+
+1. Open the Google Sheet. (Any new, empty sheet works. Name it something like *Emma's Encore*.)
+2. Choose **Extensions → Apps Script**.
+3. Delete everything in `Code.gs`. Paste in the whole of [`apps-script/Code.gs`](../apps-script/Code.gs) and click **Save** (💾).
+4. In the function menu next to **Run**, choose **setup**, then click **Run**.
+5. Google asks for permission:
+   1. Click **Review permissions** and choose the account.
+   2. Click **Advanced**, then **Go to … (unsafe)**, then **Allow**.
+
+   It says "unsafe" only because the script is your own and isn't published by Google. The script can only reach this one spreadsheet.
+6. Go back to the sheet's tab and **reload** it. You should now see:
+   - a **Shows** tab with headings, dropdowns and checkboxes
+   - an **Encore** menu next to *Help*
+
+   There is also a hidden **_sync** tab. Leave it alone.
+7. Choose **Encore → Set sync password…** and choose a password of at least 8 characters. A short phrase is easy to remember.
+
+## 2. Publish it as a web app
+
+1. In the Apps Script tab, choose **Deploy → New deployment**.
+2. Click the ⚙️ gear next to *Select type* and choose **Web app**.
+3. Set:
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+
+   "Anyone" means anyone with the link can *call* the script. The script returns nothing without the password, and the sheet stays private.
+4. Click **Deploy**. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/…/exec`. This is the **sync link**.
+5. Optional check: open the sync link in a browser. It should say *"Emma's Encore sync is running."*
+
+## 3. Deploy the app
+
+The site is built and published to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+
+1. **Add the sync link to the repository:**
+   1. On GitHub, go to the repository's **Settings → Secrets and variables → Actions**.
+   2. Open the **Variables** tab and click **New repository variable**.
+   3. Set **Name** to `VITE_SHEET_URL` and **Value** to the sync link, then click **Add variable**.
+2. **Check that Pages is on:** **Settings → Pages → Build and deployment → Source** should be **GitHub Actions**.
+3. **Build the site:** push or merge to `main`. If the code is already on `main`, go to **Actions → Test & deploy → Run workflow**. A build made before the variable existed has no sync link in it, so it must run again.
+
+With the sync link built in, the site opens on a password screen until it's unlocked.
+
+> **No GitHub step?** On any single device you can skip this part. Open **Settings → Google Sheet sync** in the app and paste in the sync link and password. The site won't show the password screen to visitors in that case.
+
+## 4. Unlock each device
+
+1. Open the site and enter the password.
+2. **The first unlock copies the diary into the sheet.** That includes her history, which the app loads on a device's first visit. Check that the **Shows** tab has filled in.
+3. On each other phone or laptop, open the site and enter the password once. It stays unlocked on that device.
+4. Do a quick two-way test:
+   - Change a rating in the sheet, then tap **Sync now** in the app (**Settings → Google Sheet sync**). The new rating should appear.
+   - Log a show in the app. A new row should appear at the bottom of the sheet within a few seconds.
+
+On iPhone, add the site to the home screen (Share → *Add to Home Screen*) so it opens like an app.
+
+## Everyday use
+
+- **Edit in either place.** The app syncs when it's opened, when it comes back to the front, every 5 minutes while it's open, and a moment after each change.
+- **In the sheet:**
+  - Add a show by filling in a new row. Only *Show* is needed. Give it a *Date* or *Year*. A blank *Status* means Seen.
+  - Delete a show by deleting its row.
+  - Copying a row is fine, for example to log a second visit. The copy gets its own ID.
+  - **Encore → Sort by date** tidies the order. Syncs never re-sort the sheet, so shows logged in the app are added at the bottom.
+- **If both places changed the same show,** the newer change wins.
+- **Details with no column** (part-scores, cast, running time, setlist…) are edited in the app. Editing that row in the sheet keeps them.
+
+## Looking after it
+
+| Task | How |
+|---|---|
+| Change the password | In the sheet: **Encore → Set sync password…**. Each device then asks for the new one. |
+| Lock a device (e.g. a lost phone) | Change the password. To lock one device you still have, use **Settings → Google Sheet sync → Lock this device**. |
+| Undo a mistake in the sheet | **File → Version history → See version history**, then restore an earlier version. |
+| Install a newer `Code.gs` | Paste in the new code and **Save**. Then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The sync link stays the same. (A *New deployment* would make a new link.) |
+| Repair the sheet's columns | **Encore → Set up / repair sheet** puts back missing headings, dropdowns and checkboxes. |
+
+**Please don't:**
+
+- rename the column headings
+- delete the hidden **ID** column
+- edit the hidden **_sync** tab
+
+Reordering columns and adding your own columns is fine; the script leaves your own columns alone.
+
+Clearing the whole Shows tab deletes every show from every device at their next sync. If that happens, restore the sheet from **Version history**.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "That password isn't right." | Check the password. To reset it, use **Encore → Set sync password…** in the sheet. |
+| "No sync password has been set yet." | In the sheet, choose **Encore → Set sync password…**. |
+| "The sync link didn't answer like Emma's Encore expects." | The link must be the **Web app URL** ending in `/exec`, not the sheet's own address. Check the deployment's access is **Anyone**. |
+| "The sheet is missing its 'ID' column" (or 'Show') | A heading was renamed or deleted. Choose **Encore → Set up / repair sheet**. |
+| No **Encore** menu in the sheet | Reload the sheet. If it's still missing, run **setup** again from Apps Script. |
+| The site doesn't ask for a password | The build doesn't include the sync link. Check the `VITE_SHEET_URL` variable, then re-run **Actions → Test & deploy**. |
+| Edits in the sheet don't show in the app | Tap **Sync now**. If the badge at the top says *Sync issue*, tap it to see the message. |
+
+## How it works
+
+[`apps-script/Code.gs`](../apps-script/Code.gs) is attached to the sheet and published as a web app. When the app syncs, it sends the password and its shows. The script merges them with the sheet and returns the merged diary.
+
+- The hidden **_sync** tab is a snapshot of every show as of the last sync. Comparing the **Shows** tab with that snapshot tells the script what changed in the sheet:
+  - a row that differs was edited
+  - a row with no ID is new
+  - a show that's missing was deleted
+- Editing a row stamps its **Last changed** cell, so the newer of a sheet edit and an app edit wins.
+- Deletes are remembered, so a device that was offline won't bring a deleted show back.
+
+## Privacy
+
+- **The password protects the data.** Without it, the script returns nothing. The sheet stays private to its owner's Google account.
+- **The app's code is still public.** It's served by GitHub Pages and stored in this repository unless the repository is made private. That code includes `data/emma-history.json`, which is built into the app so a new device starts with her history.
