@@ -88,4 +88,6 @@ export interface Settings {
   sheetPassword?: string
   /** Link to the Google Sheet itself, learned from the first sync. */
   sheetLink?: string
+  /** Show generated posters on the ticket cards. Missing means yes. */
+  posters?: boolean
 }

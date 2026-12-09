@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { CalendarClock, Plus, Star, Ticket, Bookmark, MapPin, Hourglass, Trash2, Wallet } from 'lucide-react'
+import { CalendarClock, CalendarPlus, Plus, Star, Ticket, Bookmark, MapPin, Hourglass, Trash2, Wallet } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { closingSoon, comingUp, countdown, dueToRate, upcomingSpend, wishlist } from '../lib/plans'
 import { daysUntil, formatDate, money, plural } from '../lib/format'
@@ -8,6 +8,7 @@ import { categoryColour } from '../lib/categories'
 import { PageHeader, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
 import type { Visit } from '../lib/types'
+import { calendarFile, closingEvent, openInCalendar, showEvent } from '../lib/calendar'
 
 type Tab = 'booked' | 'wishlist'
 
@@ -60,6 +61,14 @@ export function Plans() {
                   </span>
                 )}
               </div>
+              {upcoming.filter((v) => v.date).length > 1 && (
+                <button
+                  className="btn-ghost mb-3 h-11 w-full sm:w-auto"
+                  onClick={() => openInCalendar('coming-up', calendarFile(upcoming.map((v) => showEvent(v))))}
+                >
+                  <CalendarPlus className="h-5 w-5" /> Add all to my calendar
+                </button>
+              )}
               <div className="space-y-3">
                 {upcoming.map((v) => (
                   <PlanCard key={v.id} v={v} />
@@ -126,6 +135,16 @@ function PlanCard({ v, action, highlight }: { v: Visit; action?: ReactNode; high
           )}
         </Link>
         {d === 0 && !action && <span className="rounded-full bg-pink-500 px-3 py-1 text-xs font-bold text-white">Tonight!</span>}
+        {!action && v.date && d != null && d >= 0 && (
+          <button
+            className="btn-ghost h-11 w-11 shrink-0 px-0!"
+            aria-label={`Add ${v.title} to my calendar`}
+            title="Add to my calendar"
+            onClick={() => openInCalendar(v.title, calendarFile([showEvent(v)]))}
+          >
+            <CalendarPlus className="h-5 w-5" />
+          </button>
+        )}
         {action && <div className="w-full sm:w-auto">{action}</div>}
       </div>
     </article>
@@ -157,8 +176,16 @@ function WishCard({ v, closing }: { v: Visit; closing: boolean }) {
         </p>
         {v.notes && <p className="mt-1 line-clamp-2 text-sm">{v.notes}</p>}
       </Link>
-      <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2 pl-2">
-        <button className="btn-primary h-12" onClick={() => navigate(`/visit/${v.id}?status=booked`)}>
+      {left != null && left >= 0 && (
+        <button
+          className="ml-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-pink-700 dark:text-pink-300"
+          onClick={() => openInCalendar(`${v.title} closing`, calendarFile([closingEvent(v)]))}
+        >
+          <CalendarPlus className="h-4 w-4" aria-hidden /> Remind me before it closes
+        </button>
+      )}
+      <div className="mt-2 grid grid-cols-[1fr_1fr_auto] gap-2 pl-2">
+        <button className="btn-primary h-12 px-3! whitespace-nowrap" onClick={() => navigate(`/visit/${v.id}?status=booked`)}>
           <CalendarClock className="h-5 w-5" /> Booked it
         </button>
         <button className="btn-ghost h-12" onClick={() => navigate(`/visit/${v.id}?status=seen`)}>

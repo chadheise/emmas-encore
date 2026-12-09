@@ -8,6 +8,7 @@ import { useToast } from './Toast'
 import { milestones } from '../lib/milestones'
 import { dueToRate } from '../lib/plans'
 import { LockScreen } from './LockScreen'
+import { KEYS } from '../lib/storage'
 
 const NAV = [
   { to: '/', label: 'Diary', icon: BookOpenText, end: true },
@@ -58,7 +59,7 @@ function MilestoneWatcher() {
   return null
 }
 
-const TONIGHT_KEY = 'satd:tonightShown'
+const TONIGHT_KEY = KEYS.tonightShown
 
 /** "Tonight" mode: opening the app after curtain down goes straight to rating the show (once per show). */
 function TonightRedirect() {

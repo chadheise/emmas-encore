@@ -8,13 +8,13 @@
     <meta name="theme-color" content="#E8457A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Scores" />
+    <meta name="apple-mobile-web-app-title" content="Encore" />
     <meta name="description" content="See it. Save it. Score it. Emma's diary of every show she sees." />
     <title>Emma’s Encore · See it. Save it. Score it.</title>
     <script>
       // Apply theme before first paint to avoid a flash.
       try {
-        var t = JSON.parse(localStorage.getItem('satd:settings') || '{}').theme || 'system';
+        var t = JSON.parse((localStorage.getItem('encore:settings') || localStorage.getItem('satd:settings')) || '{}').theme || 'system';
         if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
           document.documentElement.classList.add('dark');
       } catch (e) {}

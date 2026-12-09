@@ -230,3 +230,15 @@ body {
   filter: blur(6px);
   pointer-events: none;
 }
+
+/* Street map (components/StreetMap.tsx): soften OpenStreetMap's colours, and turn them to night in dark mode. */
+.street-map .leaflet-tile-pane {
+  filter: saturate(0.7) sepia(0.12) hue-rotate(-12deg);
+}
+.dark .street-map .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.55) brightness(0.85) contrast(0.9);
+}
+.dark .street-map.leaflet-container {
+  background: var(--surface);
+}
+

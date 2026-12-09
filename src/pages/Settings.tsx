@@ -6,6 +6,8 @@ import {
 import { useStore, type RenameKind } from '../lib/store'
 import { Card, CardTitle, PageHeader, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
+import { Toggle } from './VisitForm'
+import { APP_NAME, TAGLINE } from '../components/Logo'
 import { toCSV, type ImportResult } from '../lib/csv'
 import { parseImport, visitKey } from '../lib/importer'
 import { fillAllMissing } from '../lib/catalogue'
@@ -39,7 +41,7 @@ export function Settings() {
       <ManageCard />
       <InstallCard />
       <p className="pt-2 text-center text-xs text-muted">
-        <Link to="/">Emma’s Encore</Link> · See it. Save it. Score it. · made with 💗 for Emma
+        <Link to="/">{APP_NAME}</Link> · {TAGLINE} · made with 💗 for Emma
       </p>
     </div>
   )
@@ -61,6 +63,14 @@ function Appearance() {
         ]}
       />
       <p className="mt-2 text-sm text-muted">Dark mode is plum and gold, made for checking your diary in a dark auditorium.</p>
+      <div className="mt-4">
+        <Toggle
+          checked={settings.posters !== false}
+          onChange={(posters) => updateSettings({ posters })}
+          label="Posters on tickets"
+          hint="A poster drawn for each show, beside it in the diary"
+        />
+      </div>
     </Card>
   )
 }

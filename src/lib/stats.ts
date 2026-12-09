@@ -93,7 +93,7 @@ export function dayCounts(visits: Visit[]): Map<string, Visit[]> {
   return m
 }
 
-interface Grouped {
+export interface Grouped {
   key: string
   name: string
   count: number

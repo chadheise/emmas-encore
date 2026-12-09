@@ -22,14 +22,16 @@ import { Patterns } from './stats/Patterns'
 import { Money } from './stats/Money'
 import { OverTime } from './stats/OverTime'
 import { Milestones } from './stats/Milestones'
+import { VenueMap } from './stats/VenueMap'
 import { Segmented } from '../components/ui'
 
-type Tab = 'overview' | 'patterns' | 'money' | 'time' | 'milestones'
+type Tab = 'overview' | 'patterns' | 'money' | 'time' | 'map' | 'milestones'
 const TABS: { value: Tab; label: string }[] = [
   { value: 'overview', label: 'Overview' },
   { value: 'patterns', label: 'Patterns' },
   { value: 'money', label: 'Money' },
   { value: 'time', label: 'Over time' },
+  { value: 'map', label: 'Map' },
   { value: 'milestones', label: 'Milestones' },
 ]
 type Medium = 'all' | 'live' | 'recorded'
@@ -113,7 +115,7 @@ export function Stats() {
       </div>
 
       <div className="no-scrollbar -mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div className="min-w-[30rem]">
+        <div className="min-w-[34rem]">
           <Segmented<Tab> size="lg" label="Stats section" value={tab} onChange={(t) => setParams(t === 'overview' ? {} : { tab: t }, { replace: true })} options={TABS} />
         </div>
       </div>
@@ -136,6 +138,8 @@ export function Stats() {
 
       {tab === 'time' ? (
         <OverTime vs={allYearsVs} />
+      ) : tab === 'map' ? (
+        <VenueMap vs={vs} />
       ) : tab === 'milestones' ? (
         <Milestones vs={visits} />
       ) : vs.length === 0 ? (

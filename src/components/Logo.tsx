@@ -1,7 +1,8 @@
 import { useId } from 'react'
 import { iconSvg } from '../lib/art'
 
-export const APP_NAME = "Emma's Encore"
+/** The app's name, with a typographic apostrophe. Use this rather than typing the name. */
+export const APP_NAME = 'Emma’s Encore'
 export const TAGLINE = 'See it. Save it. Score it.'
 
 export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {

@@ -7,6 +7,7 @@ import { formatAverage } from '../lib/rating'
 import { money, plural } from '../lib/format'
 import { TicketCard } from '../components/TicketCard'
 import { PageHeader, StatTile } from '../components/ui'
+import { Poster } from '../components/Poster'
 
 type Kind = 'show' | 'venue' | 'person'
 
@@ -38,12 +39,22 @@ export function GroupDetail({ kind }: { kind: Kind }) {
       <button onClick={() => history.back()} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-pink-600 dark:text-pink-300">
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
-      <PageHeader kicker={LABELS[kind]} title={group.name} />
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label={kind === 'show' ? 'Times seen' : 'Shows'} value={s.count} icon={Repeat} />
-        <StatTile label="Avg rating" value={formatAverage(s.avgScore)} icon={Star} gold={s.avgScore != null && s.avgScore > 10} />
-        <StatTile label="Spent" value={money(m.totalPaid, true)} sub={m.saved > 0 ? `saved ${money(m.saved, true)}` : undefined} icon={Wallet} />
-        <StatTile label="10+ nights" value={s.tenPlusCount} gold={s.tenPlusCount > 0} />
+      <div className={kind === 'show' ? 'mb-6 flex flex-col gap-5 sm:flex-row sm:items-start' : ''}>
+        {kind === 'show' && (
+          <Poster
+            show={{ title: group.name, category: group.visits[0].category, format: group.visits.find((v) => v.format)?.format, venue: second.length === 1 ? second[0].name : undefined, year: group.visits[0].year }}
+            className="mx-auto w-44 shrink-0 rounded-2xl shadow-[0_18px_40px_-18px_rgba(45,27,46,0.7)] ring-1 ring-black/5 sm:mx-0 sm:w-48"
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <PageHeader kicker={LABELS[kind]} title={group.name} />
+          <div className={`grid grid-cols-2 gap-3 ${kind === 'show' ? 'lg:grid-cols-4' : 'mb-6 sm:grid-cols-4'}`}>
+            <StatTile label={kind === 'show' ? 'Times seen' : 'Shows'} value={s.count} icon={Repeat} />
+            <StatTile label="Avg rating" value={formatAverage(s.avgScore)} icon={Star} gold={s.avgScore != null && s.avgScore > 10} />
+            <StatTile label="Spent" value={money(m.totalPaid, true)} sub={m.saved > 0 ? `saved ${money(m.saved, true)}` : undefined} icon={Wallet} />
+            <StatTile label="10+ nights" value={s.tenPlusCount} gold={s.tenPlusCount > 0} />
+          </div>
+        </div>
       </div>
 
       {(second.length > 1 || companions.length > 0) && (

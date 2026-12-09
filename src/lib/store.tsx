@@ -9,11 +9,11 @@ import { visitKey } from './importer'
 import { loadSeed, refreshSeed, SEED_VERSION } from './seed'
 import { isSeen } from './kinds'
 import { buildCatalogue } from './catalogue'
+import { KEYS } from './storage'
 
-const VISITS_KEY = 'satd:visits'
-const SETTINGS_KEY = 'satd:settings'
-
-const SYNC_KEY = 'satd:lastSync'
+const VISITS_KEY = KEYS.visits
+const SETTINGS_KEY = KEYS.settings
+const SYNC_KEY = KEYS.lastSync
 
 /** off: no sheet set up. locked: the sheet is set up but this device has no (or a wrong) password. */
 export type SyncStatus = 'off' | 'locked' | 'idle' | 'syncing' | 'error' | 'offline'
@@ -48,7 +48,7 @@ function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
     vs = canonicaliseAll(vs, stamp)
     const { supabaseUrl: _u, supabaseAnonKey: _k, syncEmail: _e, syncPaused: _p, ...rest } = st as Settings & Record<string, unknown>
     st = rest as Settings
-    for (const k of ['satd:lastSync', 'satd:auth', 'satd:auth-code-verifier']) localStorage.removeItem(k)
+    localStorage.removeItem(SYNC_KEY)
   }
   return [vs, { ...st, version: SETTINGS_VERSION }]
 }

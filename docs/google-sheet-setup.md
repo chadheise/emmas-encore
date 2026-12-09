@@ -9,7 +9,7 @@ There are four parts:
 3. [Deploy the app](#3-deploy-the-app)
 4. [Unlock each device](#4-unlock-each-device)
 
-Do parts 1 and 2 signed in to the Google account that owns the sheet (ideally Emma's, so she owns her data).
+Do parts 1 and 2 signed in to the Google account that owns the sheet. Emma's is best, so she owns her data; otherwise make it in yours and share it with her as an editor.
 
 ## 1. Add the script to the sheet
 
@@ -21,7 +21,7 @@ Do parts 1 and 2 signed in to the Google account that owns the sheet (ideally Em
    1. Click **Review permissions** and choose the account.
    2. Click **Advanced**, then **Go to … (unsafe)**, then **Allow**.
 
-   It says "unsafe" only because the script is your own and isn't published by Google. The script can only reach this one spreadsheet.
+   It says "unsafe" only because the script is your own and isn't published by Google. The permission should read *"View and manage spreadsheets that this application has been installed in"*, which covers only this one sheet. If it asks for **all** your spreadsheets instead, the pasted code is out of date: paste in the current `Code.gs`, which starts with an `@OnlyCurrentDoc` line.
 6. Go back to the sheet's tab and **reload** it. You should now see:
    - a **Shows** tab with headings, dropdowns and checkboxes
    - an **Encore** menu next to *Help*
@@ -71,6 +71,7 @@ On iPhone, add the site to the home screen (Share → *Add to Home Screen*) so i
 
 - **Edit in either place.** The app syncs when it's opened, when it comes back to the front, every 5 minutes while it's open, and a moment after each change.
 - **In the sheet:**
+  - Edit any cell in the Shows tab. Status, rating, category, format, ticket and time have dropdowns, and favourite is a checkbox. *With* and *Tags* are comma-separated. Ratings can be typed as `7.5`, `7½` or `10+`, and dates as `14/03/2026`.
   - Add a show by filling in a new row. Only *Show* is needed. Give it a *Date* or *Year*. A blank *Status* means Seen.
   - Delete a show by deleting its row.
   - Copying a row is fine, for example to log a second visit. The copy gets its own ID.
@@ -85,7 +86,8 @@ On iPhone, add the site to the home screen (Share → *Add to Home Screen*) so i
 | Change the password | In the sheet: **Encore → Set sync password…**. Each device then asks for the new one. |
 | Lock a device (e.g. a lost phone) | Change the password. To lock one device you still have, use **Settings → Google Sheet sync → Lock this device**. |
 | Undo a mistake in the sheet | **File → Version history → See version history**, then restore an earlier version. |
-| Install a newer `Code.gs` | Paste in the new code and **Save**. Then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The sync link stays the same. (A *New deployment* would make a new link.) |
+| Install a newer `Code.gs` | Paste in the new code and **Save**. Then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The sync link stays the same. **Don't** use *New deployment* for an update: it makes a new link, and the app stops syncing until `VITE_SHEET_URL` is set to that link and the site is rebuilt. |
+| Find the sync link | It's the `VITE_SHEET_URL` repository variable on GitHub, and it's listed in Apps Script under **Deploy → Manage deployments**. |
 | Repair the sheet's columns | **Encore → Set up / repair sheet** puts back missing headings, dropdowns and checkboxes. |
 
 **Please don't:**
@@ -123,5 +125,6 @@ Clearing the whole Shows tab deletes every show from every device at their next 
 
 ## Privacy
 
-- **The password protects the data.** Without it, the script returns nothing. The sheet stays private to its owner's Google account.
+- **The password protects the data.** Without it, the script returns nothing. The sheet stays private to its owner's Google account. Each device remembers the password after its first unlock.
 - **The app's code is still public.** It's served by GitHub Pages and stored in this repository unless the repository is made private. That code includes `data/emma-history.json`, which is built into the app so a new device starts with her history.
+- **Shared year-in-review links still work without the password,** because they carry only the summary she chose to share.

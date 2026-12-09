@@ -1,6 +1,8 @@
 /**
  * Emma's Encore: Google Sheet sync.
  *
+ * @OnlyCurrentDoc  Limits the permission Google asks for to this one spreadsheet, not all of them.
+ *
  * Paste this whole file into the sheet's Apps Script editor (Extensions → Apps Script), then follow
  * "Setting up the Google Sheet" in the README. In short:
  *   1. Run `setup` once from the editor and allow access.

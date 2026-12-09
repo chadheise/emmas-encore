@@ -11,10 +11,11 @@ import { buildRecap, decodeRecap, encodeRecap, type Recap } from '../lib/recap'
 import { RecapView, ShareCard, possessive } from '../components/RecapView'
 import { Card, EmptyState } from '../components/ui'
 import { useToast } from '../components/Toast'
-import { LogoMark, Wordmark } from '../components/Logo'
+import { APP_NAME, LogoMark, Wordmark } from '../components/Logo'
 import { shareElementAsImage } from '../lib/shareImage'
+import { KEYS } from '../lib/storage'
 
-const PREFS_KEY = 'satd:recapPrefs'
+const PREFS_KEY = KEYS.recapPrefs
 
 /** Emma's own year in review, built from her diary, with share controls. */
 export function YearReview() {
@@ -156,9 +157,9 @@ export function SharedRecap() {
     decodeRecap(data).then(setRecap, () => setError(true))
   }, [data])
   useEffect(() => {
-    if (recap) document.title = `${possessive(recap.name)} ${recap.year} in the stalls · Emma’s Encore`
+    if (recap) document.title = `${possessive(recap.name)} ${recap.year} in the stalls · ${APP_NAME}`
     return () => {
-      document.title = 'Emma’s Encore'
+      document.title = APP_NAME
     }
   }, [recap])
 
