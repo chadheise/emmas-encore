@@ -1,12 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { visit } from '../test/fixtures'
 import {
-  afterBadShows, byFormat, byVenueGroup, criticProfile, goalProgress, moneyTotals, onThisDay, pace, priceVsRating, records, rewatchTracker, theatreBingo, venueLeague,
+  afterBadShows,
+  byFormat,
+  byVenueGroup,
+  criticProfile,
+  goalProgress,
+  moneyTotals,
+  onThisDay,
+  pace,
+  priceVsRating,
+  records,
+  rewatchTracker,
+  theatreBingo,
+  venueLeague,
 } from './insights'
 
 describe('personal patterns', () => {
   it('profiles her as a critic, year by year', () => {
-    const vs = [visit({ rating: 4, date: '2025-02-01' }), visit({ rating: 6, date: '2025-02-10' }), visit({ rating: 9, date: '2026-01-05' }), visit({ tenPlus: true, rating: 10, date: '2026-01-06' })]
+    const vs = [
+      visit({ rating: 4, date: '2025-02-01' }),
+      visit({ rating: 6, date: '2025-02-10' }),
+      visit({ rating: 9, date: '2026-01-05' }),
+      visit({ tenPlus: true, rating: 10, date: '2026-01-06' }),
+    ]
     const c = criticProfile(vs)
     expect(c.avg).toBe(7.5)
     expect(c.perYear.map((y) => y.year)).toEqual(['2025', '2026'])
@@ -26,8 +43,10 @@ describe('personal patterns', () => {
 
   it('ranks venues and finds the best value', () => {
     const vs = [
-      visit({ venue: 'The Old Vic', rating: 8, pricePaid: 20 }), visit({ venue: 'The Old Vic', rating: 8, pricePaid: 20 }),
-      visit({ venue: 'Kiln Theatre', rating: 7, pricePaid: 10 }), visit({ venue: 'Kiln Theatre', rating: 7, pricePaid: 10 }),
+      visit({ venue: 'The Old Vic', rating: 8, pricePaid: 20 }),
+      visit({ venue: 'The Old Vic', rating: 8, pricePaid: 20 }),
+      visit({ venue: 'Kiln Theatre', rating: 7, pricePaid: 10 }),
+      visit({ venue: 'Kiln Theatre', rating: 7, pricePaid: 10 }),
       visit({ venue: 'Once Only', rating: 10 }),
     ]
     const l = venueLeague(vs)
@@ -76,7 +95,9 @@ describe('over time', () => {
   const today = new Date(2026, 5, 30)
   it('compares this year with last year so far, spreading undated shows evenly', () => {
     const vs = [
-      visit({ date: '2026-01-10' }), visit({ date: '2026-03-01' }), visit({ date: '2026-06-01' }),
+      visit({ date: '2026-01-10' }),
+      visit({ date: '2026-03-01' }),
+      visit({ date: '2026-06-01' }),
       ...[1, 2, 3, 4].map((seq) => visit({ date: null, year: 2025, seq })),
     ]
     const p = pace(vs, today)

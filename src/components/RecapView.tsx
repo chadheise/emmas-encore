@@ -16,10 +16,9 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
     const el = ref.current
     if (!el) return
     if (typeof IntersectionObserver === 'undefined') return el.classList.add('in')
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
-      { threshold: 0.15 },
-    )
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), {
+      threshold: 0.15,
+    })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -75,7 +74,14 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         <p className="mt-4 font-display text-8xl leading-none font-bold tabular-nums sm:text-9xl">{r.count}</p>
         <p className="mt-2 font-display text-3xl">{r.count === 1 ? 'show' : 'times'}</p>
         <p className="mt-6 max-w-md text-lg text-pink-50">
-          That’s a show every <b>{every < 1.5 ? `${every.toFixed(1)} days` : plural(Math.round(every), 'day')}</b>, {(r.placed ?? r.count) * 2 >= r.count && r.venues > 0 ? <>across <b>{plural(r.venues, 'venue')}</b> and{' '}</> : 'covering '}
+          That’s a show every <b>{every < 1.5 ? `${every.toFixed(1)} days` : plural(Math.round(every), 'day')}</b>,{' '}
+          {(r.placed ?? r.count) * 2 >= r.count && r.venues > 0 ? (
+            <>
+              across <b>{plural(r.venues, 'venue')}</b> and{' '}
+            </>
+          ) : (
+            'covering '
+          )}
           <b>{plural(r.productions, 'different production')}</b>
           {r.matinees > 0 && (
             <>
@@ -86,7 +92,11 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         </p>
         {r.goal != null && (
           <p className="mt-4 inline-flex rounded-full bg-white/15 px-4 py-2 font-semibold">
-            {r.count >= r.goal ? `Goal of ${r.goal} smashed 🎯` : r.live ? `${r.count} of ${r.goal} towards this year’s goal 🎯` : `Goal was ${r.goal}`}
+            {r.count >= r.goal
+              ? `Goal of ${r.goal} smashed 🎯`
+              : r.live
+                ? `${r.count} of ${r.goal} towards this year’s goal 🎯`
+                : `Goal was ${r.goal}`}
           </p>
         )}
       </Reveal>
@@ -106,11 +116,18 @@ export function RecapView({ recap: r }: { recap: Recap }) {
             <p className="text-muted">10+ standing ovations</p>
           </div>
         </div>
-        <div className="mt-8 flex h-32 items-end gap-1.5" role="img" aria-label={`Ratings: ${r.dist.map((n, i) => `${i === 10 ? '10+' : i + 1}: ${n}`).join(', ')}`}>
+        <div
+          className="mt-8 flex h-32 items-end gap-1.5"
+          role="img"
+          aria-label={`Ratings: ${r.dist.map((n, i) => `${i === 10 ? '10+' : i + 1}: ${n}`).join(', ')}`}
+        >
           {r.dist.map((n, i) => (
             <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <span className="text-[10px] text-muted tabular-nums">{n || ''}</span>
-              <div className={`w-full rounded-t ${i === 10 ? 'bg-gold-500' : 'bg-pink-500'}`} style={{ height: `${(n / maxDist) * 100}%`, minHeight: n ? 4 : 0 }} />
+              <div
+                className={`w-full rounded-t ${i === 10 ? 'bg-gold-500' : 'bg-pink-500'}`}
+                style={{ height: `${(n / maxDist) * 100}%`, minHeight: n ? 4 : 0 }}
+              />
               <span className="text-[10px] font-semibold text-muted">{i === 10 ? '10+' : i + 1}</span>
             </div>
           ))}
@@ -141,7 +158,11 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         <ol className="mt-3 space-y-2">
           {r.top.map((x, i) => (
             <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display font-bold ${i === 0 ? 'foil' : 'bg-pink-500/30'}`}>{i + 1}</span>
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display font-bold ${i === 0 ? 'foil' : 'bg-pink-500/30'}`}
+              >
+                {i + 1}
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-display text-lg font-bold">{x.t}</span>
                 {meta(x.v, shortDate(x.d)) && <span className="block truncate text-xs text-pink-100/70">{meta(x.v, shortDate(x.d))}</span>}
@@ -157,11 +178,21 @@ export function RecapView({ recap: r }: { recap: Recap }) {
         <Kicker>The mix</Kicker>
         <p className="mt-3 font-display text-3xl font-bold">
           Mostly <span style={{ color: categoryColour(r.categories[0].c) }}>{r.categories[0].c.toLowerCase()}</span>
-          {r.categories.length > 1 ? ', with a side of ' + r.categories.slice(1, 3).map((c) => c.c.toLowerCase()).join(' and ') : ''}
+          {r.categories.length > 1
+            ? ', with a side of ' +
+              r.categories
+                .slice(1, 3)
+                .map((c) => c.c.toLowerCase())
+                .join(' and ')
+            : ''}
         </p>
         <div className="mt-6 flex h-5 overflow-hidden rounded-full" role="img" aria-label={r.categories.map((c) => `${c.c}: ${c.n}`).join(', ')}>
           {r.categories.map((c) => (
-            <div key={c.c} style={{ width: `${(c.n / r.count) * 100}%`, background: categoryColour(c.c) }} className="h-full border-r-2 border-[var(--surface)] last:border-r-0" />
+            <div
+              key={c.c}
+              style={{ width: `${(c.n / r.count) * 100}%`, background: categoryColour(c.c) }}
+              className="h-full border-r-2 border-[var(--surface)] last:border-r-0"
+            />
           ))}
         </div>
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -186,7 +217,10 @@ export function RecapView({ recap: r }: { recap: Recap }) {
             <ul className="mt-3 flex flex-wrap gap-2">
               {r.formats.map((x) => (
                 <li key={x.f} className="rounded-full bg-surface-2 px-4 py-2 ring-1 ring-line/70">
-                  <b>{x.f}</b> <span className="text-muted">{x.n} · avg {formatAverage(x.avg)}</span>
+                  <b>{x.f}</b>{' '}
+                  <span className="text-muted">
+                    {x.n} · avg {formatAverage(x.avg)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -196,53 +230,70 @@ export function RecapView({ recap: r }: { recap: Recap }) {
 
       {/* 6. Places & people */}
       {(r.venueTop.length > 0 || !!r.buddies?.length) && (
-      <Reveal className="bg-gradient-to-br from-pink-100 to-pink-300 text-plum-900 dark:from-pink-900 dark:to-plum-800 dark:text-pink-50">
-        {r.venueTop[0] && (
-          <>
-            <Kicker icon={MapPin}>Second home</Kicker>
-            <p className="mt-3 font-display text-4xl font-bold">{r.venueTop[0].n}</p>
-            <p className="mt-1 text-lg">
-              {plural(r.venueTop[0].c, 'visit')} · avg {formatAverage(r.venueTop[0].avg)}
+        <Reveal className="bg-gradient-to-br from-pink-100 to-pink-300 text-plum-900 dark:from-pink-900 dark:to-plum-800 dark:text-pink-50">
+          {r.venueTop[0] && (
+            <>
+              <Kicker icon={MapPin}>Second home</Kicker>
+              <p className="mt-3 font-display text-4xl font-bold">{r.venueTop[0].n}</p>
+              <p className="mt-1 text-lg">
+                {plural(r.venueTop[0].c, 'visit')} · avg {formatAverage(r.venueTop[0].avg)}
+              </p>
+            </>
+          )}
+          {r.venueTop.length > 1 && (
+            <p className="mt-4 text-sm opacity-80">
+              Runners-up:{' '}
+              {r.venueTop
+                .slice(1)
+                .map((v) => `${v.n} (${v.c})`)
+                .join(' and ')}
             </p>
-          </>
-        )}
-        {r.venueTop.length > 1 && (
-          <p className="mt-4 text-sm opacity-80">
-            Runners-up: {r.venueTop.slice(1).map((v) => `${v.n} (${v.c})`).join(' and ')}
-          </p>
-        )}
-        {r.buddies && r.buddies.length > 0 && (
-          <div className={r.venueTop[0] ? 'mt-8 border-t border-plum-900/10 pt-6 dark:border-white/10' : ''}>
-            <Kicker icon={Users}>Partner in crime</Kicker>
-            <p className="mt-3 font-display text-4xl font-bold">{r.buddies[0].n}</p>
-            <p className="mt-1 text-lg">{plural(r.buddies[0].c, 'show')} together</p>
-            {r.buddies.length > 1 && <p className="mt-2 text-sm opacity-80">Also on the guest list: {r.buddies.slice(1).map((b) => b.n).join(' and ')}</p>}
-          </div>
-        )}
-        {r.solo > 0 && <p className="mt-6 text-sm opacity-80">…plus {plural(r.solo, 'solo outing')}, because sometimes the best seat is a single.</p>}
-      </Reveal>
+          )}
+          {r.buddies && r.buddies.length > 0 && (
+            <div className={r.venueTop[0] ? 'mt-8 border-t border-plum-900/10 pt-6 dark:border-white/10' : ''}>
+              <Kicker icon={Users}>Partner in crime</Kicker>
+              <p className="mt-3 font-display text-4xl font-bold">{r.buddies[0].n}</p>
+              <p className="mt-1 text-lg">{plural(r.buddies[0].c, 'show')} together</p>
+              {r.buddies.length > 1 && (
+                <p className="mt-2 text-sm opacity-80">
+                  Also on the guest list:{' '}
+                  {r.buddies
+                    .slice(1)
+                    .map((b) => b.n)
+                    .join(' and ')}
+                </p>
+              )}
+            </div>
+          )}
+          {r.solo > 0 && (
+            <p className="mt-6 text-sm opacity-80">…plus {plural(r.solo, 'solo outing')}, because sometimes the best seat is a single.</p>
+          )}
+        </Reveal>
       )}
 
       {/* 7. Rhythm */}
       {r.dated > 0 && (
-      <Reveal className="bg-surface ring-1 ring-line">
-        <Kicker icon={CalendarHeart}>The rhythm of the year</Kicker>
-        {r.dated < r.count && <p className="mt-1 text-xs text-muted">From the {r.dated} shows with an exact date.</p>}
-        <div className="mt-6 flex h-36 items-end gap-1.5 sm:gap-3" role="img" aria-label={`Shows per month: ${r.perMonth.join(', ')}`}>
-          {r.perMonth.map((n, i) => (
-            <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <span className="text-[10px] text-muted tabular-nums">{n || ''}</span>
-              <div className={`w-full rounded-t ${n === maxMonth ? 'bg-pink-600' : 'bg-pink-300 dark:bg-pink-800'}`} style={{ height: `${(n / maxMonth) * 100}%`, minHeight: n ? 4 : 0 }} />
-              <span className="text-[10px] font-semibold text-muted">{MONTH_INITIALS[i]}</span>
-            </div>
-          ))}
-        </div>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-          {bm && <Fact icon={Flame} label="Busiest month" value={bm.month} sub={plural(bm.n, 'show')} />}
-          {r.weekday && <Fact icon={Sun} label="Favourite night" value={`${r.weekday.day}s`} sub={plural(r.weekday.n, 'show')} />}
-          <Fact icon={CalendarHeart} label="Longest streak" value={plural(r.streak, 'week')} sub="in a row with a show" />
-        </ul>
-      </Reveal>
+        <Reveal className="bg-surface ring-1 ring-line">
+          <Kicker icon={CalendarHeart}>The rhythm of the year</Kicker>
+          {r.dated < r.count && <p className="mt-1 text-xs text-muted">From the {r.dated} shows with an exact date.</p>}
+          <div className="mt-6 flex h-36 items-end gap-1.5 sm:gap-3" role="img" aria-label={`Shows per month: ${r.perMonth.join(', ')}`}>
+            {r.perMonth.map((n, i) => (
+              <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                <span className="text-[10px] text-muted tabular-nums">{n || ''}</span>
+                <div
+                  className={`w-full rounded-t ${n === maxMonth ? 'bg-pink-600' : 'bg-pink-300 dark:bg-pink-800'}`}
+                  style={{ height: `${(n / maxMonth) * 100}%`, minHeight: n ? 4 : 0 }}
+                />
+                <span className="text-[10px] font-semibold text-muted">{MONTH_INITIALS[i]}</span>
+              </div>
+            ))}
+          </div>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+            {bm && <Fact icon={Flame} label="Busiest month" value={bm.month} sub={plural(bm.n, 'show')} />}
+            {r.weekday && <Fact icon={Sun} label="Favourite night" value={`${r.weekday.day}s`} sub={plural(r.weekday.n, 'show')} />}
+            <Fact icon={CalendarHeart} label="Longest streak" value={plural(r.streak, 'week')} sub="in a row with a show" />
+          </ul>
+        </Reveal>
       )}
 
       {/* 8. Money */}
@@ -252,7 +303,10 @@ export function RecapView({ recap: r }: { recap: Recap }) {
           <div className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
             <div>
               <p className="font-display text-6xl font-bold tabular-nums">{money(r.money.spent, true)}</p>
-              <p className="text-muted">on {plural(r.money.priced, 'ticket')}{r.money.avg != null && <> · avg {money(r.money.avg)}</>}</p>
+              <p className="text-muted">
+                on {plural(r.money.priced, 'ticket')}
+                {r.money.avg != null && <> · avg {money(r.money.avg)}</>}
+              </p>
             </div>
             {r.money.saved > 0 && (
               <div>
@@ -318,7 +372,10 @@ function Fact({ icon: Icon, label, value, sub }: { icon: typeof Flame; label: st
 /** Fixed-size (540×675 → 1080×1350 at 2×) card rendered to an image for sharing on social. */
 export function ShareCard({ recap: r }: { recap: Recap }) {
   return (
-    <div style={{ width: 540, height: 675 }} className="relative flex flex-col overflow-hidden bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-9 font-sans text-white">
+    <div
+      style={{ width: 540, height: 675 }}
+      className="relative flex flex-col overflow-hidden bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-9 font-sans text-white"
+    >
       <div className="valance absolute inset-x-0 top-0" />
       <div className="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(243,217,143,0.35),transparent)]" />
       <div className="relative mt-3 flex items-center gap-3">
@@ -345,7 +402,8 @@ export function ShareCard({ recap: r }: { recap: Recap }) {
       <div className="relative mt-6 space-y-2.5 text-[15px]">
         {r.top[0] && (
           <p>
-            <span className="text-pink-200">Top of the bill:</span> <b className="font-display">{r.top[0].t}</b> <span className="text-gold-300">({r.top[0].r})</span>
+            <span className="text-pink-200">Top of the bill:</span> <b className="font-display">{r.top[0].t}</b>{' '}
+            <span className="text-gold-300">({r.top[0].r})</span>
           </p>
         )}
         {r.venueTop[0] && (
@@ -362,11 +420,17 @@ export function ShareCard({ recap: r }: { recap: Recap }) {
       <div className="relative mt-auto">
         <div className="flex h-3 overflow-hidden rounded-full">
           {r.categories.map((c) => (
-            <div key={c.c} style={{ width: `${(c.n / r.count) * 100}%`, background: categoryColour(c.c) }} className="h-full border-r-2 border-plum-800 last:border-r-0" />
+            <div
+              key={c.c}
+              style={{ width: `${(c.n / r.count) * 100}%`, background: categoryColour(c.c) }}
+              className="h-full border-r-2 border-plum-800 last:border-r-0"
+            />
           ))}
         </div>
         <p className="mt-2 text-xs text-pink-100">{r.categories.map((c) => `${c.c} ${c.n}`).join(' · ')}</p>
-        <p className="mt-3 font-script text-sm text-pink-50"><Tagline light /></p>
+        <p className="mt-3 font-script text-sm text-pink-50">
+          <Tagline light />
+        </p>
       </div>
       <Skyline className="absolute inset-x-0 bottom-0 h-20 text-pink-300/15" />
     </div>

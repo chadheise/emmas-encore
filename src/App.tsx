@@ -34,7 +34,14 @@ export default function App() {
         <HashRouter>
           <ScrollToTop />
           <Routes>
-            <Route path="recap/:data" element={<Lazy><SharedRecap /></Lazy>} />
+            <Route
+              path="recap/:data"
+              element={
+                <Lazy>
+                  <SharedRecap />
+                </Lazy>
+              }
+            />
             <Route element={<Layout />}>
               <Route index element={<Diary />} />
               <Route path="add" element={<VisitForm key="new" />} />
@@ -42,12 +49,40 @@ export default function App() {
               <Route path="show/:key" element={<GroupDetail kind="show" />} />
               <Route path="venue/:key" element={<GroupDetail kind="venue" />} />
               <Route path="person/:key" element={<GroupDetail kind="person" />} />
-              <Route path="stats" element={<Lazy><Stats /></Lazy>} />
-              <Route path="review" element={<Lazy><YearsIndex /></Lazy>} />
-              <Route path="review/:year" element={<Lazy><YearReview /></Lazy>} />
+              <Route
+                path="stats"
+                element={
+                  <Lazy>
+                    <Stats />
+                  </Lazy>
+                }
+              />
+              <Route
+                path="review"
+                element={
+                  <Lazy>
+                    <YearsIndex />
+                  </Lazy>
+                }
+              />
+              <Route
+                path="review/:year"
+                element={
+                  <Lazy>
+                    <YearReview />
+                  </Lazy>
+                }
+              />
               <Route path="plans" element={<Plans />} />
               <Route path="rate/:id" element={<RateShow />} />
-              <Route path="share/:id" element={<Lazy><ShowShare /></Lazy>} />
+              <Route
+                path="share/:id"
+                element={
+                  <Lazy>
+                    <ShowShare />
+                  </Lazy>
+                }
+              />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Diary />} />
             </Route>

@@ -2,7 +2,18 @@ import type { Visit } from './types'
 import { ratingLabel, score } from './rating'
 import { sortKey } from './when'
 import {
-  busiestWeek, byCategory, byMonth, byPerson, byShow, byVenue, favouriteWeekday, hallOfFame, longestWeekStreak, moneyStats, ratingDistribution, summary,
+  busiestWeek,
+  byCategory,
+  byMonth,
+  byPerson,
+  byShow,
+  byVenue,
+  favouriteWeekday,
+  hallOfFame,
+  longestWeekStreak,
+  moneyStats,
+  ratingDistribution,
+  summary,
 } from './stats'
 import { parseDate } from './format'
 import { byFormat } from './insights'
@@ -68,9 +79,7 @@ export function buildRecap(all: Visit[], year: number, opts: RecapOptions, today
   const m = moneyStats(vs)
   const isLeap = new Date(year, 1, 29).getMonth() === 1
   const days =
-    today.getFullYear() === year
-      ? Math.max(1, Math.round((today.getTime() - new Date(year, 0, 1).getTime()) / 86400000) + 1)
-      : isLeap ? 366 : 365
+    today.getFullYear() === year ? Math.max(1, Math.round((today.getTime() - new Date(year, 0, 1).getTime()) / 86400000) + 1) : isLeap ? 366 : 365
   const shows = byShow(vs)
   const rewatched = shows.find((x) => x.count > 1)
   const people = byPerson(vs)
@@ -108,18 +117,26 @@ export function buildRecap(all: Visit[], year: number, opts: RecapOptions, today
         return acc
       }, [])
       .slice(0, 12),
-    venueTop: byVenue(vs).filter((x) => x.count > 1).slice(0, 3).map((x) => ({ n: x.name, c: x.count, avg: r1(x.avg) })),
+    venueTop: byVenue(vs)
+      .filter((x) => x.count > 1)
+      .slice(0, 3)
+      .map((x) => ({ n: x.name, c: x.count, avg: r1(x.avg) })),
     buddies: opts.includePeople ? people.slice(0, 3).map((p) => ({ n: p.name, c: p.count })) : undefined,
     // Only meaningful once companions are being recorded at all.
     solo: vs.some((v) => v.people.length) ? vs.filter((v) => v.people.length === 0).length : 0,
     rewatch: rewatched ? { t: rewatched.name, c: rewatched.count } : null,
-    money: opts.includeMoney && m.pricedCount ? { spent: Math.round(m.totalPaid), saved: Math.round(m.saved), avg: r1(m.avgPaid), priced: m.pricedCount } : undefined,
+    money:
+      opts.includeMoney && m.pricedCount
+        ? { spent: Math.round(m.totalPaid), saved: Math.round(m.saved), avg: r1(m.avgPaid), priced: m.pricedCount }
+        : undefined,
     first: { t: vs[0].title, d: vs[0].date },
     last: { t: vs.at(-1)!.title, d: vs.at(-1)!.date },
     dated: s.datedCount,
     rated: s.ratedCount,
     placed: vs.filter((v) => v.venue.trim()).length,
-    formats: byFormat(vs).slice(0, 4).map((x) => ({ f: x.name, n: x.count, avg: r1(x.avg) })),
+    formats: byFormat(vs)
+      .slice(0, 4)
+      .map((x) => ({ f: x.name, n: x.count, avg: r1(x.avg) })),
     milestones: milestones(all.filter((v) => !v.deleted && isSeen(v)))
       .filter((m) => m.at && m.at.year === year)
       .slice(0, 8)
@@ -132,7 +149,10 @@ export function buildRecap(all: Visit[], year: number, opts: RecapOptions, today
 export function busiestMonth(r: Recap): { month: string; n: number } | null {
   const max = Math.max(...r.perMonth)
   if (!max) return null
-  return { month: parseDate(`${r.year}-${String(r.perMonth.indexOf(max) + 1).padStart(2, '0')}-01`).toLocaleDateString('en-GB', { month: 'long' }), n: max }
+  return {
+    month: parseDate(`${r.year}-${String(r.perMonth.indexOf(max) + 1).padStart(2, '0')}-01`).toLocaleDateString('en-GB', { month: 'long' }),
+    n: max,
+  }
 }
 
 // ---- Link encoding: JSON → deflate (when available) → base64url ----

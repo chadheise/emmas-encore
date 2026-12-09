@@ -1,7 +1,7 @@
 import { loadSeed, refreshSeed, SEED_STAMP } from './seed'
 
 describe('loadSeed', () => {
-  it('loads every show from Emma\'s history with a stable, unique id', async () => {
+  it("loads every show from Emma's history with a stable, unique id", async () => {
     const seed = await loadSeed()
     expect(seed).toHaveLength(158)
     expect(new Set(seed.map((v) => v.id)).size).toBe(158)

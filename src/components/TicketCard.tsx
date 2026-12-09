@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, MapPin, Users, Armchair } from 'lucide-react'
 import type { Visit } from '../lib/types'
@@ -5,34 +6,45 @@ import { whenLabel } from '../lib/when'
 import { categoryColour } from '../lib/categories'
 import { CategoryPill } from './CategoryPill'
 import { RatingBadge } from './RatingBadge'
+import { Poster } from './Poster'
+import { useStore } from '../lib/store'
 
 export function TicketCard({ visit, showDate = true }: { visit: Visit; showDate?: boolean }) {
+  const { settings } = useStore()
+  const titleId = useId()
+  const poster = settings.posters !== false
   const d = visit.date ? new Date(visit.date + 'T00:00') : null
   // Undated shows sit under a "2026 · no exact date" heading, so they skip the date stub.
   const stub = showDate && d
   return (
     <Link
       to={`/visit/${visit.id}`}
+      // Name the link from its title: browsers don't take a link's name from inside an <article>.
+      aria-labelledby={titleId}
       className="group block drop-shadow-[0_6px_14px_rgba(184,35,90,0.10)] transition-transform active:scale-[0.99] dark:drop-shadow-none"
     >
       <article className="ticket flex min-h-[104px] items-stretch">
-        <div className="absolute inset-y-0 left-0 w-1.5 rounded-l-[18px]" style={{ background: categoryColour(visit.category) }} />
+        {poster ? (
+          <Poster show={visit} size="thumb" className="w-12 shrink-0 rounded-l-[18px] sm:w-14" />
+        ) : (
+          <div className="absolute inset-y-0 left-0 w-1.5 rounded-l-[18px]" style={{ background: categoryColour(visit.category) }} />
+        )}
         {stub && (
           <div className="flex w-14 shrink-0 flex-col items-center justify-center pl-2 text-center">
             <>
-                <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">
-                  {d!.toLocaleDateString('en-GB', { weekday: 'short' })}
-                </span>
-                <span className="font-display text-2xl leading-none font-bold">{d!.getDate()}</span>
-                <span className="text-[11px] font-semibold tracking-wider text-pink-600 uppercase dark:text-pink-300">
-                  {d!.toLocaleDateString('en-GB', { month: 'short' })}
-                </span>
+              <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">
+                {d!.toLocaleDateString('en-GB', { weekday: 'short' })}
+              </span>
+              <span className="font-display text-2xl leading-none font-bold">{d!.getDate()}</span>
+              <span className="text-[11px] font-semibold tracking-wider text-pink-600 uppercase dark:text-pink-300">
+                {d!.toLocaleDateString('en-GB', { month: 'short' })}
+              </span>
             </>
           </div>
         )}
-        <div className={`min-w-0 flex-1 py-3 pr-[92px] ${stub ? 'pl-2' : 'pl-5'}`}>
+        <div className={`min-w-0 flex-1 py-3 pr-[92px] ${stub ? 'pl-2' : poster ? 'pl-3' : 'pl-5'}`}>
           <div className="flex items-start gap-1.5">
-            <h3 className="font-display text-lg leading-snug font-bold group-hover:text-pink-600 dark:group-hover:text-pink-300">
+            <h3 id={titleId} className="font-display text-lg leading-snug font-bold group-hover:text-pink-600 dark:group-hover:text-pink-300">
               {visit.title}
             </h3>
             {visit.favourite && <Heart className="mt-1.5 h-4 w-4 shrink-0 fill-pink-500 text-pink-500" aria-label="Favourite" />}

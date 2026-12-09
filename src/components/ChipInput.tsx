@@ -28,7 +28,10 @@ export function ChipInput({ id, values, onChange, suggestions, placeholder }: Pr
     <div>
       <div className="input flex min-h-12 flex-wrap items-center gap-1.5 py-1.5!">
         {values.map((v) => (
-          <span key={v} className="inline-flex items-center gap-1 rounded-full bg-pink-100 py-1 pr-1 pl-3 text-sm font-medium text-pink-800 dark:bg-pink-900/60 dark:text-pink-100">
+          <span
+            key={v}
+            className="inline-flex items-center gap-1 rounded-full bg-pink-100 py-1 pr-1 pl-3 text-sm font-medium text-pink-800 dark:bg-pink-900/60 dark:text-pink-100"
+          >
             {v}
             <button
               type="button"

@@ -16,9 +16,7 @@ export function live(visits: Visit[]): Visit[] {
 }
 
 export function filterVisits(visits: Visit[], f: StatsFilter): Visit[] {
-  return live(visits).filter(
-    (v) => (f.year === 'all' || v.year === f.year) && (f.category === 'all' || v.category === f.category),
-  )
+  return live(visits).filter((v) => (f.year === 'all' || v.year === f.year) && (f.category === 'all' || v.category === f.category))
 }
 
 export function years(visits: Visit[]): number[] {
@@ -93,7 +91,7 @@ export function dayCounts(visits: Visit[]): Map<string, Visit[]> {
   return m
 }
 
-interface Grouped {
+export interface Grouped {
   key: string
   name: string
   count: number
@@ -146,9 +144,8 @@ export function moneyStats(visits: Visit[]) {
   const paid = visits.filter((v) => v.pricePaid != null)
   const both = visits.filter((v) => v.pricePaid != null && v.priceRetail != null)
   const totalPaid = sum(paid.map((v) => v.pricePaid!))
-  const bargain = both
-    .filter((v) => v.priceRetail! - v.pricePaid! > 0)
-    .sort((a, b) => b.priceRetail! - b.pricePaid! - (a.priceRetail! - a.pricePaid!))[0] ?? null
+  const bargain =
+    both.filter((v) => v.priceRetail! - v.pricePaid! > 0).sort((a, b) => b.priceRetail! - b.pricePaid! - (a.priceRetail! - a.pricePaid!))[0] ?? null
   const priciest = [...paid].sort((a, b) => b.pricePaid! - a.pricePaid!)[0] ?? null
   // Cost per rating point, over shows that are both priced and rated.
   const pricedRated = paid.filter((v) => score(v) != null)

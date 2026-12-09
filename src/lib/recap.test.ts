@@ -44,11 +44,18 @@ describe('recap', () => {
 describe('recap hall of fame', () => {
   it('groups repeat 10+ nights by show', () => {
     const r = buildRecap(
-      [visit({ title: 'Hamlet', date: '2026-01-01', tenPlus: true, rating: 10 }), visit({ title: 'hamlet', date: '2026-02-01', tenPlus: true, rating: 10 }), visit({ title: 'Wicked', date: '2026-03-01', tenPlus: true, rating: 10 })],
+      [
+        visit({ title: 'Hamlet', date: '2026-01-01', tenPlus: true, rating: 10 }),
+        visit({ title: 'hamlet', date: '2026-02-01', tenPlus: true, rating: 10 }),
+        visit({ title: 'Wicked', date: '2026-03-01', tenPlus: true, rating: 10 }),
+      ],
       2026,
       { name: '', includeMoney: false, includePeople: false },
     )!
     expect(r.tenPlus).toBe(3)
-    expect(r.fame.map((f) => [f.t.toLowerCase(), f.n])).toEqual([['wicked', 1], ['hamlet', 2]])
+    expect(r.fame.map((f) => [f.t.toLowerCase(), f.n])).toEqual([
+      ['wicked', 1],
+      ['hamlet', 2],
+    ])
   })
 })

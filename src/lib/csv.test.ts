@@ -12,18 +12,45 @@ describe('csv', () => {
   })
 
   it('round-trips export → import', () => {
-    const v = visit({ title: 'Les Mis, again', notes: 'Line 1\n"Bring him home"', people: ['Sophie', 'Mum'], tenPlus: true, rating: 10, pricePaid: 25, priceRetail: 95.5, seat: 'Stalls K14', favourite: true })
+    const v = visit({
+      title: 'Les Mis, again',
+      notes: 'Line 1\n"Bring him home"',
+      people: ['Sophie', 'Mum'],
+      tenPlus: true,
+      rating: 10,
+      pricePaid: 25,
+      priceRetail: 95.5,
+      seat: 'Stalls K14',
+      favourite: true,
+    })
     const { visits, errors } = fromCSV(toCSV([v]))
     expect(errors).toEqual([])
     expect(visits[0]).toMatchObject({
-      title: 'Les Mis, again', notes: 'Line 1\n"Bring him home"', people: ['Sophie', 'Mum'], tenPlus: true, rating: 10, pricePaid: 25, priceRetail: 95.5, seat: 'Stalls K14', favourite: true, time: 'evening',
+      title: 'Les Mis, again',
+      notes: 'Line 1\n"Bring him home"',
+      people: ['Sophie', 'Mum'],
+      tenPlus: true,
+      rating: 10,
+      pricePaid: 25,
+      priceRetail: 95.5,
+      seat: 'Stalls K14',
+      favourite: true,
+      time: 'evening',
     })
   })
 
   it('accepts friendly headers, UK dates and £ prices', () => {
     const { visits, errors } = fromCSV('Show,Theatre,Date,Score,Price,With\nHamlet,Old Vic,14/03/2026,9,£45.50,Sophie; Mum\n')
     expect(errors).toEqual([])
-    expect(visits[0]).toMatchObject({ title: 'Hamlet', venue: 'Old Vic', date: '2026-03-14', rating: 9, pricePaid: 45.5, people: ['Sophie', 'Mum'], category: 'Theatre' })
+    expect(visits[0]).toMatchObject({
+      title: 'Hamlet',
+      venue: 'Old Vic',
+      date: '2026-03-14',
+      rating: 9,
+      pricePaid: 45.5,
+      people: ['Sophie', 'Mum'],
+      category: 'Theatre',
+    })
   })
 
   it('reports bad rows and missing columns', () => {
@@ -37,7 +64,8 @@ describe('csv', () => {
 
 describe('import formats', () => {
   it('reads cells pasted from a spreadsheet (tab-separated) and maps categories', () => {
-    const paste = 'Date\tShow\tTheatre\tType\tRating\tPaid\n14 Mar 2026\tHadestown\tLyric Theatre\tMusical\t9.5\t£35\nSat 1st Feb 2025\tNish Kumar\tSoho Theatre\tStand-up\t7½\t\n'
+    const paste =
+      'Date\tShow\tTheatre\tType\tRating\tPaid\n14 Mar 2026\tHadestown\tLyric Theatre\tMusical\t9.5\t£35\nSat 1st Feb 2025\tNish Kumar\tSoho Theatre\tStand-up\t7½\t\n'
     const { visits, errors } = fromCSV(paste)
     expect(errors).toEqual([])
     expect(visits[0]).toMatchObject({ date: '2026-03-14', title: 'Hadestown', category: 'Theatre', rating: 9.5, pricePaid: 35 })

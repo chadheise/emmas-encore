@@ -11,7 +11,11 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const browser = await chromium.launch()
 const page = await browser.newPage()
 // Home-screen icons are full-bleed squares: iOS and Android apply their own rounding/masks.
-for (const [file, size] of [['pwa-192.png', 192], ['pwa-512.png', 512], ['apple-touch-icon.png', 180]] as const) {
+for (const [file, size] of [
+  ['pwa-192.png', 192],
+  ['pwa-512.png', 512],
+  ['apple-touch-icon.png', 180],
+] as const) {
   await page.setViewportSize({ width: size, height: size })
   await page.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${iconSvg('png', { rounded: false })}`)
   await page.screenshot({ path: new URL(file, out).pathname, omitBackground: true })

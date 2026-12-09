@@ -62,8 +62,22 @@ export function fromParsed(parsed: unknown): ImportResult {
 
 /** The optional fields (status, format, tags, sub-scores…), copied only when present and well-formed. */
 export const EXTRA_FIELDS = [
-  'status', 'closingDate', 'format', 'origin', 'tags', 'ticketSource', 'subScores', 'runtime',
-  'performer', 'tour', 'support', 'cast', 'understudy', 'wip', 'setlist', 'recorded',
+  'status',
+  'closingDate',
+  'format',
+  'origin',
+  'tags',
+  'ticketSource',
+  'subScores',
+  'runtime',
+  'performer',
+  'tour',
+  'support',
+  'cast',
+  'understudy',
+  'wip',
+  'setlist',
+  'recorded',
 ] as const
 
 function extras(v: Partial<Visit>): Partial<VisitInput> {

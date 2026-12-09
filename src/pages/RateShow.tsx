@@ -29,7 +29,9 @@ export function RateShow() {
     return (
       <div className="py-20 text-center">
         <p className="text-muted">That show isn’t here any more.</p>
-        <Link to="/" className="btn-primary mt-6">Back to diary</Link>
+        <Link to="/" className="btn-primary mt-6">
+          Back to diary
+        </Link>
       </div>
     )
 
@@ -60,7 +62,12 @@ export function RateShow() {
           <h1 className="font-display text-4xl leading-tight font-bold">How was {v.title}?</h1>
           <p className="mt-1 text-muted">{[v.venue, whenLabel(v, { weekday: 'long', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')}</p>
         </div>
-        <button type="button" onClick={() => navigate(-1)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line" aria-label="Close">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line"
+          aria-label="Close"
+        >
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -81,11 +88,22 @@ export function RateShow() {
 
         <label className="block">
           <span className="sr-only">Notes</span>
-          <textarea rows={2} className="input resize-y" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="One line to remember it by…" />
+          <textarea
+            rows={2}
+            className="input resize-y"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="One line to remember it by…"
+          />
         </label>
 
         <div>
-          <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="flex min-h-12 w-full items-center justify-between font-semibold">
+          <button
+            type="button"
+            onClick={() => setMore((m) => !m)}
+            aria-expanded={more}
+            className="flex min-h-12 w-full items-center justify-between font-semibold"
+          >
             Score the details <ChevronDown className={`h-5 w-5 transition-transform ${more ? 'rotate-180' : ''}`} />
           </button>
           {more && <SubScorePicker category={v.category} value={subScores} onChange={setSubScores} start={tenPlus ? 10 : (rating ?? 7)} />}

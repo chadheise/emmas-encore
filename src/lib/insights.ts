@@ -15,7 +15,8 @@ const sd = (xs: number[]) => {
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 /** Oldest first (undated shows sit at the start of their year, in her list order). */
-export const chronological = <T extends Visit>(vs: T[]): T[] => [...vs].sort((a, b) => sortKey(a).localeCompare(sortKey(b)) || a.createdAt.localeCompare(b.createdAt))
+export const chronological = <T extends Visit>(vs: T[]): T[] =>
+  [...vs].sort((a, b) => sortKey(a).localeCompare(sortKey(b)) || a.createdAt.localeCompare(b.createdAt))
 
 // ---------------------------------------------------------------- Personal patterns
 
@@ -34,10 +35,11 @@ export function criticProfile(vs: Visit[]) {
     const k = v.date.slice(0, 7)
     months.set(k, [...(months.get(k) ?? []), s])
   }
-  const harshestMonth = [...months.entries()]
-    .filter(([, s]) => s.length >= 2)
-    .map(([k, s]) => ({ label: `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`, avg: avg(s)!, n: s.length }))
-    .sort((a, b) => a.avg - b.avg)[0] ?? null
+  const harshestMonth =
+    [...months.entries()]
+      .filter(([, s]) => s.length >= 2)
+      .map(([k, s]) => ({ label: `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`, avg: avg(s)!, n: s.length }))
+      .sort((a, b) => a.avg - b.avg)[0] ?? null
   const harshestYear = perYear.filter((y) => y.n >= 3 && y.avg != null).sort((a, b) => a.avg! - b.avg!)[0] ?? null
   const overall = avg(all)
   return {
@@ -127,17 +129,19 @@ export function theatreBingo(vs: Visit[]) {
 
 /** Shows rated more than once: did it get better or worse second time round? */
 export function rewatchTracker(vs: Visit[]) {
-  return byShow(vs)
-    .filter((g) => g.visits.filter((v) => score(v) != null).length >= 2)
-    // Same title, different leads (Oedipus with Mark Strong, then Rami Malek) is a new production, not a rewatch.
-    .filter((g) => new Set(g.visits.map((v) => v.cast?.trim()).filter(Boolean)).size <= 1)
-    .map((g) => {
-      const rated = chronological(g.visits).filter((v) => score(v) != null)
-      const first = score(rated[0])!
-      const last = score(rated.at(-1)!)!
-      return { key: g.key, name: g.name, visits: rated, first, last, change: last - first }
-    })
-    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || b.visits.length - a.visits.length)
+  return (
+    byShow(vs)
+      .filter((g) => g.visits.filter((v) => score(v) != null).length >= 2)
+      // Same title, different leads (Oedipus with Mark Strong, then Rami Malek) is a new production, not a rewatch.
+      .filter((g) => new Set(g.visits.map((v) => v.cast?.trim()).filter(Boolean)).size <= 1)
+      .map((g) => {
+        const rated = chronological(g.visits).filter((v) => score(v) != null)
+        const first = score(rated[0])!
+        const last = score(rated.at(-1)!)!
+        return { key: g.key, name: g.name, visits: rated, first, last, change: last - first }
+      })
+      .sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || b.visits.length - a.visits.length)
+  )
 }
 
 /** What she rated the next show after a low one (5 or under): does a stinker make her kinder next time? */
@@ -174,7 +178,10 @@ function pearson(xs: number[], ys: number[]): number | null {
 /** Does paying more mean enjoying it more? Points for a scatter chart, the correlation and price bands. */
 export function priceVsRating(vs: Visit[]) {
   const pts = vs.filter((v) => v.pricePaid != null && score(v) != null).map((v) => ({ id: v.id, title: v.title, x: v.pricePaid!, y: score(v)! }))
-  const r = pearson(pts.map((p) => p.x), pts.map((p) => p.y))
+  const r = pearson(
+    pts.map((p) => p.x),
+    pts.map((p) => p.y),
+  )
   const bands = [
     { label: 'Under £12', lo: 0, hi: 12 },
     { label: '£12–£20', lo: 12, hi: 20 },
@@ -185,10 +192,13 @@ export function priceVsRating(vs: Visit[]) {
     return { label: b.label, n: s.length, avg: avg(s) }
   })
   const answer =
-    r == null ? 'Not enough priced and rated shows yet.'
-    : r > 0.3 ? 'Yes: the pricier seats have tended to be the better nights.'
-    : r < -0.3 ? 'The opposite! Cheaper tickets have been the better nights.'
-    : 'Not really: price has made little difference to how much you enjoyed it.'
+    r == null
+      ? 'Not enough priced and rated shows yet.'
+      : r > 0.3
+        ? 'Yes: the pricier seats have tended to be the better nights.'
+        : r < -0.3
+          ? 'The opposite! Cheaper tickets have been the better nights.'
+          : 'Not really: price has made little difference to how much you enjoyed it.'
   return { pts, r, bands, answer }
 }
 
@@ -200,7 +210,10 @@ export function moneyTotals(vs: Visit[]) {
   const timed = priced.filter((v) => v.runtime)
   const hours = sum(timed.map((v) => v.runtime! / 60))
   // Free tickets would always "win" best value per hour, so they sit out of the cheapest/priciest picks.
-  const perHour = timed.filter((v) => v.pricePaid! > 0).map((v) => ({ v, perHour: v.pricePaid! / (v.runtime! / 60) })).sort((a, b) => a.perHour - b.perHour)
+  const perHour = timed
+    .filter((v) => v.pricePaid! > 0)
+    .map((v) => ({ v, perHour: v.pricePaid! / (v.runtime! / 60) }))
+    .sort((a, b) => a.perHour - b.perHour)
   return {
     shows: vs.length,
     priced: priced.length,
@@ -242,7 +255,12 @@ export function pace(vs: Visit[], today = new Date()) {
   const points = []
   for (let d = 1; d <= daysIn(year); d += 7) {
     const date = new Date(year, 0, d)
-    points.push({ label: date.toLocaleDateString('en-GB', { month: 'short' }), day: d, thisYear: d <= doy ? upTo(thisDays, d) : null, lastYear: upTo(lastDays, d) })
+    points.push({
+      label: date.toLocaleDateString('en-GB', { month: 'short' }),
+      day: d,
+      thisYear: d <= doy ? upTo(thisDays, d) : null,
+      lastYear: upTo(lastDays, d),
+    })
   }
   const soFar = upTo(thisDays, doy)
   const lastSoFar = upTo(lastDays, doy)
@@ -319,6 +337,10 @@ export function onThisDay(vs: Visit[], today = new Date()) {
 
 /** Days since the most recent dated show (null if none). */
 export function daysSinceLast(vs: Visit[], today = new Date()) {
-  const last = vs.filter(isDated).map((v) => v.date).sort().at(-1)
+  const last = vs
+    .filter(isDated)
+    .map((v) => v.date)
+    .sort()
+    .at(-1)
   return last ? -daysUntil(last, today) : null
 }

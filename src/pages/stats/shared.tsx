@@ -28,7 +28,9 @@ export function MoneyFact({ label, value }: { label: string; value: string }) {
 export function RatingAvg({ avg, big }: { avg: number | null; big?: boolean }) {
   const gold = avg != null && avg > 10
   return (
-    <span className={`font-display font-bold tabular-nums ${big ? 'text-xl' : 'text-sm'} ${gold ? 'text-gold-600 dark:text-gold-300' : 'text-pink-700 dark:text-pink-300'}`}>
+    <span
+      className={`font-display font-bold tabular-nums ${big ? 'text-xl' : 'text-sm'} ${gold ? 'text-gold-600 dark:text-gold-300' : 'text-pink-700 dark:text-pink-300'}`}
+    >
       {formatAverage(avg)}
     </span>
   )
@@ -40,7 +42,11 @@ export function RankList({ items }: { items: { key: string; name: string; href: 
       {items.map((x, i) => (
         <li key={x.key}>
           <Link to={x.href} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-pink-50 dark:hover:bg-plum-700">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display font-bold ${i === 0 ? 'foil' : 'bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-100'}`}>{i + 1}</span>
+            <span
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display font-bold ${i === 0 ? 'foil' : 'bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-100'}`}
+            >
+              {i + 1}
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{x.name}</span>
               <span className="block truncate text-xs text-muted">{x.meta}</span>
@@ -52,7 +58,6 @@ export function RankList({ items }: { items: { key: string; name: string; href: 
     </ol>
   )
 }
-
 
 /** Side-by-side comparison of groups: count, average rating, average price. */
 export function GroupTable({ rows, label, empty, dot }: { rows: GroupRow[]; label: string; empty?: string; dot?: (name: string) => string }) {
@@ -77,7 +82,9 @@ export function GroupTable({ rows, label, empty, dot }: { rows: GroupRow[]; labe
               </span>
             </td>
             <td className="py-2.5 text-right tabular-nums">{r.count}</td>
-            <td className="py-2.5 text-right"><RatingAvg avg={r.avg} /></td>
+            <td className="py-2.5 text-right">
+              <RatingAvg avg={r.avg} />
+            </td>
             <td className="py-2.5 text-right tabular-nums text-muted">{r.avgPrice != null ? money(r.avgPrice) : '–'}</td>
           </tr>
         ))}
@@ -100,4 +107,3 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted">{children}</p>
 }
-

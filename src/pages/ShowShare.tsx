@@ -5,7 +5,8 @@ import { useStore } from '../lib/store'
 import type { Visit } from '../lib/types'
 import { ratingLabel } from '../lib/rating'
 import { whenLabel } from '../lib/when'
-import { categoryColour, categoryIcon } from '../lib/categories'
+import { categoryColour } from '../lib/categories'
+import { CategoryIcon } from '../components/CategoryPill'
 import { subScoreLabel, subScoresFor } from '../lib/kinds'
 import { formatRating } from '../lib/rating'
 import { shareElementAsImage } from '../lib/shareImage'
@@ -13,7 +14,7 @@ import { possessive } from '../components/RecapView'
 import { LogoMark, Tagline, Wordmark } from '../components/Logo'
 import { Skyline } from '../components/Stage'
 import { Card } from '../components/ui'
-import { Toggle } from './VisitForm'
+import { Toggle } from '../components/ui'
 import { useToast } from '../components/Toast'
 
 /** A shareable "Emma's verdict" card for one show, saved as a 1080×1350 image. */
@@ -32,7 +33,9 @@ export function ShowShare() {
     return (
       <div className="py-20 text-center">
         <p className="text-muted">That show isn’t in your diary.</p>
-        <Link to="/" className="btn-primary mt-6">Back to diary</Link>
+        <Link to="/" className="btn-primary mt-6">
+          Back to diary
+        </Link>
       </div>
     )
 
@@ -40,7 +43,11 @@ export function ShowShare() {
   const save = async () => {
     if (!ref.current) return
     setBusy(true)
-    const ok = await shareElementAsImage(ref.current, `${v.title.replace(/[^\w]+/g, '-').toLowerCase()}-verdict.png`, `${possessive(name)} verdict: ${v.title}`)
+    const ok = await shareElementAsImage(
+      ref.current,
+      `${v.title.replace(/[^\w]+/g, '-').toLowerCase()}-verdict.png`,
+      `${possessive(name)} verdict: ${v.title}`,
+    )
     if (!ok) toast({ message: 'Couldn’t make the image, sorry' })
     setBusy(false)
   }
@@ -73,10 +80,12 @@ export function ShowShare() {
 
 function VerdictCard({ v, name, withNote, withPeople }: { v: Visit; name: string; withNote: boolean; withPeople: boolean }) {
   const label = ratingLabel(v)
-  const Icon = categoryIcon(v.category)
   const subs = subScoresFor(v.category).filter((s) => v.subScores?.[s.key] != null)
   return (
-    <div style={{ width: 540, height: 675 }} className="relative flex flex-col overflow-hidden bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-9 font-sans text-white">
+    <div
+      style={{ width: 540, height: 675 }}
+      className="relative flex flex-col overflow-hidden bg-gradient-to-br from-plum-800 via-[#5a1a3f] to-pink-600 p-9 font-sans text-white"
+    >
       <div className="valance absolute inset-x-0 top-0" />
       <div className="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(243,217,143,0.35),transparent)]" />
       <div className="relative mt-3 flex items-center gap-3">
@@ -86,11 +95,13 @@ function VerdictCard({ v, name, withNote, withPeople }: { v: Visit; name: string
       <p className="relative mt-8 font-display text-2xl text-pink-200 italic">{possessive(name)} verdict</p>
       <p className="relative mt-1 font-display text-[44px] leading-[1.05] font-bold">{v.title}</p>
       <p className="relative mt-2 flex items-center gap-2 text-[15px] text-pink-100">
-        <Icon className="h-4 w-4" style={{ color: categoryColour(v.category) }} />
+        <CategoryIcon category={v.category} className="h-4 w-4" style={{ color: categoryColour(v.category) }} />
         {[v.format ?? v.category, v.venue, whenLabel(v, { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ')}
       </p>
       <div className="relative mt-7 flex items-end gap-4">
-        <div className={`flex h-36 w-36 shrink-0 flex-col items-center justify-center rounded-full ${v.tenPlus ? 'foil' : 'bg-white/10 ring-2 ring-white/30'}`}>
+        <div
+          className={`flex h-36 w-36 shrink-0 flex-col items-center justify-center rounded-full ${v.tenPlus ? 'foil' : 'bg-white/10 ring-2 ring-white/30'}`}
+        >
           {v.tenPlus && <Sparkles className="h-6 w-6" />}
           <span className="font-display text-6xl leading-none font-bold">{label}</span>
           {!v.tenPlus && label !== '–' && <span className="text-sm text-pink-100">out of 10</span>}
