@@ -89,10 +89,13 @@ body {
   background-attachment: fixed;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-pink-500);
-  outline-offset: 2px;
-  border-radius: 8px;
+/* In the base layer so utilities (outline-none, rounded-*) win, and the
+   outline follows each element's own rounded corners. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-pink-500);
+    outline-offset: 2px;
+  }
 }
 
 /* Ticket stub: notches cut out of the sides at the perforation line. */

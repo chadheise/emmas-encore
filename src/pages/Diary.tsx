@@ -8,7 +8,7 @@ import { StageBanner } from '../components/Stage'
 import { monthKey, monthLabel, normKey, plural } from '../lib/format'
 import { categoryColour } from '../lib/categories'
 import { byPerson, byVenue, summary, years } from '../lib/stats'
-import { formatAverage, ratingLabel, score } from '../lib/rating'
+import { formatAverage, isRated, ratingLabel, score } from '../lib/rating'
 import { closingSoon, dueToRate, tonight } from '../lib/plans'
 import { onThisDay } from '../lib/insights'
 import { daysUntil } from '../lib/format'
@@ -26,7 +26,8 @@ export function Diary() {
   const year = params.get('year')
   const venue = params.get('venue')
   const person = params.get('person')
-  const minRating = Number(params.get('rating') ?? 0)
+  const unrated = params.get('rating') === 'none'
+  const minRating = unrated ? 0 : Number(params.get('rating') ?? 0)
   const fav = params.get('fav') === '1'
 
   const set = (k: string, v: string | null) => {
@@ -54,6 +55,7 @@ export function Diary() {
         (!venue || normKey(v.venue) === venue) &&
         (!person || v.people.some((p) => normKey(p) === person)) &&
         (!minRating || (score(v) ?? 0) >= minRating) &&
+        (!unrated || !isRated(v)) &&
         (!fav || v.favourite) &&
         (!nq ||
           normKey(
@@ -62,7 +64,7 @@ export function Diary() {
             ),
           ).includes(nq)),
     )
-  }, [visits, q, cat, year, venue, person, minRating, fav])
+  }, [visits, q, cat, year, venue, person, minRating, unrated, fav])
 
   const groups = useMemo(() => {
     const g: { key: string; items: typeof filtered }[] = []
@@ -76,7 +78,7 @@ export function Diary() {
 
   const thisYear = new Date().getFullYear()
   const ytd = useMemo(() => summary(visits.filter((v) => v.year === thisYear)), [visits, thisYear])
-  const anyFilter = !!(q || cat || year || venue || person || minRating || fav)
+  const anyFilter = !!(q || cat || year || venue || person || minRating || unrated || fav)
 
   const goal = settings.goals?.[thisYear]
 
@@ -142,7 +144,7 @@ export function Diary() {
       </Link>
 
       {/* Search & filters */}
-      <div className="mb-3 flex gap-2">
+      <div className="mb-2 flex gap-2">
         <label className="input flex flex-1 items-center gap-2 py-0!">
           <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden />
           <span className="sr-only">Search</span>
@@ -165,7 +167,7 @@ export function Diary() {
         </button>
       </div>
 
-      <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="no-scrollbar -mx-4 mb-1 flex gap-2 overflow-x-auto px-4 py-2 sm:-mx-2 sm:px-2">
         <Chip active={!cat} onClick={() => set('cat', null)}>
           All
         </Chip>
@@ -187,7 +189,12 @@ export function Diary() {
               <option key={y}>{y}</option>
             ))}
           </select>
-          <select aria-label="Minimum rating" className="input" value={minRating || ''} onChange={(e) => set('rating', e.target.value)}>
+          <select
+            aria-label="Minimum rating"
+            className="input"
+            value={unrated ? 'none' : minRating || ''}
+            onChange={(e) => set('rating', e.target.value)}
+          >
             <option value="">Any rating</option>
             {[5, 6, 7, 8, 9, 10].map((n) => (
               <option key={n} value={n}>
@@ -195,6 +202,7 @@ export function Diary() {
               </option>
             ))}
             <option value="11">Only 10+</option>
+            <option value="none">Not rated yet</option>
           </select>
           <select aria-label="Venue" className="input" value={venue ?? ''} onChange={(e) => set('venue', e.target.value)}>
             <option value="">Any venue</option>
@@ -219,7 +227,7 @@ export function Diary() {
         <div className="mb-4 flex items-center justify-between text-sm text-muted">
           <span>
             {plural(filtered.length, 'show')} found
-            {filtered.length > 0 && <> · avg {formatAverage(summary(filtered).avgScore)}</>}
+            {filtered.length > 0 && !unrated && <> · avg {formatAverage(summary(filtered).avgScore)}</>}
           </span>
           <button
             className="inline-flex items-center gap-1 font-semibold text-pink-600 dark:text-pink-300"

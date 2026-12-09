@@ -106,3 +106,22 @@ test('works offline: log a show, and the illustrated map still shows it', async 
   await page.getByRole('radio', { name: 'Street map' }).click()
   await expect(page.getByText('You’re offline, so the street map can’t load.')).toBeVisible()
 })
+
+test('the diary can show just the shows that aren’t rated yet', async ({ page }) => {
+  for (const [title, rating] of [
+    ['A Rated Evening', '8'],
+    ['An Unrated Evening', null],
+  ] as const) {
+    await page.goto('#/add')
+    await page.getByLabel('Show', { exact: false }).first().fill(title)
+    if (rating) await page.getByRole('radiogroup', { name: 'Rating' }).getByRole('radio', { name: rating, exact: true }).click()
+    await page.getByRole('button', { name: 'Add to diary' }).click()
+    await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible()
+  }
+
+  await page.getByRole('button', { name: 'More filters' }).click()
+  await page.getByLabel('Minimum rating').selectOption('Not rated yet')
+  await expect(page.getByRole('link', { name: /An Unrated Evening/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /A Rated Evening/ })).toBeHidden()
+  await expect(page.getByText(/found/)).not.toContainText('avg')
+})
