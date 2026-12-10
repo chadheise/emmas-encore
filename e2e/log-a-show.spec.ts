@@ -83,22 +83,34 @@ test('“Add all” lists each show for Google Calendar, and offers them all in 
   await expect(sheet.getByRole('button', { name: /All in one calendar file/ })).toBeVisible()
 })
 
+/** Fills in the add-a-show form, already open, and saves it. Waits for the form first, as it may still be loading. */
+async function addShow(page: Page, title: string, venue: string) {
+  const titleField = page.locator('#f-title')
+  await expect(titleField).toBeEditable()
+  await titleField.fill(title)
+  const venueField = page.locator('#f-venue')
+  await venueField.fill(venue)
+  await venueField.press('Escape')
+  await page.getByRole('button', { name: 'Add to diary' }).click()
+  await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible()
+}
+
 test('works offline: log a show, and the illustrated map still shows it', async ({ page, context }) => {
+  // The map only appears once there's a show, so log one while online first.
+  await page.goto('#/add')
+  await addShow(page, 'An Online Evening', 'The Old Vic')
+
   // Visit the map once while online so the dev server has sent every part of the app.
   await page.goto('#/stats?tab=map')
   await page.getByRole('radio', { name: 'Street map' }).click()
   await expect(page.locator('.street-map')).toBeVisible()
   await page.getByRole('radio', { name: 'Illustrated' }).click()
+  await expect(page.getByRole('group', { name: /Map of (Theatreland|London)/ })).toBeVisible()
 
   await context.setOffline(true)
   // Move around without reloading, as the installed app does.
   await page.evaluate(() => (location.hash = '#/add'))
-  await page.getByLabel('Show', { exact: false }).first().fill('An Offline Evening')
-  const venue = page.getByLabel('Venue')
-  await venue.fill('Young Vic')
-  await venue.press('Escape')
-  await page.getByRole('button', { name: 'Add to diary' }).click()
-  await expect(page.getByRole('link', { name: /An Offline Evening/ })).toBeVisible()
+  await addShow(page, 'An Offline Evening', 'Young Vic')
 
   await page.evaluate(() => (location.hash = '#/stats?tab=map'))
   const map = page.getByRole('group', { name: /Map of (Theatreland|London)/ })

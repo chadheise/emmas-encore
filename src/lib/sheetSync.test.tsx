@@ -12,7 +12,7 @@ function useHarness(start: Partial<Settings>, visits: Visit[] = []) {
   const [all, setAll] = useState(visits)
   const [settings, setSettings] = useState({ sheetUrl: URL_, ...start } as Settings)
   const update = useCallback((p: Partial<Settings>) => setSettings((s) => ({ ...s, ...p })), [])
-  return { sync: useSheetSync(all, setAll, settings, update), all, setAll, settings }
+  return { sync: useSheetSync(all, setAll, settings, update), all, setAll, settings, update }
 }
 
 /** A pretend sheet: answers like Code.gs, keeping what it's sent. */
@@ -126,5 +126,35 @@ describe('useSheetSync', () => {
     await tick()
     expect(result.current.sync.status).toBe('error')
     expect(result.current.sync.error).toMatch(/Couldn’t reach the Google Sheet/)
+  })
+
+  it('shares her name, categories and goals through the sheet’s Settings tab', async () => {
+    // A pretend sheet with a Settings tab: the app's changes win, the sheet's values fill in the rest.
+    let tab: Record<string, unknown> = { displayName: 'Emma B', categories: ['Theatre', 'Opera'], goals: { '2026': 70 } }
+    const bodies: { settings: { values: Record<string, unknown>; changed: string[] | null } }[] = []
+    const withTab = vi.fn(async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body))
+      bodies.push(body)
+      const { values, changed } = body.settings
+      tab = Object.fromEntries(Object.keys(values).map((k) => [k, changed?.includes(k) ? values[k] : (tab[k] ?? values[k])]))
+      return Response.json({ ok: true, visits: body.visits, settings: tab })
+    })
+    vi.stubGlobal('fetch', withTab)
+    const { result } = renderHook(() => useHarness({ sheetPassword: 'right', displayName: 'Emma', categories: ['Theatre'], goals: {} }))
+    await tick()
+    // First sync from this device: the sheet's values win.
+    expect(bodies[0].settings.changed).toBeNull()
+    expect(result.current.settings).toMatchObject({ displayName: 'Emma B', categories: ['Theatre', 'Opera'], goals: { '2026': 70 } })
+
+    // A goal set in the app is pushed by itself, and only the goal counts as changed.
+    act(() => result.current.update({ goals: { '2026': 80 } }))
+    await tick(PUSH_DELAY_MS + 100)
+    expect(withTab).toHaveBeenCalledTimes(2)
+    expect(bodies[1].settings.changed).toEqual(['goals'])
+    expect(tab.goals).toEqual({ '2026': 80 })
+    expect(result.current.settings.displayName).toBe('Emma B')
+    // Nothing left to push.
+    await tick(PUSH_DELAY_MS * 2)
+    expect(withTab).toHaveBeenCalledTimes(2)
   })
 })

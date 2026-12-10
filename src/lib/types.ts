@@ -76,8 +76,6 @@ export interface Settings {
   theme: ThemePref
   /** Name shown on the shareable year in review. */
   displayName?: string
-  /** Emma's history has been loaded once on this device (so deleting it doesn't bring it back). */
-  seeded?: boolean | number
   categories: string[]
   /** Yearly show goals, e.g. { 2026: 60 }. */
   goals?: Record<string, number>
@@ -90,4 +88,10 @@ export interface Settings {
   sheetLink?: string
   /** Show generated posters on the ticket cards. Missing means yes. */
   posters?: boolean
+  /** The shared settings as last agreed with the Google Sheet, to tell which ones changed on this device since. */
+  syncedShared?: SharedSettings
 }
+
+/** Settings kept in the Google Sheet's Settings tab, the same on every device. The rest belong to one device. */
+export const SHARED_KEYS = ['displayName', 'categories', 'goals'] as const
+export type SharedSettings = Partial<Pick<Settings, (typeof SHARED_KEYS)[number]>>

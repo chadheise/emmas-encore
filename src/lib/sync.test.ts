@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeVisits, syncVisits } from './sync'
+import { changedShared, mergeVisits, syncVisits } from './sync'
 import { visit } from '../test/fixtures'
 
 describe('mergeVisits', () => {
@@ -40,5 +40,15 @@ describe('syncVisits', () => {
   it('explains a link that isn’t the web app (e.g. a Google sign-in page)', async () => {
     const html = (async () => new Response('<html>Sign in</html>')) as unknown as typeof fetch
     await expect(syncVisits(cfg, [], html)).rejects.toMatchObject({ code: 'bad-response' })
+  })
+})
+
+describe('changedShared', () => {
+  const base = { displayName: 'Emma', categories: ['Theatre'], goals: { '2026': 60, '2025': 40 } }
+  it('lists the shared settings changed since the last sync, ignoring key order', () => {
+    expect(changedShared(base, undefined)).toBeNull()
+    expect(changedShared({ ...base, goals: { '2025': 40, '2026': 60 } }, base)).toEqual([])
+    expect(changedShared({ ...base, goals: { '2026': 70, '2025': 40 } }, base)).toEqual(['goals'])
+    expect(changedShared({ ...base, displayName: 'Em', categories: ['Theatre', 'Opera'] }, base)).toEqual(['displayName', 'categories'])
   })
 })

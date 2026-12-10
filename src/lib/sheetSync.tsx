@@ -13,7 +13,7 @@ import {
   type SetStateAction,
 } from 'react'
 import type { Settings, Visit } from './types'
-import { mergeVisits, sheetConfig, sheetUrl, SyncError, syncVisits, type SheetConfig } from './sync'
+import { changedShared, mergeVisits, sharedOf, sheetConfig, sheetUrl, SyncError, syncVisits, type SheetConfig } from './sync'
 import { KEYS } from './storage'
 
 /** off: no sheet set up. locked: the sheet is set up but this device has no (or a wrong) password. */
@@ -56,22 +56,31 @@ export function useSheetSync(
   const allRef = useRef(all)
   const running = useRef(false)
   const lastPushedRef = useRef<Visit[] | null>(null)
-  const linkRef = useRef(settings.sheetLink)
-  // Syncs are async: they read the latest diary and link through these refs.
+  const settingsRef = useRef(settings)
+  // Syncs are async: they read the latest diary and settings through these refs.
   useLayoutEffect(() => {
     allRef.current = all
-    linkRef.current = settings.sheetLink
+    settingsRef.current = settings
   })
 
   const run = useCallback(
     async (c: SheetConfig) => {
-      const result = await syncVisits(c, allRef.current)
+      const s = settingsRef.current
+      const result = await syncVisits(c, allRef.current, fetch, { values: sharedOf(s), changed: changedShared(s, s.syncedShared) })
       setAll((cur) => {
         const next = mergeVisits(cur, result.visits)
         lastPushedRef.current = next
         return next
       })
-      if (result.sheetUrl && result.sheetUrl !== linkRef.current) updateSettings({ sheetLink: result.sheetUrl })
+      if (result.settings) {
+        // Keep anything changed on this device while the sync was on its way; it goes in the next one.
+        const latest = settingsRef.current
+        const keep = changedShared(latest, sharedOf(s)) ?? []
+        const merged: Record<string, unknown> = { ...result.settings }
+        for (const k of keep) merged[k] = latest[k]
+        updateSettings({ ...merged, syncedShared: result.settings })
+      }
+      if (result.sheetUrl && result.sheetUrl !== settingsRef.current.sheetLink) updateSettings({ sheetLink: result.sheetUrl })
       const t = new Date().toISOString()
       localStorage.setItem(KEYS.lastSync, t)
       setLastSync(t)
@@ -147,12 +156,13 @@ export function useSheetSync(
     }
   }, [cfg, rejected, syncNow])
 
-  // Debounced push after local edits
+  // Debounced push after local edits, to shows or to the settings kept in the sheet (name, categories, goals).
+  const sharedChanged = !!changedShared(settings, settings.syncedShared)?.length
   useEffect(() => {
-    if (!cfg || rejected || all === lastPushedRef.current) return
+    if (!cfg || rejected || (all === lastPushedRef.current && !sharedChanged)) return
     const t = setTimeout(syncNow, PUSH_DELAY_MS)
     return () => clearTimeout(t)
-  }, [all, cfg, rejected, syncNow])
+  }, [all, sharedChanged, settings.displayName, settings.categories, settings.goals, cfg, rejected, syncNow])
 
   const status: SyncStatus = !url ? 'off' : !cfg || rejected ? 'locked' : (busy ?? 'idle')
   const builtIn = !!import.meta.env.VITE_SHEET_URL?.trim()
