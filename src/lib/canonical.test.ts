@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { canonicalTitle, canonicalVenue } from './canonical'
-import history from '../../data/emma-history.json'
-import { normKey } from './format'
+import { canonicalise, canonicalTitle, canonicalVenue, diaryNames } from './canonical'
+import { visit } from '../test/fixtures'
 
 describe('canonical names', () => {
   it('maps loose spellings and shorthands to one name', () => {
@@ -9,7 +8,7 @@ describe('canonical names', () => {
     expect(canonicalVenue('Duke of Yorks Theatre')).toBe('Duke of York’s Theatre')
     expect(canonicalVenue('Olivier')).toBe('National Theatre – Olivier')
     expect(canonicalVenue('soho place')).toBe('@sohoplace')
-    expect(canonicalTitle('guys and dolls')).toBe('Guys & Dolls')
+    expect(canonicalTitle('mamma mia')).toBe('Mamma Mia!')
     expect(canonicalTitle('Les Mis')).toBe('Les Misérables')
     expect(canonicalTitle('Tim Burton orchestra')).toBe('The Music of Tim Burton, Danny Elfman & Beyond')
   })
@@ -19,17 +18,19 @@ describe('canonical names', () => {
     expect(canonicalVenue('')).toBe('')
   })
 
-  it('keeps every name in her history canonical, with no near-duplicates', () => {
-    const shows = (history as { shows: { title: string; venue: string | null }[] }).shows
-    for (const s of shows) {
-      expect(canonicalTitle(s.title)).toBe(s.title)
-      if (s.venue) expect(canonicalVenue(s.venue)).toBe(s.venue)
-    }
-    // Two spellings that group together in stats must be identical.
-    for (const field of ['title', 'venue'] as const) {
-      const byKey = new Map<string, Set<string>>()
-      for (const s of shows) if (s[field]) byKey.set(normKey(s[field]!), (byKey.get(normKey(s[field]!)) ?? new Set()).add(s[field]!))
-      for (const names of byKey.values()) expect([...names]).toHaveLength(1)
-    }
+  it('matches new entries to the spellings already in her diary', () => {
+    const diary = diaryNames([
+      visit({ title: 'Teeth ’n’ Smiles', venue: 'Duke of York’s Theatre' }),
+      visit({ title: 'Ballad Lines', venue: 'Finborough Theatre' }),
+      visit({ title: 'Deleted Show', venue: 'Somewhere', deleted: true }),
+    ])
+    expect(canonicalise({ title: "teeth 'n' smiles", venue: 'finborough theatre' }, diary)).toEqual({
+      title: 'Teeth ’n’ Smiles',
+      venue: 'Finborough Theatre',
+    })
+    expect(canonicalTitle('the ballad lines', diary)).toBe('Ballad Lines')
+    expect(canonicalTitle('deleted show', diary)).toBe('deleted show')
+    // The built-in lists still win, so a mistyped name in the diary doesn't spread.
+    expect(canonicalVenue('old vic', diaryNames([visit({ venue: 'old vic' })]))).toBe('The Old Vic')
   })
 })

@@ -2,17 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { boundsOf, inside, locate, mapVenues, projector, THEATRELAND } from './places'
 import { LONDON_VENUES } from './venues'
 import { visit } from '../test/fixtures'
-import history from '../../data/emma-history.json'
 
 describe('venue locations', () => {
   it('knows where every starter venue is, apart from a few without a fixed home', () => {
     const missing = LONDON_VENUES.filter((v) => !locate(v))
     expect(missing).toEqual(['Tom Stoppard Theatre', 'House of Sisters Grimm'])
-  })
-
-  it('places every venue in her history except the two unusual ones', () => {
-    const names = [...new Set((history as { shows: { venue?: string | null }[] }).shows.map((s) => s.venue).filter(Boolean))] as string[]
-    expect(names.filter((n) => !locate(n))).toEqual(['House of Sisters Grimm'])
   })
 
   it('ignores "The", apostrophes, accents and case', () => {

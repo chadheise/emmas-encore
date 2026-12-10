@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
+import { migrate, SETTINGS_VERSION } from './lib/saved'
+import type { Settings } from './lib/types'
 
 describe('logging a show', () => {
   it('validates, saves, lists in the diary and updates stats', async () => {
@@ -69,8 +71,16 @@ describe('migration', () => {
     render(<App />)
     expect(await screen.findByRole('link', { name: /Wicked/ })).toHaveTextContent('Theatre')
     await new Promise((r) => setTimeout(r, 0))
-    expect(JSON.parse(localStorage.getItem('encore:settings')!)).toMatchObject({ version: 4, categories: ['Theatre', 'Comedy'] })
+    expect(JSON.parse(localStorage.getItem('encore:settings')!)).toMatchObject({ version: SETTINGS_VERSION, categories: ['Theatre', 'Comedy'] })
     expect(JSON.parse(localStorage.getItem('encore:visits')!)[0]).toMatchObject({ category: 'Theatre', year: 2026 })
+  })
+})
+
+describe('migration to v5', () => {
+  it('drops the old history-loaded marker and keeps everything else', () => {
+    const old = { version: 4, theme: 'dark', categories: ['Theatre'], seeded: 5, goals: { '2026': 60 } } as Settings
+    const [, st] = migrate([], old)
+    expect(st).toEqual({ version: SETTINGS_VERSION, theme: 'dark', categories: ['Theatre'], goals: { '2026': 60 } })
   })
 })
 

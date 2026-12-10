@@ -9,7 +9,7 @@ There are four parts:
 3. [Deploy the app](#3-deploy-the-app)
 4. [Unlock each device](#4-unlock-each-device)
 
-Do parts 1 and 2 signed in to the Google account that owns the sheet. Emma's is best, so she owns her data; otherwise make it in yours and share it with her as an editor.
+Do parts 1 and 2 signed in to **Emma's** Google account, so she owns both her data and the script that syncs it.
 
 ## 1. Add the script to the sheet
 
@@ -27,7 +27,7 @@ Do parts 1 and 2 signed in to the Google account that owns the sheet. Emma's is 
    - a **Shows** tab with headings, dropdowns and checkboxes
    - an **Encore** menu next to _Help_
 
-   There is also a hidden **\_sync** tab. Leave it alone.
+   There is also a hidden **\_sync** tab. Leave it alone. A **Settings** tab appears after the first sync.
 
 7. Choose **Encore → Set sync password…** and choose a password of at least 8 characters. A short phrase is easy to remember.
 
@@ -62,7 +62,7 @@ With the sync link built in, the site opens on a password screen until it's unlo
 ## 4. Unlock each device
 
 1. Open the site and enter the password.
-2. **The first unlock copies the diary into the sheet.** That includes her history, which the app loads on a device's first visit. Check that the **Shows** tab has filled in.
+2. **The first unlock copies the diary into the sheet,** along with her name, categories and goals (into the **Settings** tab). Check that the **Shows** tab has filled in.
 3. On each other phone or laptop, open the site and enter the password once. It stays unlocked on that device.
 4. Do a quick two-way test:
    - Change a rating in the sheet, then tap **Sync now** in the app (**Settings → Google Sheet sync**). The new rating should appear.
@@ -74,13 +74,13 @@ On an Android phone, open the site in Chrome and choose _Install the app_ in Set
 
 - **Edit in either place.** The app syncs when it's opened, when it comes back to the front, every 5 minutes while it's open, and a moment after each change.
 - **In the sheet:**
-  - Edit any cell in the Shows tab. Status, rating, category, format, ticket and time have dropdowns, and favourite is a checkbox. _With_ and _Tags_ are comma-separated. Ratings can be typed as `7.5`, `7½` or `10+`, and dates as `14/03/2026`.
+  - Edit any cell in the Shows tab. Every detail the app records has a column, from _Cast_ and _Running time (mins)_ to the four part-scores (_Story score_, _Music score_…). Status, rating, category, format, ticket and time have dropdowns, and favourite, _Understudy on_, _Work in progress_ and _Screening_ are checkboxes. _With_, _Tags_ and _Origin_ are comma-separated. Ratings and part-scores can be typed as `7.5`, `7½` or `10+`, and dates as `14/03/2026`.
   - Add a show by filling in a new row. Only _Show_ is needed. Give it a _Date_ or _Year_. A blank _Status_ means Seen.
   - Delete a show by deleting its row.
   - Copying a row is fine, for example to log a second visit. The copy gets its own ID.
   - **Encore → Sort by date** tidies the order. Syncs never re-sort the sheet, so shows logged in the app are added at the bottom.
 - **If both places changed the same show,** the newer change wins.
-- **Details with no column** (part-scores, cast, running time, setlist…) are edited in the app. Editing that row in the sheet keeps them.
+- **The Settings tab** holds her name (shown on the year in review), her categories (comma-separated) and one row per yearly goal, like `Goal for 2027 | 50`. Edit the _Value_ column; add a goal row for a new year. Changes reach every device at its next sync. Settings that belong to one device, like dark mode, stay in the app.
 
 ## Looking after it
 
@@ -95,11 +95,11 @@ On an Android phone, open the site in Chrome and choose _Install the app_ in Set
 
 **Please don't:**
 
-- rename the column headings
+- rename the column headings (or the _Setting_ names in the Settings tab)
 - delete the hidden **ID** column
 - edit the hidden **\_sync** tab
 
-Reordering columns and adding your own columns is fine; the script leaves your own columns alone.
+Reordering columns and adding your own columns is fine; the script leaves your own columns alone. Hiding a column you don't use is fine too. If you delete one, its details are kept in the app and **Encore → Set up / repair sheet** brings the column back, filled in at the next sync.
 
 Clearing the whole Shows tab deletes every show from every device at their next sync. If that happens, restore the sheet from **Version history**.
 
@@ -124,10 +124,12 @@ Clearing the whole Shows tab deletes every show from every device at their next 
   - a row with no ID is new
   - a show that's missing was deleted
 - Editing a row stamps its **Last changed** cell, so the newer of a sheet edit and an app edit wins.
+- When a newer script adds a column, the sync fills it in from the app the first time instead of treating the empty cells as cleared. (The \_sync tab notes which columns it has synced.)
+- The **Settings** tab is merged one setting at a time: a setting changed in the app since that device's last sync wins; otherwise the sheet's value does.
 - Deletes are remembered, so a device that was offline won't bring a deleted show back.
 
 ## Privacy
 
 - **The password protects the data.** Without it, the script returns nothing. The sheet stays private to its owner's Google account. Each device remembers the password after its first unlock.
-- **The app's code is still public.** It's served by GitHub Pages and stored in this repository unless the repository is made private. That code includes `data/emma-history.json`, which is built into the app so a new device starts with her history.
+- **The app's code is still public.** It's served by GitHub Pages and stored in this repository unless the repository is made private. Her diary isn't part of the app; a new device gets it from the sheet once the password is entered. (Older versions of the repository included a copy of her 2023–2026 list, so it is still in the repository's history.)
 - **Shared year-in-review links still work without the password,** because they carry only the summary she chose to share.

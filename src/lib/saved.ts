@@ -13,7 +13,7 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-export const SETTINGS_VERSION = 4
+export const SETTINGS_VERSION = 5
 const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, theme: 'system', categories: DEFAULT_CATEGORIES, displayName: 'Emma' }
 
 export function migrate(visits: Visit[], settings: Settings): [Visit[], Settings] {
@@ -35,6 +35,11 @@ export function migrate(visits: Visit[], settings: Settings): [Visit[], Settings
     const { supabaseUrl: _u, supabaseAnonKey: _k, syncEmail: _e, syncPaused: _p, ...rest } = st as Settings & Record<string, unknown>
     st = rest as Settings
     localStorage.removeItem(KEYS.lastSync)
+  }
+  // v5: her history is no longer loaded from a file (the Google Sheet holds it), so the marker for it goes.
+  if (from < 5) {
+    const { seeded: _s, ...rest } = st as Settings & { seeded?: unknown }
+    st = rest
   }
   return [vs, { ...st, version: SETTINGS_VERSION }]
 }

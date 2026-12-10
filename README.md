@@ -2,6 +2,10 @@
 
 _See it. Save it. Score it._
 
+> **Emma:** your guide to looking after the app, and getting it changed with an AI assistant, is [docs/looking-after-the-app.md](docs/looking-after-the-app.md).
+>
+> **Handing over?** Follow [docs/handoff.md](docs/handoff.md) once, then delete it.
+
 A pink, mobile-first diary for Emma's theatre life in London. She can log every play, musical, gig, comedy set, ballet and opera, rate it from 1 to 10 in half points (or **10+** for standing-ovation nights), and dig into her stats.
 
 ## Features
@@ -26,8 +30,8 @@ A pink, mobile-first diary for Emma's theatre life in London. She can log every 
 - **Share a single show:** an "Emma's verdict" card (rating, part-scores, optional note) saved as an image from any show.
 - **Importing past shows:** paste cells from a spreadsheet, or pick a CSV, TSV or JSON file, with a preview.
 - **Settings:** appearance (light, dark or auto); her data (CSV export, JSON backup, import, _Fill in missing details_); and _Tidy up_ to rename or merge venues, people, shows, categories, formats and tags.
-- **One spelling per show and venue:** "old vic", "Olivier" or "two strangers" are saved as _The Old Vic_, _National Theatre – Olivier_ and _Two Strangers (Carry a Cake Across New York)_, so the same show or venue is always grouped together. Unknown names are kept as typed.
-- **Google Sheet sync:** her diary lives in a Google Sheet she owns. She can edit shows in the app _or_ in the sheet, and every device catches up. A password keeps it private.
+- **One spelling per show and venue:** "old vic", "Olivier" or "two strangers" are saved as _The Old Vic_, _National Theatre – Olivier_ and _Two Strangers (Carry a Cake Across New York)_, so the same show or venue is always grouped together. A name already in her diary is matched too, so typing it again loosely gives the same spelling. Other names are kept as typed, and **Settings → Tidy up** fixes any that slip through.
+- **Google Sheet sync:** her diary lives in a Google Sheet she owns, with a column for every detail and a Settings tab for her name, categories and goals. She can edit in the app _or_ in the sheet, and every device catches up. A password keeps it private.
 - **Installable app (PWA)** that works offline.
 
 Ratings run from 1 to 10 in half points (7.5), plus **10+**. A 10+ counts as 11 when sorting and averaging, so it always beats a 10, but it's always _shown_ as "10+".
@@ -51,9 +55,7 @@ Settings → **Import past shows**. The first row must be headings. The importer
 
 Only the show and a year are required. Undated shows keep their list order and sit at the end of their year; month, calendar, streak and weekday stats use dated shows only.
 
-Her history file also carries backfilled details: a format for 157 of 158 shows, an origin for 125, approximate running times for 108, tags, the cast she named, part-scores where her notes scored part of a show ("9 for some songs" is music 9), and ticket routes only where the price makes them near-certain (£0 is comp, £10 at the National is Friday Rush, a £10 Hamilton is the lottery). These are best guesses she can change; devices that already loaded the history pick them up without overwriting anything she has edited.
-
-On a device's first visit, the app loads Emma's history from `data/emma-history.json` automatically (once only, so clearing the diary doesn't bring it back). The importer also takes JSON (a backup, or a `shows` list like [`data/emma-history.json`](data/emma-history.json), which holds Emma's 2023–2026 ratings and ticket prices).
+The importer also takes JSON: a backup from Settings, or a `{ "shows": [...] }` list using the field names above.
 
 Re-importing is safe: anything with the same date (or year and position), show and venue is skipped.
 
@@ -71,7 +73,7 @@ Without a Google Sheet the diary is stored in the browser (localStorage) on that
 
 ## Google Sheet sync
 
-The diary lives in a Google Sheet that Emma owns, one row per show. She can edit shows in the app or in the sheet. A small Apps Script attached to the sheet ([`apps-script/Code.gs`](apps-script/Code.gs)) merges the two whenever the app syncs, and a password keeps it private. There's no server or database to run, and it's free.
+The diary lives in a Google Sheet that Emma owns, one row per show and a column for everything about it, plus a **Settings** tab for her name, categories and yearly goals. She can edit in the app or in the sheet. A small Apps Script attached to the sheet ([`apps-script/Code.gs`](apps-script/Code.gs)) merges the two whenever the app syncs, and a password keeps it private. There's no server or database to run, and it's free.
 
 **Setup, everyday use, upkeep and troubleshooting: [docs/google-sheet-setup.md](docs/google-sheet-setup.md).**
 
@@ -84,7 +86,7 @@ The things most often needed later:
 
 ## Deploying
 
-`.github/workflows/deploy.yml` runs the unit and browser tests, then builds and publishes to **GitHub Pages** (https://chadheise.github.io/emmas-encore/) on every push to `main`. Pages must be set to **Settings → Pages → Source: GitHub Actions**.
+`.github/workflows/deploy.yml` runs the unit and browser tests, then builds and publishes to **GitHub Pages** on every push to `main`, but only if the tests pass. The address is shown under the repository's **Settings → Pages** (`https://<github-username>.github.io/emmas-encore/`). Pages must be set to **Settings → Pages → Source: GitHub Actions**.
 
 The build reads one repository variable, `VITE_SHEET_URL`, the sync link. Changing it takes effect after the next build (**Actions → Test & deploy → Run workflow**).
 
@@ -100,9 +102,9 @@ src/
   components/   Layout, TicketCard, RatingPicker, Combobox, ChipInput, charts, Heatmap, LockScreen…
   pages/        Diary, VisitForm, RateShow, Plans, GroupDetail (show/venue/person), Stats, YearReview, ShowShare, Settings
 apps-script/    Code.gs: the Google Sheet sync script (pasted into the sheet's Apps Script editor)
-data/           emma-history.json (her 2023–2026 shows) and show-catalogue.json (London long-runners for auto-fill)
-docs/           google-sheet-setup.md
+data/           show-catalogue.json (London long-runners for auto-fill and spelling)
+docs/           looking-after-the-app.md (Emma's guide) and google-sheet-setup.md
 e2e/            Playwright browser tests
 ```
 
-Notes for working on the code (and for AI coding sessions) are in [CLAUDE.md](CLAUDE.md).
+Notes for working on the code, read by AI coding assistants too, are in [AGENTS.md](AGENTS.md). **Emma: start with [docs/looking-after-the-app.md](docs/looking-after-the-app.md).**

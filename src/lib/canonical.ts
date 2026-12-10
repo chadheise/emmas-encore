@@ -1,12 +1,13 @@
 import type { Visit, VisitInput } from './types'
 import { LONDON_VENUES } from './venues'
 import builtIn from '../../data/show-catalogue.json'
-import history from '../../data/emma-history.json'
 
 /**
  * One spelling per show and venue, so "Old Vic", "the old vic" and "The Old Vic" are the same place
  * everywhere (diary, stats, Tidy up). Names are matched loosely (case, "the", apostrophes, "&" vs "and",
- * punctuation) against her history, the venue list and the show catalogue, plus a few known shorthands.
+ * punctuation) against the London venue list, the show catalogue and a few known shorthands, and then against the
+ * names already in her diary. So once a show or venue is in the diary, typing it again loosely gives the same
+ * spelling; there's no separate list of her names to keep up. To fix a spelling, use Settings → Tidy up.
  */
 export function loose(s: string): string {
   return s
@@ -102,18 +103,46 @@ function table(names: string[], aliases: Record<string, string>): Map<string, st
   return m
 }
 
-const historyShows = (history as { shows: { title: string; venue: string | null }[] }).shows
-const VENUES = table([...historyShows.map((s) => s.venue ?? ''), ...LONDON_VENUES], VENUE_ALIASES)
-const TITLES = table([...historyShows.map((s) => s.title), ...(builtIn.shows as { title: string }[]).map((s) => s.title)], TITLE_ALIASES)
+const VENUES = table(LONDON_VENUES, VENUE_ALIASES)
+const TITLES = table(
+  (builtIn.shows as { title: string }[]).map((s) => s.title),
+  TITLE_ALIASES,
+)
 
-export const canonicalVenue = (name: string) => (name.trim() ? (VENUES.get(loose(name)) ?? name.trim()) : '')
-export const canonicalTitle = (name: string) => (name.trim() ? (TITLES.get(loose(name)) ?? name.trim()) : '')
+/** The spellings already in her diary, to match new entries against. Build it with `diaryNames`. */
+export interface DiaryNames {
+  titles: Map<string, string>
+  venues: Map<string, string>
+}
+
+/** The titles and venues in her diary (deleted shows aside). The first spelling of a name wins. */
+export function diaryNames(visits: Visit[]): DiaryNames {
+  const live = visits.filter((v) => !v.deleted)
+  return {
+    titles: table(
+      live.map((v) => v.title),
+      {},
+    ),
+    venues: table(
+      live.map((v) => v.venue),
+      {},
+    ),
+  }
+}
+
+const pick = (name: string, known: Map<string, string>, diary?: Map<string, string>) => {
+  if (!name.trim()) return ''
+  const k = loose(name)
+  return known.get(k) ?? diary?.get(k) ?? name.trim()
+}
+export const canonicalVenue = (name: string, diary?: DiaryNames) => pick(name, VENUES, diary?.venues)
+export const canonicalTitle = (name: string, diary?: DiaryNames) => pick(name, TITLES, diary?.titles)
 
 /** Apply canonical spellings to a show's title and venue (everything else untouched). */
-export function canonicalise<T extends Partial<Pick<VisitInput, 'title' | 'venue'>>>(v: T): T {
+export function canonicalise<T extends Partial<Pick<VisitInput, 'title' | 'venue'>>>(v: T, diary?: DiaryNames): T {
   const out = { ...v }
-  if (typeof v.title === 'string') out.title = canonicalTitle(v.title)
-  if (typeof v.venue === 'string') out.venue = canonicalVenue(v.venue)
+  if (typeof v.title === 'string') out.title = canonicalTitle(v.title, diary)
+  if (typeof v.venue === 'string') out.venue = canonicalVenue(v.venue, diary)
   return out
 }
 

@@ -2,10 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import type { Settings, Visit, VisitInput } from './types'
 import { normKey, uid } from './format'
 import { mergeVisits } from './sync'
-import { canonicalise, canonicaliseAll } from './canonical'
+import { canonicalise, diaryNames } from './canonical'
 import { sortByDateDesc } from './stats'
 import { visitKey } from './importer'
-import { loadSeed, refreshSeed, SEED_VERSION } from './seed'
 import { isSeen } from './kinds'
 import { buildCatalogue } from './catalogue'
 import { KEYS } from './storage'
@@ -47,29 +46,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     saveSettings(settings)
   }, [settings])
 
-  // First visit on a device: load Emma's history. Runs once; after that the diary is hers to edit or clear.
-  useEffect(() => {
-    // `seeded` was `true` before the history was versioned; that counts as version 1.
-    const loaded = settings.seeded === true ? 1 : settings.seeded || 0
-    if (loaded >= SEED_VERSION || import.meta.env.MODE === 'test') return
-    let alive = true
-    loadSeed()
-      .then((seed) => {
-        if (!alive) return
-        setAll((cur) => {
-          if (loaded) return canonicaliseAll(refreshSeed(cur, seed), new Date().toISOString())
-          const ids = new Set(cur.map((v) => v.id))
-          const keys = new Set(cur.filter((v) => !v.deleted).map(visitKey))
-          return [...cur, ...seed.filter((s) => !ids.has(s.id) && !keys.has(visitKey(s)))]
-        })
-        setSettings((s) => ({ ...s, seeded: SEED_VERSION }))
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [settings.seeded])
-
   // Keep tabs in sync with each other.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -92,14 +68,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', apply)
   }, [settings.theme])
 
+  // addVisit, importVisits and rename read the latest diary through this ref, so they can stay stable callbacks.
+  const allRef = useRef(all)
+  useLayoutEffect(() => {
+    allRef.current = all
+  })
+
   const addVisit = useCallback((input: VisitInput) => {
-    const v: Visit = { ...canonicalise(input), id: uid(), createdAt: now(), updatedAt: now() }
+    const v: Visit = { ...canonicalise(input, diaryNames(allRef.current)), id: uid(), createdAt: now(), updatedAt: now() }
     setAll((cur) => [...cur, v])
     return v
   }, [])
 
   const updateVisit = useCallback((id: string, patch: Partial<VisitInput>) => {
-    setAll((cur) => cur.map((v) => (v.id === id ? { ...v, ...canonicalise(patch), updatedAt: now() } : v)))
+    setAll((cur) => {
+      // Match against the rest of the diary, so a show can still be renamed to a new spelling.
+      const names = diaryNames(cur.filter((v) => v.id !== id))
+      return cur.map((v) => (v.id === id ? { ...v, ...canonicalise(patch, names), updatedAt: now() } : v))
+    })
   }, [])
 
   const deleteVisit = useCallback((id: string) => {
@@ -110,22 +96,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setAll((cur) => cur.map((v) => (v.id === id ? { ...v, deleted: false, updatedAt: now() } : v)))
   }, [])
 
-  // importVisits and rename read the latest diary through this ref, so they can stay stable callbacks.
-  const allRef = useRef(all)
-  useLayoutEffect(() => {
-    allRef.current = all
-  })
-
   const importVisits = useCallback((inputs: VisitInput[]) => {
     const stamp = now()
     // Skip exact duplicates (same date, show and venue) so re-importing a file is harmless.
     const key = visitKey
     const seen = new Set(allRef.current.filter((v) => !v.deleted).map(key))
-    const fresh = inputs.map(canonicalise).filter((i) => {
-      if (seen.has(key(i))) return false
-      seen.add(key(i))
-      return true
-    })
+    const names = diaryNames(allRef.current)
+    const fresh = inputs
+      .map((i) => canonicalise(i, names))
+      .filter((i) => {
+        if (seen.has(key(i))) return false
+        seen.add(key(i))
+        return true
+      })
     const created = fresh.map((i) => ({ ...i, id: uid(), createdAt: stamp, updatedAt: stamp }))
     setAll((cur) => [...cur, ...created])
     return created.length
