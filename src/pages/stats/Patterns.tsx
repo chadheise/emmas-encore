@@ -1,24 +1,10 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Gavel, Drama, Building2, Trophy, Grid3x3, Repeat, CloudRain, Tags, Sparkles, Clapperboard, SlidersHorizontal, Crown } from 'lucide-react'
+import { Gavel, Drama, Repeat, CloudRain, Tags, Sparkles, Clapperboard, SlidersHorizontal, Crown } from 'lucide-react'
 import type { Visit } from '../../lib/types'
-import {
-  afterBadShows,
-  byFormat,
-  byMedium,
-  byOrigin,
-  byTag,
-  byVenueGroup,
-  compareBy,
-  criticProfile,
-  rewatchTracker,
-  subScoreAverages,
-  theatreBingo,
-  venueLeague,
-} from '../../lib/insights'
+import { afterBadShows, byFormat, byMedium, byOrigin, byTag, compareBy, criticProfile, rewatchTracker, subScoreAverages } from '../../lib/insights'
 import { formatAverage, formatRating, ratingLabel } from '../../lib/rating'
-import { whenLabel } from '../../lib/when'
-import { money, plural } from '../../lib/format'
+import { plural } from '../../lib/format'
 import { categoryColour } from '../../lib/categories'
 import { Card, CardTitle } from '../../components/ui'
 import { BarList } from '../../components/charts'
@@ -33,9 +19,6 @@ export function Patterns({ vs, category }: { vs: Visit[]; category: string }) {
   const theatre = category === 'all' ? vs.filter((v) => v.category === 'Theatre') : vs
   const formats = useMemo(() => byFormat(theatre), [theatre])
   const allFormats = useMemo(() => compareBy(vs, (v) => (v.format ? `${v.format}` : null)), [vs])
-  const groups = useMemo(() => byVenueGroup(vs), [vs])
-  const league = useMemo(() => venueLeague(vs), [vs])
-  const bingo = useMemo(() => theatreBingo(vs), [vs])
   const rewatch = useMemo(() => rewatchTracker(vs), [vs])
   const after = useMemo(() => afterBadShows(vs), [vs])
   const origins = useMemo(() => byOrigin(vs), [vs])
@@ -111,162 +94,25 @@ export function Patterns({ vs, category }: { vs: Visit[]; category: string }) {
         )}
       </Card>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
-          <CardTitle icon={Drama}>Musicals vs plays</CardTitle>
-          {musicals.length ? (
-            <>
-              {versus(musicals) && <p className="mb-3 font-semibold">{versus(musicals)}</p>}
-              <GroupTable rows={formats} label="Format" />
-            </>
-          ) : (
-            <Empty>Add a format (Musical, Play…) to your theatre shows to compare them.</Empty>
-          )}
-          {category === 'all' && allFormats.length > formats.length && (
-            <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-semibold text-muted">Every format</summary>
-              <div className="mt-2">
-                <GroupTable rows={allFormats} label="Format" />
-              </div>
-            </details>
-          )}
-        </Card>
-        <Card>
-          <CardTitle icon={Building2}>West End vs fringe</CardTitle>
-          {groups.length > 1 ? (
-            <>
-              {versus(
-                groups.filter((g) => g.name !== 'Other' && g.name !== 'Arenas & music venues'),
-                (s) => (s === 'West End' ? 'the West End' : s === 'National Theatre' ? 'the National' : 'off-West End and fringe'),
-              ) && (
-                <p className="mb-3 font-semibold">
-                  {versus(
-                    groups.filter((g) => g.name !== 'Other' && g.name !== 'Arenas & music venues'),
-                    (s) => (s === 'West End' ? 'the West End' : s === 'National Theatre' ? 'the National' : 'off-West End and fringe'),
-                  )}
-                </p>
-              )}
-              <GroupTable rows={groups} label="Where" />
-            </>
-          ) : (
-            <Empty>Add venues to compare the West End with the fringe.</Empty>
-          )}
-        </Card>
-      </div>
-
-      {/* Venue league */}
       <Card>
-        <CardTitle icon={Trophy} right={<span className="text-sm text-muted">2+ visits</span>}>
-          Venue league table
-        </CardTitle>
-        {league.bestValue && (
-          <div className="mb-4 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3 ring-1 ring-emerald-200 dark:bg-emerald-900/20 dark:ring-emerald-800">
-            <Trophy className="h-7 w-7 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
-            <p className="text-sm">
-              <span className="font-semibold">Best value venue:</span>{' '}
-              <Link to={`/venue/${enc(league.bestValue.key)}`} className="font-semibold underline-offset-2 hover:underline">
-                {league.bestValue.name}
-              </Link>
-              <span className="block text-muted">
-                averages {formatAverage(league.bestValue.avg)} for {money(league.bestValue.avgPrice)} a ticket
-              </span>
-            </p>
-          </div>
-        )}
-        {league.rows.length === 0 ? (
-          <Empty>Once you’ve been somewhere twice it joins the league.</Empty>
+        <CardTitle icon={Drama}>Musicals vs plays</CardTitle>
+        {musicals.length ? (
+          <>
+            {versus(musicals) && <p className="mb-3 font-semibold">{versus(musicals)}</p>}
+            <GroupTable rows={formats} label="Format" />
+          </>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="text-muted">
-              <tr>
-                <th className="py-2 text-left font-semibold">#</th>
-                <th className="py-2 text-left font-semibold">Venue</th>
-                <th className="py-2 text-right font-semibold">Avg</th>
-                <th className="py-2 text-right font-semibold">Visits</th>
-                <th className="hidden py-2 text-right font-semibold sm:table-cell">Avg price</th>
-                <th className="py-2 text-right font-semibold" title="Rating points per £10 spent">
-                  Pts/£10
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {league.rows.map((r, i) => (
-                <tr key={r.key} className="border-t border-line">
-                  <td className="py-2.5 pr-1 text-muted tabular-nums">{i + 1}</td>
-                  <td className="py-2.5 pr-2">
-                    <Link to={`/venue/${enc(r.key)}`} className="font-semibold hover:text-pink-600">
-                      {r.name}
-                    </Link>
-                  </td>
-                  <td className="py-2.5 text-right">
-                    <RatingAvg avg={r.avg} />
-                  </td>
-                  <td className="py-2.5 text-right tabular-nums">{r.count}</td>
-                  <td className="hidden py-2.5 text-right tabular-nums text-muted sm:table-cell">{r.avgPrice != null ? money(r.avgPrice) : '–'}</td>
-                  <td className="py-2.5 text-right tabular-nums">{r.value != null ? (r.value * 10).toFixed(1) : '–'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Empty>Add a format (Musical, Play…) to your theatre shows to compare them.</Empty>
+        )}
+        {category === 'all' && allFormats.length > formats.length && (
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer font-semibold text-muted">Every format</summary>
+            <div className="mt-2">
+              <GroupTable rows={allFormats} label="Format" />
+            </div>
+          </details>
         )}
       </Card>
-
-      {/* Theatre bingo */}
-      <Card>
-        <CardTitle
-          icon={Grid3x3}
-          right={
-            <span className="font-display text-lg font-bold text-pink-700 dark:text-pink-300">
-              {bingo.westEndDone}/{bingo.westEnd.length}
-            </span>
-          }
-        >
-          West End bingo
-        </CardTitle>
-        <div className="mb-3 h-2.5 rounded-full bg-[var(--grid)]">
-          <div
-            className="h-full rounded-full bg-pink-500 transition-[width] duration-700"
-            style={{ width: `${(bingo.westEndDone / bingo.westEnd.length) * 100}%` }}
-          />
-        </div>
-        <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">
-          {bingo.westEnd.map((t) => (
-            <li
-              key={t.name}
-              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs ${t.count ? 'bg-pink-500 font-semibold text-white' : 'bg-surface-2 text-muted ring-1 ring-line'}`}
-              title={t.first ? `First: ${t.first.title} (${whenLabel(t.first)})` : 'Not yet'}
-            >
-              <span className="truncate">{t.name.replace(/ Theatre$/, '')}</span>
-              {t.count > 0 && <span className="tabular-nums opacity-90">×{t.count}</span>}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 mb-1.5 text-sm font-semibold">
-          National Theatre stages <span className="font-normal text-muted">{bingo.ntDone}/3</span>
-        </p>
-        <ul className="grid grid-cols-3 gap-1.5">
-          {bingo.nt.map((t) => (
-            <li
-              key={t.name}
-              className={`rounded-xl px-2.5 py-2 text-center text-xs ${t.count ? 'bg-pink-500 font-semibold text-white' : 'bg-surface-2 text-muted ring-1 ring-line'}`}
-            >
-              {t.name.replace('National Theatre – ', '')} {t.count > 0 && <span className="opacity-90">×{t.count}</span>}
-            </li>
-          ))}
-        </ul>
-        {bingo.westEndDone < bingo.westEnd.length && (
-          <p className="mt-3 text-xs text-muted">
-            Still to tick off:{' '}
-            {bingo.westEnd
-              .filter((t) => !t.count)
-              .slice(0, 6)
-              .map((t) => t.name)
-              .join(', ')}
-            {bingo.westEnd.length - bingo.westEndDone > 6 ? '…' : ''}
-          </p>
-        )}
-      </Card>
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle icon={Repeat}>Second time round</CardTitle>

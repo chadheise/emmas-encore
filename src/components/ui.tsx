@@ -91,19 +91,22 @@ export function Segmented<T extends string>({
   onChange,
   label,
   size = 'md',
+  wrap = false,
 }: {
   value: T
   options: { value: T; label: ReactNode }[]
   onChange: (v: T) => void
   label: string
   size?: 'md' | 'lg'
+  /** Large only: three to a row on phones, so no option is hidden off the edge; one row from tablet width up. */
+  wrap?: boolean
 }) {
   const lg = size === 'lg'
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className={`${lg ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex'} rounded-2xl bg-surface-2 p-1 ring-1 ring-line`}
+      className={`${lg ? (wrap ? 'grid w-full grid-cols-3 gap-1 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none' : 'grid w-full auto-cols-fr grid-flow-col') : 'inline-flex'} rounded-2xl bg-surface-2 p-1 ring-1 ring-line`}
     >
       {options.map((o) => (
         <button
