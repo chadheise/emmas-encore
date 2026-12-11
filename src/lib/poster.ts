@@ -1,11 +1,13 @@
 /**
  * Generated show posters: a playbill-style SVG for each show, drawn from its title, category and format.
  * The same show always gets the same poster (the design is picked from a hash of its name), so a poster
- * needs no storage and looks the same on every device.
+ * needs no storage and looks the same on every device. Well-known shows get their own drawing (showArt.ts)
+ * in place of the generic motif for their category.
  */
 import { masksSvg, starPath } from './art'
 import { categoryColour } from './categories'
 import { normKey } from './format'
+import { showArt } from './showArt'
 
 export interface PosterInput {
   title: string
@@ -236,13 +238,15 @@ export function posterSvg(show: PosterInput, size: PosterSize = 'full', id = 'p'
   const layout = LAYOUTS[(h >>> 3) % LAYOUTS.length]
   const motif = motifFor(show.category, show.format)
   const uid = `${id}${h.toString(36)}`
+  const own = showArt(show.title)
+  const art = own ? own({ fill: pal.fill, accent: pal.accent, bg: pal.bg }) : motifSvg(motif, uid + 'm', pal.fill, pal.accent, pal.bg)
 
   if (size === 'thumb') {
     const cy = 150
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
       background(layout, pal, uid, cy) +
-      `<g transform="translate(30 ${cy - 70}) scale(1.4)">${motifSvg(motif, uid + 'm', pal.fill, pal.accent, pal.bg)}</g>` +
+      `<g transform="translate(30 ${cy - 70}) scale(1.4)">${art}</g>` +
       `</svg>`
     )
   }
@@ -257,7 +261,7 @@ export function posterSvg(show: PosterInput, size: PosterSize = 'full', id = 'p'
     background(layout, pal, uid, cy) +
     `<rect x="7" y="7" width="${W - 14}" height="${H - 14}" fill="none" stroke="${pal.accent}" stroke-width="1.5" opacity="0.8"/>` +
     title.svg +
-    `<g transform="translate(${100 - motifSize / 2} ${motifTop}) scale(${motifSize / 100})">${motifSvg(motif, uid + 'm', pal.fill, pal.accent, pal.bg)}</g>` +
+    `<g transform="translate(${100 - motifSize / 2} ${motifTop}) scale(${motifSize / 100})">${art}</g>` +
     (footer ? footerText(footer.toUpperCase(), pal.ink) : '') +
     `</svg>`
   )
