@@ -142,3 +142,36 @@ test('the diary can show just the shows that aren’t rated yet', async ({ page 
   await expect(page.getByRole('link', { name: /A Rated Evening/ })).toBeHidden()
   await expect(page.getByText(/found/)).not.toContainText('avg')
 })
+
+test('on a phone, every stats filter and tab fits on screen without scrolling sideways', async ({ page }) => {
+  // A live show and a screening, so all three filters (year, category, live or screening) appear.
+  await page.addInitScript(() => {
+    const now = new Date().toISOString()
+    const show = (id: string, title: string, recorded: boolean) => ({
+      id,
+      title,
+      category: 'Theatre',
+      venue: 'Young Vic',
+      date: '2025-11-02',
+      year: 2025,
+      rating: 8,
+      tenPlus: false,
+      pricePaid: null,
+      priceRetail: null,
+      seat: '',
+      people: [],
+      notes: '',
+      favourite: false,
+      recorded,
+      createdAt: now,
+      updatedAt: now,
+    })
+    if (!localStorage.getItem('encore:visits'))
+      localStorage.setItem('encore:visits', JSON.stringify([show('a', 'A Live Evening', false), show('b', 'A Screened Evening', true)]))
+  })
+  await page.goto('#/stats')
+  await expect(page.getByLabel('Live or screenings')).toBeInViewport({ ratio: 1 })
+  for (const name of ['Overview', 'Patterns', 'Money', 'Over time', 'Venues', 'Milestones'])
+    await expect(page.getByRole('radiogroup', { name: 'Stats section' }).getByRole('radio', { name })).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+})

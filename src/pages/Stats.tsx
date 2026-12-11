@@ -136,11 +136,11 @@ export function Stats() {
     <div className="curtain-in">
       <PageHeader kicker="Statistics" title={filter.year === 'all' ? 'Your life in the stalls' : `Your ${filter.year} in the stalls`} />
 
-      {/* Filters: one row, above everything */}
-      <div className="sticky top-14 z-10 -mx-4 mb-5 flex gap-2 bg-bg/85 px-4 py-2 backdrop-blur md:top-0 md:mx-0 md:rounded-2xl md:px-0">
+      {/* Filters, above everything. They wrap onto a second line on narrow phones rather than running off the edge. */}
+      <div className="sticky top-14 z-10 -mx-4 mb-5 flex flex-wrap gap-2 bg-bg/85 px-4 py-2 backdrop-blur md:top-0 md:mx-0 md:rounded-2xl md:px-0">
         <select
           aria-label="Year"
-          className="input w-auto! min-w-32"
+          className="input w-auto! min-w-32 flex-1 sm:flex-none"
           value={filter.year}
           onChange={(e) => setFilter((f) => ({ ...f, year: e.target.value === 'all' ? 'all' : Number(e.target.value) }))}
         >
@@ -153,7 +153,7 @@ export function Stats() {
         </select>
         <select
           aria-label="Category"
-          className="input w-auto! min-w-40"
+          className="input w-auto! min-w-40 flex-1 sm:flex-none"
           value={filter.category}
           onChange={(e) => setFilter((f) => ({ ...f, category: e.target.value }))}
         >
@@ -165,7 +165,7 @@ export function Stats() {
         {hasScreenings && (
           <select
             aria-label="Live or screenings"
-            className="input w-auto! min-w-36"
+            className="input w-auto! min-w-36 flex-1 sm:flex-none"
             value={medium}
             onChange={(e) => setMedium(e.target.value as Medium)}
           >
