@@ -49,7 +49,7 @@ export function Appearance() {
           checked={settings.posters !== false}
           onChange={(posters) => updateSettings({ posters })}
           label="Posters on tickets"
-          hint="A poster drawn for each show, beside it in the diary"
+          hint="A poster drawn for each show, beside it in the diary and behind its name when you edit it"
         />
       </div>
     </Card>

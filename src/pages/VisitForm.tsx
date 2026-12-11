@@ -7,6 +7,7 @@ import { Combobox } from '../components/Combobox'
 import { RatingPicker } from '../components/RatingPicker'
 import { Chip, Field, Segmented } from '../components/ui'
 import { useToast } from '../components/Toast'
+import { PosterHeader } from '../components/PosterHeader'
 import { LONDON_VENUES } from '../lib/venues'
 import { categoryColour } from '../lib/categories'
 import { formatsFor } from '../lib/kinds'
@@ -23,7 +24,7 @@ const BUILT_IN_TITLES = (builtIn.shows as { title: string }[]).map((s) => s.titl
 export function VisitForm() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const { visits, plans, addVisit, updateVisit, deleteVisit, restoreVisit } = useStore()
+  const { visits, plans, settings, addVisit, updateVisit, deleteVisit, restoreVisit } = useStore()
   const sugg = useSuggestions()
   const navigate = useNavigate()
   const toast = useToast()
@@ -138,24 +139,38 @@ export function VisitForm() {
     navigate(-1)
   }
 
+  const close = (look: string) => (
+    <button
+      type="button"
+      onClick={() => navigate(-1)}
+      className={`flex h-12 w-12 items-center justify-center rounded-full ${look}`}
+      aria-label="Close"
+    >
+      <X className="h-5 w-5" />
+    </button>
+  )
+
   const heading = existing ? existing.title : booked ? 'Book a show' : wish ? 'Add to wishlist' : 'Log a show'
 
   return (
     <form onSubmit={submit} noValidate className="sheet-in mx-auto max-w-2xl">
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-pink-600 uppercase dark:text-pink-300">{existing ? 'Edit' : 'New entry'}</p>
-          <h1 className="font-display text-3xl font-bold">{heading}</h1>
+      {existing && settings.posters !== false ? (
+        <PosterHeader
+          show={existing}
+          kicker={`Edit · ${existing.category}`}
+          title={existing.title}
+          footer={[existing.venue, existing.year].filter(Boolean).join('\u00a0·\u00a0')}
+          action={close('bg-black/25 text-white ring-1 ring-white/30 backdrop-blur-sm')}
+        />
+      ) : (
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-pink-600 uppercase dark:text-pink-300">{existing ? 'Edit' : 'New entry'}</p>
+            <h1 className="font-display text-3xl font-bold">{heading}</h1>
+          </div>
+          {close('bg-surface-2 ring-1 ring-line')}
         </div>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line"
-          aria-label="Close"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+      )}
 
       <div className="mb-4">
         <Segmented<VisitStatus>

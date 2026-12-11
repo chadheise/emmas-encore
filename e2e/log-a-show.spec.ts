@@ -175,3 +175,34 @@ test('on a phone, every stats filter and tab fits on screen without scrolling si
     await expect(page.getByRole('radiogroup', { name: 'Stats section' }).getByRole('radio', { name })).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
+
+test('editing a show puts its title on a wide version of its poster', async ({ page }) => {
+  await page.goto('#/add')
+  await page.getByLabel('Show', { exact: false }).first().fill('Wicked')
+  const venue = page.getByLabel('Venue')
+  await venue.fill('Apollo Victoria Theatre')
+  await venue.press('Escape')
+  await page.getByRole('button', { name: 'Add to diary' }).click()
+  await page.getByRole('link', { name: /Wicked/ }).click()
+
+  const header = page.locator('header.poster-header')
+  await expect(header.getByRole('heading', { level: 1, name: 'Wicked' })).toBeVisible()
+  await expect(header).toContainText('Apollo Victoria Theatre')
+  await expect(header.locator('svg').first()).toBeVisible()
+  // The title has room of its own: it doesn't run under the show's drawing.
+  const title = (await header.getByRole('heading', { level: 1 }).boundingBox())!
+  const art = (await header.locator('.poster-header-art').boundingBox())!
+  expect(title.x + title.width).toBeLessThanOrEqual(art.x + 1)
+  // Close still works from on top of the poster.
+  await header.getByRole('button', { name: 'Close' }).click()
+  await expect(header).toBeHidden()
+
+  // With posters turned off, the edit page has a plain heading.
+  await page.goto('#/settings')
+  await page.getByText('Posters on tickets').click()
+  await expect(page.getByRole('checkbox', { name: /Posters on tickets/ })).not.toBeChecked()
+  await page.goto('#/')
+  await page.getByRole('link', { name: /Wicked/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Wicked' })).toBeVisible()
+  await expect(page.locator('header.poster-header')).toHaveCount(0)
+})
