@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Ticket,
@@ -55,16 +55,16 @@ import { Patterns } from './stats/Patterns'
 import { Money } from './stats/Money'
 import { OverTime } from './stats/OverTime'
 import { Milestones } from './stats/Milestones'
-import { VenueMap } from './stats/VenueMap'
+import { Venues } from './stats/Venues'
 import { Segmented } from '../components/ui'
 
-type Tab = 'overview' | 'patterns' | 'money' | 'time' | 'map' | 'milestones'
+type Tab = 'overview' | 'patterns' | 'money' | 'time' | 'venues' | 'milestones'
 const TABS: { value: Tab; label: string }[] = [
   { value: 'overview', label: 'Overview' },
   { value: 'patterns', label: 'Patterns' },
   { value: 'money', label: 'Money' },
   { value: 'time', label: 'Over time' },
-  { value: 'map', label: 'Map' },
+  { value: 'venues', label: 'Venues' },
   { value: 'milestones', label: 'Milestones' },
 ]
 type Medium = 'all' | 'live' | 'recorded'
@@ -74,7 +74,9 @@ const enc = encodeURIComponent
 export function Stats() {
   const { visits, plans } = useStore()
   const [params, setParams] = useSearchParams()
-  const tab = (TABS.find((t) => t.value === params.get('tab'))?.value ?? 'overview') as Tab
+  // ?tab=map is the old name of the Venues tab; keep old links working.
+  const asked = params.get('tab') === 'map' ? 'venues' : params.get('tab')
+  const tab = (TABS.find((t) => t.value === asked)?.value ?? 'overview') as Tab
   const allYears = useMemo(() => years(visits), [visits])
   const [filter, setFilter] = useState<StatsFilter>(() => ({ year: 'all', category: 'all' }))
   const [medium, setMedium] = useState<Medium>('all')
@@ -174,16 +176,15 @@ export function Stats() {
         )}
       </div>
 
-      <div className="no-scrollbar -mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div className="min-w-[34rem]">
-          <Segmented<Tab>
-            size="lg"
-            label="Stats section"
-            value={tab}
-            onChange={(t) => setParams(t === 'overview' ? {} : { tab: t }, { replace: true })}
-            options={TABS}
-          />
-        </div>
+      <div className="mb-5">
+        <Segmented<Tab>
+          size="lg"
+          wrap
+          label="Stats section"
+          value={tab}
+          onChange={(t) => setParams(t === 'overview' ? {} : { tab: t }, { replace: true })}
+          options={TABS}
+        />
       </div>
 
       {allYears.length > 0 && (
@@ -206,14 +207,14 @@ export function Stats() {
 
       {tab === 'time' ? (
         <OverTime vs={allYearsVs} />
-      ) : tab === 'map' ? (
-        <VenueMap vs={vs} />
       ) : tab === 'milestones' ? (
         <Milestones vs={visits} />
       ) : vs.length === 0 ? (
         <p className="py-16 text-center text-muted">Nothing logged for that combination.</p>
       ) : tab === 'patterns' ? (
         <Patterns vs={vs} category={filter.category} />
+      ) : tab === 'venues' ? (
+        <Venues vs={vs} />
       ) : tab === 'money' ? (
         <Money vs={vs} plans={plans} label={yearLabel} />
       ) : (
@@ -364,16 +365,6 @@ export function Stats() {
               </Card>
             )}
           </div>
-
-          {/* 5. Venues */}
-          <Card>
-            <CardTitle icon={MapPin} right={<span className="text-sm text-muted">{plural(venues.length, 'venue')}</span>}>
-              Venues
-            </CardTitle>
-            <SortableTable
-              rows={venues.map((v) => ({ key: v.key, name: v.name, href: `/venue/${enc(v.key)}`, count: v.count, avg: v.avg, spent: v.spent }))}
-            />
-          </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">
             {/* 7. People */}
@@ -531,95 +522,6 @@ export function Stats() {
             </Card>
           </div>
         </div>
-      )}
-    </div>
-  )
-}
-
-type SortKey = 'name' | 'count' | 'avg' | 'spent'
-type Sort = { k: SortKey; dir: 1 | -1 }
-
-function SortHeader({
-  k,
-  children,
-  right,
-  cls = '',
-  sort,
-  setSort,
-}: {
-  k: SortKey
-  children: ReactNode
-  right?: boolean
-  cls?: string
-  sort: Sort
-  setSort: Dispatch<SetStateAction<Sort>>
-}) {
-  return (
-    <th
-      aria-sort={sort.k === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
-      className={`py-2 font-semibold ${right ? 'text-right' : 'text-left'} ${cls}`}
-    >
-      <button
-        className={`inline-flex items-center gap-1 ${sort.k === k ? 'text-pink-600 dark:text-pink-300' : ''}`}
-        onClick={() => setSort((s) => ({ k, dir: s.k === k ? (-s.dir as 1 | -1) : k === 'name' ? 1 : -1 }))}
-      >
-        {children}
-        {sort.k === k && <span aria-hidden>{sort.dir === 1 ? '↑' : '↓'}</span>}
-      </button>
-    </th>
-  )
-}
-function SortableTable({ rows }: { rows: { key: string; name: string; href: string; count: number; avg: number | null; spent: number }[] }) {
-  const [sort, setSort] = useState<Sort>({ k: 'count', dir: -1 })
-  const [all, setAll] = useState(false)
-  const sorted = [...rows].sort((a, b) => {
-    const av = a[sort.k] ?? -1
-    const bv = b[sort.k] ?? -1
-    return (typeof av === 'string' ? av.localeCompare(bv as string) : (av as number) - (bv as number)) * sort.dir || b.count - a.count
-  })
-  const shown = all ? sorted : sorted.slice(0, 8)
-  const head = { sort, setSort }
-  return (
-    <div>
-      <table className="w-full text-sm">
-        <thead className="text-muted">
-          <tr>
-            <SortHeader {...head} k="name">
-              Venue
-            </SortHeader>
-            <SortHeader {...head} k="count" right>
-              Shows
-            </SortHeader>
-            <SortHeader {...head} k="avg" right>
-              Avg
-            </SortHeader>
-            <SortHeader {...head} k="spent" right cls="hidden sm:table-cell">
-              Spent
-            </SortHeader>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((r, i) => (
-            <tr key={r.key} className="border-t border-line">
-              <td className="py-2.5 pr-2">
-                <Link to={r.href} className="flex items-center gap-2 leading-snug font-semibold hover:text-pink-600">
-                  {i === 0 && sort.k === 'count' && sort.dir === -1 && <Crown className="h-4 w-4 shrink-0 text-gold-500" aria-label="Top venue" />}
-                  <span>{r.name}</span>
-                </Link>
-              </td>
-              <td className="py-2.5 text-right tabular-nums">{r.count}</td>
-              <td className="py-2.5 text-right">
-                <RatingAvg avg={r.avg} />
-              </td>
-              <td className="hidden py-2.5 text-right tabular-nums text-muted sm:table-cell">{r.spent ? money(r.spent, true) : '–'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {rows.length > 8 && (
-        <button className="mt-2 text-sm font-semibold text-pink-600 dark:text-pink-300" onClick={() => setAll((a) => !a)}>
-          {all ? 'Show fewer' : `Show all ${rows.length}`}
-        </button>
       )}
     </div>
   )

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-test('log a show, see it in the diary, then on the stats map', async ({ page }) => {
+test('log a show, see it in the diary, then on the Venues stats with its map', async ({ page }) => {
   await page.goto('#/add')
   await page.getByLabel('Show', { exact: false }).first().fill('A Very Testy Evening')
   const venue = page.getByLabel('Venue')
@@ -14,8 +14,13 @@ test('log a show, see it in the diary, then on the stats map', async ({ page }) 
   await expect(card).toBeVisible()
   await expect(card.locator('svg').first()).toBeVisible()
 
-  // Stats → Map: the Young Vic has a pin.
-  await page.goto('#/stats?tab=map')
+  // Stats → Venues: the tab is on screen without scrolling, even on a phone, and the Young Vic has a pin.
+  await page.goto('#/stats')
+  const tab = page.getByRole('radiogroup', { name: 'Stats section' }).getByRole('radio', { name: 'Venues' })
+  await expect(tab).toBeInViewport({ ratio: 1 })
+  await tab.click()
+  await expect(page.getByRole('heading', { name: 'Venue league table' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'West End bingo' })).toBeVisible()
   const map = page.getByRole('group', { name: /Map of (Theatreland|London)/ })
   await expect(map).toBeVisible()
   const pin = map.getByRole('button', { name: /^Young Vic:/ })
@@ -100,7 +105,7 @@ test('works offline: log a show, and the illustrated map still shows it', async 
   await page.goto('#/add')
   await addShow(page, 'An Online Evening', 'The Old Vic')
 
-  // Visit the map once while online so the dev server has sent every part of the app.
+  // Visit the map once while online so the dev server has sent every part of the app. (?tab=map is the Venues tab's old link.)
   await page.goto('#/stats?tab=map')
   await page.getByRole('radio', { name: 'Street map' }).click()
   await expect(page.locator('.street-map')).toBeVisible()
@@ -112,7 +117,7 @@ test('works offline: log a show, and the illustrated map still shows it', async 
   await page.evaluate(() => (location.hash = '#/add'))
   await addShow(page, 'An Offline Evening', 'Young Vic')
 
-  await page.evaluate(() => (location.hash = '#/stats?tab=map'))
+  await page.evaluate(() => (location.hash = '#/stats?tab=venues'))
   const map = page.getByRole('group', { name: /Map of (Theatreland|London)/ })
   await expect(map.getByRole('button', { name: /^Young Vic:/ })).toBeVisible()
   await page.getByRole('radio', { name: 'Street map' }).click()
