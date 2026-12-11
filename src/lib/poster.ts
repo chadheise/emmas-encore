@@ -45,6 +45,22 @@ function shade(hex: string, t: number): string {
   return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
 }
 
+/** Relative luminance of a hex colour (WCAG). */
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16)
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** WCAG contrast ratio between two hex colours, from 1 to 21. */
+export function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
+
 type Motif = 'masks' | 'star' | 'mic' | 'notes' | 'ribbon' | 'crown' | 'ticket'
 
 export function motifFor(category: string, format = ''): Motif {
@@ -140,41 +156,52 @@ function palettes(cat: string): Palette[] {
 type Layout = 'sunburst' | 'spotlight' | 'arches' | 'stripes'
 const LAYOUTS: Layout[] = ['sunburst', 'spotlight', 'arches', 'stripes']
 
-function background(layout: Layout, p: Palette, id: string, cy: number): string {
+/** The poster's backdrop: a gradient and a faint pattern centred on (cx, cy). Sized for the poster unless told otherwise. */
+function background(layout: Layout, p: Palette, id: string, cy: number, w = W, h = H, cx = 100, sideways = false): string {
+  const f = (n: number) => n.toFixed(1)
   const base =
-    `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient></defs>` +
-    `<rect width="${W}" height="${H}" fill="url(#${id}g)"/>`
+    (sideways
+      ? `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.bg}"/><stop offset="0.45" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient></defs>`
+      : `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient></defs>`) +
+    `<rect width="${w}" height="${h}" fill="url(#${id}g)"/>`
   switch (layout) {
     case 'sunburst': {
+      const r = Math.max(400, w * 1.5)
       const rays = Array.from({ length: 18 }, (_, i) => {
         const a1 = (Math.PI * 2 * i) / 18
         const a2 = a1 + Math.PI / 18
-        const r = 400
-        return `M100 ${cy}L${(100 + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}L${(100 + r * Math.cos(a2)).toFixed(1)} ${(cy + r * Math.sin(a2)).toFixed(1)}Z`
+        return `M${cx} ${cy}L${f(cx + r * Math.cos(a1))} ${f(cy + r * Math.sin(a1))}L${f(cx + r * Math.cos(a2))} ${f(cy + r * Math.sin(a2))}Z`
       }).join('')
       return base + `<path d="${rays}" fill="${p.pattern}" opacity="0.13"/>`
     }
     case 'spotlight':
       return (
         base +
-        `<path d="M78 0H122L190 ${cy + 70}H10Z" fill="${p.pattern}" opacity="0.14"/>` +
-        `<ellipse cx="100" cy="${cy + 66}" rx="86" ry="14" fill="${p.pattern}" opacity="0.18"/>`
+        `<path d="M${cx - 22} 0H${cx + 22}L${cx + 90} ${cy + 70}H${cx - 90}Z" fill="${p.pattern}" opacity="0.14"/>` +
+        `<ellipse cx="${cx}" cy="${cy + 66}" rx="86" ry="14" fill="${p.pattern}" opacity="0.18"/>`
       )
     case 'arches':
       return (
         base +
         Array.from({ length: 6 }, (_, i) => {
           const r = 30 + i * 22
-          return `<path d="M${100 - r} ${H}V${cy + 30}A${r} ${r} 0 0 1 ${100 + r} ${cy + 30}V${H}" fill="none" stroke="${p.pattern}" stroke-width="6" opacity="${(0.22 - i * 0.025).toFixed(3)}"/>`
+          return `<path d="M${cx - r} ${h}V${cy + 30}A${r} ${r} 0 0 1 ${cx + r} ${cy + 30}V${h}" fill="none" stroke="${p.pattern}" stroke-width="6" opacity="${(0.22 - i * 0.025).toFixed(3)}"/>`
         }).join('')
       )
-    case 'stripes':
+    case 'stripes': {
+      // Slanted stripes 34 apart, each leaning 60 to the right over the poster's height (scaled for other heights).
+      const lean = (60 * h) / H
+      const n = Math.max(14, Math.ceil((w + lean + 60) / 34) + 1)
       return (
         base +
         `<g opacity="0.12" fill="${p.pattern}">` +
-        Array.from({ length: 14 }, (_, i) => `<path d="M${-120 + i * 34} ${H}L${-60 + i * 34} 0H${-46 + i * 34}L${-106 + i * 34} ${H}Z"/>`).join('') +
+        Array.from({ length: n }, (_, i) => {
+          const x = -lean - 60 + i * 34
+          return `<path d="M${x} ${h}L${x + lean} 0H${x + lean + 14}L${x + 14} ${h}Z"/>`
+        }).join('') +
         `</g>`
       )
+    }
   }
 }
 
@@ -231,15 +258,21 @@ function footerText(text: string, ink: string): string {
 }
 
 /** The poster as SVG markup. `id` keeps gradient and mask ids unique when several posters share a page. */
-export function posterSvg(show: PosterInput, size: PosterSize = 'full', id = 'p'): string {
+/** The design choices for a show: the same every time for the same title. */
+function design(show: PosterInput, id: string) {
   const h = hash(normKey(show.title) || show.title)
-  const cat = categoryColour(show.category)
-  const pal = palettes(cat)[h % 5]
+  const pal = palettes(categoryColour(show.category))[h % 5]
   const layout = LAYOUTS[(h >>> 3) % LAYOUTS.length]
-  const motif = motifFor(show.category, show.format)
   const uid = `${id}${h.toString(36)}`
   const own = showArt(show.title)
-  const art = own ? own({ fill: pal.fill, accent: pal.accent, bg: pal.bg }) : motifSvg(motif, uid + 'm', pal.fill, pal.accent, pal.bg)
+  const art = own
+    ? own({ fill: pal.fill, accent: pal.accent, bg: pal.bg })
+    : motifSvg(motifFor(show.category, show.format), uid + 'm', pal.fill, pal.accent, pal.bg)
+  return { pal, layout, uid, art }
+}
+
+export function posterSvg(show: PosterInput, size: PosterSize = 'full', id = 'p'): string {
+  const { pal, layout, uid, art } = design(show, id)
 
   if (size === 'thumb') {
     const cy = 150
@@ -265,4 +298,51 @@ export function posterSvg(show: PosterInput, size: PosterSize = 'full', id = 'p'
     (footer ? footerText(footer.toUpperCase(), pal.ink) : '') +
     `</svg>`
   )
+}
+
+/** Width and height of the banner's backdrop, and where its pattern is centred (under the art, on the right). */
+export const BANNER = { w: 360, h: 180, cx: 284, cy: 96 }
+
+export interface PosterBanner {
+  /** The backdrop as SVG, meant to be drawn with its right edge pinned (xMaxYMid slice). */
+  backdrop: string
+  /** The show's drawing as SVG in a 100×100 box. */
+  art: string
+  /** Colour for the title and other text: it reads on the side of the backdrop the text sits on. */
+  ink: string
+  /** Colour for a small label above the title: the accent where it reads clearly, otherwise the ink. */
+  label: string
+  /** The poster's accent, for rules and borders. */
+  accent: string
+  /** The backdrop colour behind the text, also a solid fallback. */
+  bg: string
+  /** Whether the text is light on a dark backdrop. */
+  dark: boolean
+}
+
+/**
+ * A wide version of the show's poster, for the top of a page: the same colours, pattern and art, with
+ * room for the title on the left. The gradient runs sideways so the text always sits on the backdrop
+ * colour it contrasts with best.
+ */
+export function posterBanner(show: PosterInput, id = 'b'): PosterBanner {
+  const { pal, layout, uid, art } = design(show, id)
+  const { w, h, cx, cy } = BANNER
+  const dark = luminance(pal.ink) > 0.5
+  const [first, second] = [pal.bg, pal.bg2].sort((a, b) => luminance(a) - luminance(b))
+  // Light text goes on the darker of the two colours, dark text on the lighter.
+  const [near, far] = dark ? [first, second] : [second, first]
+  const backdrop =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMaxYMid slice">` +
+    background(layout, { ...pal, bg: near, bg2: far }, uid, cy, w, h, cx, true) +
+    `</svg>`
+  return {
+    backdrop,
+    art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" overflow="visible">${art}</svg>`,
+    ink: pal.ink,
+    label: contrast(pal.accent, near) >= 4.5 ? pal.accent : pal.ink,
+    accent: pal.accent,
+    bg: near,
+    dark,
+  }
 }

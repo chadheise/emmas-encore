@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { motifFor, posterSvg, wrapTitle } from './poster'
+import { DEFAULT_CATEGORIES } from './categories'
+import { contrast, motifFor, posterBanner, posterSvg, wrapTitle } from './poster'
 
 describe('show posters', () => {
   it('gives the same show the same poster, however its name is typed', () => {
@@ -42,5 +43,25 @@ describe('show posters', () => {
     const cut = wrapTitle('one two three four five six seven eight nine ten', 6, 2)
     expect(cut).toHaveLength(2)
     expect(cut[1].endsWith('…')).toBe(true)
+  })
+
+  it('makes a wide banner from the same design, the same however the name is typed', () => {
+    const a = posterBanner({ title: 'The Lehman Trilogy', category: 'Theatre' }, 'x')
+    expect(posterBanner({ title: 'lehman trilogy', category: 'Theatre' }, 'x')).toEqual(a)
+    expect(a.backdrop).toContain('preserveAspectRatio="xMaxYMid slice"')
+    expect(a.backdrop).not.toContain('<text')
+    // Well-known shows keep their own drawing on the banner.
+    const wicked = posterSvg({ title: 'Wicked', category: 'Theatre' }, 'thumb', 'x')
+    const art = posterBanner({ title: 'Wicked', category: 'Theatre' }, 'x').art.replace(/^<svg[^>]*>|<\/svg>$/g, '')
+    expect(wicked).toContain(art)
+  })
+
+  it('keeps the banner’s words readable on every colour scheme (WCAG AA for small text)', () => {
+    for (const category of [...DEFAULT_CATEGORIES, 'Circus'])
+      for (let i = 0; i < 80; i++) {
+        const b = posterBanner({ title: `Show ${i}`, category })
+        expect(contrast(b.ink, b.bg)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(b.label, b.bg)).toBeGreaterThanOrEqual(4.5)
+      }
   })
 })
