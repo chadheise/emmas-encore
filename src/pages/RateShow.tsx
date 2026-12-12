@@ -5,6 +5,7 @@ import { useStore } from '../lib/store'
 import { RatingPicker } from '../components/RatingPicker'
 import { SubScorePicker } from '../components/SubScorePicker'
 import { useToast } from '../components/Toast'
+import { PosterHeader } from '../components/PosterHeader'
 import { whenLabel } from '../lib/when'
 import type { SubScores } from '../lib/types'
 
@@ -14,7 +15,7 @@ import type { SubScores } from '../lib/types'
  */
 export function RateShow() {
   const { id } = useParams()
-  const { visits, plans, updateVisit, deleteVisit, restoreVisit } = useStore()
+  const { visits, plans, settings, updateVisit, deleteVisit, restoreVisit } = useStore()
   const navigate = useNavigate()
   const toast = useToast()
   const v = visits.find((x) => x.id === id) ?? plans.find((x) => x.id === id)
@@ -54,23 +55,39 @@ export function RateShow() {
     navigate('/', { replace: true })
   }
 
+  const close = (look: string) => (
+    <button
+      type="button"
+      onClick={() => navigate(-1)}
+      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${look}`}
+      aria-label="Close"
+    >
+      <X className="h-5 w-5" />
+    </button>
+  )
+
   return (
     <div className="sheet-in mx-auto flex min-h-[calc(100dvh-10rem)] max-w-xl flex-col">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-pink-600 uppercase dark:text-pink-300">Curtain down</p>
-          <h1 className="font-display text-4xl leading-tight font-bold">How was {v.title}?</h1>
-          <p className="mt-1 text-muted">{[v.venue, whenLabel(v, { weekday: 'long', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')}</p>
+      {settings.posters !== false ? (
+        <PosterHeader
+          show={v}
+          kicker="Curtain down"
+          title={`How was ${v.title}?`}
+          footer={[v.venue, whenLabel(v, { weekday: 'long', day: 'numeric', month: 'long' })].filter(Boolean).join('\u00a0·\u00a0')}
+          action={close('bg-black/25 text-white ring-1 ring-white/30 backdrop-blur-sm')}
+        />
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-pink-600 uppercase dark:text-pink-300">Curtain down</p>
+            <h1 className="font-display text-4xl leading-tight font-bold">How was {v.title}?</h1>
+            <p className="mt-1 text-muted">
+              {[v.venue, whenLabel(v, { weekday: 'long', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          {close('bg-surface-2 ring-1 ring-line')}
         </div>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line"
-          aria-label="Close"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+      )}
 
       {/* Everything you tap sits in the bottom half of the screen, within reach of a thumb. */}
       <div className="mt-auto space-y-4 pt-8">

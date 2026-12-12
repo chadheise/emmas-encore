@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useDeferredValue, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { X, ChevronDown, Heart, Trash2, ArrowUpRight, Share2 } from 'lucide-react'
 import { useStore, useSuggestions } from '../lib/store'
@@ -39,6 +39,9 @@ export function VisitForm() {
   const [newCat, setNewCat] = useState<string | null>(null)
   const [newFormat, setNewFormat] = useState<string | null>(null)
   const [filled, setFilled] = useState<string[]>([])
+
+  // The poster follows the title as it's typed; deferring it keeps typing smooth on a phone.
+  const posterTitle = useDeferredValue(f.title.trim())
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }))
 
@@ -150,16 +153,20 @@ export function VisitForm() {
     </button>
   )
 
-  const heading = existing ? existing.title : booked ? 'Book a show' : wish ? 'Add to wishlist' : 'Log a show'
+  const action = booked ? 'Book a show' : wish ? 'Add to wishlist' : 'Log a show'
+  const title = f.title.trim()
+  const heading = title || (existing ? existing.title : action)
+  const poster = { title: posterTitle || heading, category: f.category, format: f.format }
+  const year = wish ? '' : f.when === 'year' ? f.year : f.date.slice(0, 4)
 
   return (
     <form onSubmit={submit} noValidate className="sheet-in mx-auto max-w-2xl">
-      {existing && settings.posters !== false ? (
+      {settings.posters !== false ? (
         <PosterHeader
-          show={existing}
-          kicker={`Edit · ${existing.category}`}
-          title={existing.title}
-          footer={[existing.venue, existing.year].filter(Boolean).join('\u00a0·\u00a0')}
+          show={poster}
+          kicker={[existing ? 'Edit' : title ? action : 'New entry', f.category.trim()].filter(Boolean).join(' · ')}
+          title={heading}
+          footer={[f.venue.trim(), year].filter(Boolean).join('\u00a0·\u00a0')}
           action={close('bg-black/25 text-white ring-1 ring-white/30 backdrop-blur-sm')}
         />
       ) : (
