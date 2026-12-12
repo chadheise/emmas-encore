@@ -206,3 +206,36 @@ test('editing a show puts its title on a wide version of its poster', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Wicked' })).toBeVisible()
   await expect(page.locator('header.poster-header')).toHaveCount(0)
 })
+
+test('logging, editing and rating a show all use its poster, which follows the title as it changes', async ({ page }) => {
+  await page.goto('#/add')
+  const header = page.locator('header.poster-header')
+  const art = header.locator('.poster-header-art')
+  await expect(header.getByRole('heading', { level: 1, name: 'Log a show' })).toBeVisible()
+  const blank = await art.innerHTML()
+
+  const title = page.getByLabel('Show', { exact: false }).first()
+  await title.fill('Wicked')
+  await expect(header.getByRole('heading', { level: 1, name: 'Wicked' })).toBeVisible()
+  await expect.poll(() => art.innerHTML()).not.toBe(blank)
+  const wicked = await art.innerHTML()
+  await title.press('Escape')
+  await page.getByRole('button', { name: 'Add to diary' }).click()
+
+  // Editing: renaming the show redraws its poster straight away.
+  await page.getByRole('link', { name: /Wicked/ }).click()
+  await expect(header.getByRole('heading', { level: 1, name: 'Wicked' })).toBeVisible()
+  await page.getByLabel('Show', { exact: false }).first().fill('Hamlet')
+  await expect(header.getByRole('heading', { level: 1, name: 'Hamlet' })).toBeVisible()
+  await expect.poll(() => art.innerHTML()).not.toBe(wicked)
+  await page.getByRole('button', { name: 'Close' }).click()
+
+  // Rating a show: the same poster heading.
+  await page.evaluate(() => {
+    const visits = JSON.parse(localStorage.getItem('encore:visits') ?? '[]') as { id: string; title: string }[]
+    location.hash = `#/rate/${visits.find((v) => v.title === 'Wicked')!.id}`
+  })
+  await expect(header.getByRole('heading', { level: 1, name: 'How was Wicked?' })).toBeVisible()
+  expect(await art.innerHTML()).toBe(wicked)
+  await expect(header.getByRole('button', { name: 'Close' })).toBeVisible()
+})
